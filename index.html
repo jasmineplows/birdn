@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Birdr garden</title>
-<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
+<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 20 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -42,8 +42,8 @@ button:active{transform:scale(.97)}
 #seeds{display:flex;align-items:center;gap:6px;background:var(--paper);min-height:44px;border-radius:22px;padding:6px 14px 6px 10px;font-size:18px;margin-left:auto;margin-right:8px}
 #seeds svg,.price svg{width:20px;height:24px;flex:none}
 #seeds.up{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
-.acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1}
-#shopb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 22px;font-size:19px}
+.acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1;padding:10px 8px}
+#shopb,#bookb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 16px;font-size:18px}
 #tools{background:var(--paper);border-radius:26px;padding:14px 16px;width:100%;max-width:440px;display:grid;gap:10px}
 #tools div{display:flex;gap:10px}#tools button{flex:1;min-height:50px;background:var(--leaf);box-shadow:none}#tools #done{background:var(--gold)}
 .ring{opacity:0;fill:#fff;fill-opacity:.35;stroke:#fff;stroke-width:2.5;stroke-dasharray:6 5}
@@ -99,6 +99,13 @@ button:active{transform:scale(.97)}
 @keyframes flick{to{transform:rotate(38deg)}}
 .swivel .head{animation:swivel 2.6s ease-in-out}
 @keyframes swivel{20%,38%{transform:rotate(-40deg)}62%,82%{transform:rotate(40deg)}}
+.bob .head{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{from{transform:rotate(-16deg)}to{transform:rotate(16deg) translate(1px,2px)}}
+.squawk .notes,.hover .notes{opacity:1}.squawk .head{animation:squawk .3s ease-in-out infinite alternate}@keyframes squawk{from{transform:rotate(-10deg)}to{transform:rotate(-34deg) translate(0,-2px)}}
+.wag .tail{animation:wag .12s linear infinite alternate}@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+.dust .body{animation:dust .1s linear infinite alternate}@keyframes dust{from{transform:rotate(-4deg) scale(1.12,.94)}to{transform:rotate(4deg) scale(1.08,.98)}}.dust .tail{--s:12deg}
+.peck .body{animation:peck .42s ease-in infinite alternate;transform-origin:4px -6px}@keyframes peck{30%{transform:rotate(0)}100%{transform:rotate(42deg)}}
+.smash .head{animation:smash .2s ease-in-out infinite alternate}.smash .body{animation:none;transform:rotate(24deg)}@keyframes smash{from{transform:rotate(-26deg)}to{transform:rotate(34deg) translate(2px,4px)}}
+.bow .body{animation:bow .5s ease-in-out infinite alternate}@keyframes bow{from{transform:rotate(-4deg)}to{transform:rotate(26deg)}}
 .land .body{animation:land .45s ease-out}
 @keyframes land{30%{transform:scale(1.14,.82)}65%{transform:scale(.96,1.05)}}
 .legs path{transform-box:fill-box;transform-origin:50% 0}
@@ -148,7 +155,7 @@ button:active{transform:scale(.97)}
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
-    <div class="acts" id="acts"><button id="saw">I saw a bird</button><button id="shopb">Shop</button></div>
+    <div class="acts" id="acts"><button id="saw">I saw a bird</button><button id="bookb">Book</button><button id="shopb">Shop</button></div>
     <div id="tools" hidden><p id="hint"></p><div><button id="away">Put away</button><button id="done">Done</button></div></div>
   </footer>
 </main>
@@ -179,6 +186,14 @@ h2{font-size:30px;font-weight:600}
 .match svg{width:112px;height:100px;background:#bfe6ee;border-radius:16px}
 .name{font-size:23px;font-weight:600}
 .small{font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--leaf);border-radius:18px;padding:8px 6px 10px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;font:600 15px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
+.tile svg{width:100%;height:76px;background:#bfe6ee;border-radius:12px}.tile small{font:500 13px/1.2 Nunito,sans-serif}
+div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a892!important;stroke:#86a892!important}div.tile svg .up,div.tile svg .lid,div.tile svg .gl,div.tile svg [fill=none]:not(.legs):not(.legs *){display:none}div.tile svg .legs,div.tile svg .legs *{fill:none!important}
+.steps{margin:0;padding-left:22px;display:grid;gap:10px}a{color:#0a5c8f;font-weight:700}
+.pickfile{display:grid;place-items:center;background:var(--gold);border-radius:18px;min-height:56px;font:600 19px Fredoka,sans-serif;cursor:pointer;position:relative}
+.pickfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.pickfile:focus-within{outline:3px solid #0b6bcb;outline-offset:3px}
+.oops{background:#ffe1d6;border-radius:16px;padding:12px 14px}
 .goods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .good{background:var(--leaf);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px}.good>:last-child{margin-top:auto}
 .good svg.pic{width:100%;height:104px;background:#a9d97c;border-radius:14px}
@@ -191,6 +206,8 @@ h2{font-size:30px;font-weight:600}
 
 <dialog id="log" aria-labelledby="logh"><div class="in" id="login"></div></dialog>
 <dialog id="shop" aria-labelledby="shoph"><div class="in" id="shopin"></div></dialog>
+<dialog id="book" aria-labelledby="bookh"><div class="in" id="bookin"></div></dialog>
+<dialog id="bring" aria-labelledby="bringh"><div class="in" id="bringin"></div></dialog>
 <dialog id="card" aria-labelledby="cardh"><div class="in" id="cardin"></div></dialog>
 
 <script>
@@ -200,7 +217,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), rnd=(a,b)=>a+Math.random()*(b-
 
 /* ---------- 1. Bird data. Adding a species means adding an entry here. ---------- */
 const BIRDS=[{
-  id:'fantail', seeds:40, name:'Fantail', maori:'Pīwakawaka', size:[0],
+  id:'fantail', sci:'Rhipidura fuliginosa', seeds:40, name:'Fantail', maori:'Pīwakawaka', size:[0],
   colours:['brown','orange','black','white','grey'], where:['garden','bush','air'], doing:['flit','fly'],
   tell:'Tiny and restless, always spreading a long fan of a tail.',
   fact:'If a fantail follows you on a walk, it is probably after the insects you stir up.',
@@ -210,7 +227,7 @@ const BIRDS=[{
     marks:'<path d="M4-32Q14-25 24-35" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M3-27Q14-21 24-30" fill="none" stroke="#27262b" stroke-width="5" stroke-linecap="round"/>',
     face:'<path d="M10-53Q16-57 22-51" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/>'}
 },{
-  id:'tui', seeds:40, maori:'Tūī', size:[1],
+  id:'tui', sci:'Prosthemadera novaeseelandiae', seeds:40, maori:'Tūī', size:[1],
   colours:['black','white','green','blue','brown'], where:['garden','bush'], doing:['flower','fly'],
   tell:'Shiny and dark, with two white tufts at its throat.',
   fact:'A tūī will sometimes travel more than ten kilometres in a day to reach good nectar.',
@@ -221,7 +238,7 @@ const BIRDS=[{
     wingMark:'<path class="wing" d="M1-31Q-6-34-11-28Q-5-25 1-31Z" fill="#fff"/>',
     face:'<g fill="#fff" stroke="#c9d6d4" stroke-width=".8"><path d="M19-34q-7 1-6 7q3 5 8 2q3-4 0-9Z"/><path d="M23-35q-4 3-1 8q4 3 7-1q1-6-6-7Z"/></g>'}
 },{
-  id:'kereru', seeds:60, name:'New Zealand pigeon', maori:'Kererū', size:[2,3],
+  id:'kereru', sci:'Hemiphaga novaeseelandiae', seeds:60, name:'New Zealand pigeon', maori:'Kererū', size:[2,3],
   colours:['green','white','blue','orange'], where:['bush','garden','air'], doing:['perch','fly','flower'],
   tell:'Big and round, with a clean white vest and a red beak.',
   fact:'Kererū carry the seeds of native trees from one patch of forest to another.',
@@ -233,7 +250,7 @@ const BIRDS=[{
     marks:'<path d="M-22-32C-17-44-6-47 4-46Q2-34-12-30Z" fill="#8d6685" opacity=".85"/>',
     neck:'<path d="M-3-33Q-2-48 8-52L22-46Q25-38 27-30Q12-23-3-33Z" fill="#2f8274"/>',face:''}
 },{
-  id:'pukeko', seeds:40, maori:'Pūkeko', size:[3,2],
+  id:'pukeko', sci:'Porphyrio melanotus', seeds:40, maori:'Pūkeko', size:[3,2],
   colours:['blue','black','orange','white'], where:['open','water'], doing:['ground','swim'],
   tell:'Deep blue, with a bright red beak and long orange legs.',
   fact:'Pūkeko hold their food up in one foot to eat it, much as a parrot does.',
@@ -244,7 +261,7 @@ const BIRDS=[{
     marks:'',at:[7,-13],neck:'<path d="M4-26Q9-44 8-58L25-54Q23-42 25-28Q14-20 4-26Z" fill="#3f50c4"/>',
     face:'<path d="M9-58Q21-61 24-48L18-47Q17-55 9-58Z" fill="#e0352b"/>'}
 },{
-  id:'ruru', seeds:80, name:'Morepork', maori:'Ruru', size:[1,2], night:true,
+  id:'ruru', sci:'Ninox novaeseelandiae', seeds:80, name:'Morepork', maori:'Ruru', size:[1,2], night:true,
   colours:['brown','yellow','white'], where:['bush','garden'], doing:['perch','fly'],
   tell:'A small brown owl with big yellow eyes, out after dark.',
   fact:'Ruru often turn up at street lights to catch the moths.',
@@ -260,6 +277,127 @@ const BIRDS=[{
       <g class="eye" style="transform-origin:3px -47px"><circle cx="-5" cy="-47" r="7.400" fill="#ffdb3b"/><circle cx="12" cy="-47" r="7.400" fill="#ffdb3b"/><circle cx="-4.500" cy="-47" r="4.200" fill="#16120f"/><circle cx="11.500" cy="-47" r="4.200" fill="#16120f"/></g>
       <g class="gl" fill="#fff"><circle cx="-2.800" cy="-49" r="1.600"/><circle cx="13.200" cy="-49" r="1.600"/></g>
       <path class="lid" d="M-11-46Q-5-41 1-46M6-46Q12-41 18-46" stroke="#2a1b12" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M.5-44Q3.500-47 6.500-44L3.500-37Z" fill="#33251c"/>`}
+},{
+  id:'tauhou', seeds:30, sci:'Zosterops lateralis', name:'Silvereye', maori:'Tauhou', size:[0],
+  colours:['green','white','grey'], where:['garden','bush'], doing:['flit','flower'],
+  tell:'Little and green, with a neat white ring round its eye.',
+  fact:'Tauhou came over from Australia by themselves in the 1850s, and are now among our most common birds.',
+  scale:1.1, flutter:8, flap:.1, spots:['tree','flax','fence','bath'], sign:'bob',
+  art:{back:'#a3aba0',belly:'#f1e8d8',head:'#8fae45',wing:'#7c9a3d',beak:'M23-47l7 3-7 2.500Z',beakCol:'#3a3a35',ring:'#fff',
+    tail:{at:[-17,-21],tilt:12,n:1,d:'M0-3Q-16-7-28-5Q-31 0-28 5Q-14 6 0 3Z',col:()=>'#6f8a37'},marks:'<path d="M-6-12Q6-8 15-12Q8-5-2-6Z" fill="#dba98f" opacity=".7"/>',face:''}
+},{
+  id:'riroriro', seeds:50, sci:'Gerygone igata', name:'Grey warbler', maori:'Riroriro', size:[0],
+  colours:['grey','white'], where:['bush','garden'], doing:['flit','fly'],
+  tell:'Tiny and plain grey, with a red eye. Often hovers at the edge of a tree.',
+  fact:'Riroriro raise shining cuckoo chicks, which push the other eggs out of the nest.',
+  scale:1, flutter:9, flap:.08, spots:['tree','flax'], sign:'hover',
+  art:{back:'#8d9382',belly:'#f4f2ea',head:'#a4a79d',wing:'#757b6b',beak:'M24-46l7 2-7 2.500Z',beakCol:'#222',ring:'#cf3a32',iris:'#cf3a32',
+    tail:{at:[-17,-22],tilt:16,n:1,d:'M0-3Q-18-7-32-6Q-35 0-32 5Q-16 6 0 3Z',col:()=>'#565a54',over:'<path d="M-27-6L-32-6Q-35 0-32 5L-27 5Z" fill="#fff"/>'},marks:'',face:''}
+},{
+  id:'korimako', seeds:60, sci:'Anthornis melanura', name:'Bellbird', maori:'Korimako', size:[0,1],
+  colours:['green','brown'], where:['bush','garden'], doing:['flower','flit'],
+  tell:'Olive green with a curved beak and dark wings. Loves nectar.',
+  fact:'Male korimako have notched wing feathers that whirr when they fly.',
+  scale:1.25, flutter:6, flap:.1, spots:['tree','flax','bath'], sign:'sing', call:['♪','♩'],
+  art:{back:'#75893c',belly:'#aab768',head:'#66743f',wing:'#39423a',beak:'M22-49Q32-49 37-41Q30-44 22-41Z',beakCol:'#1d1f1b',ring:'#b5402f',iris:'#b5402f',
+    tail:{at:[-16,-23],tilt:14,n:1,d:'M0-3Q-20-8-36-6Q-39 0-36 6Q-18 7 0 4Z',col:()=>'#39423a'},marks:'',face:'<path d="M0-57Q10-64 20-56Q10-54 0-57Z" fill="#6d5b88" opacity=".8"/>'}
+},{
+  id:'kotare', seeds:60, sci:'Todiramphus sanctus', name:'Sacred kingfisher', maori:'Kōtare', size:[1],
+  colours:['blue','yellow','green','white','orange'], where:['water','open'], doing:['perch','fly'],
+  tell:'Blue-green above and buff below, with a big dagger of a beak.',
+  fact:'One kōtare nest burrow is reported to have been used for twenty years in a row.',
+  scale:1.3, flutter:2, flap:.1, spots:['fence','tree','flax'], sign:'dive',
+  art:{back:'#2c8f98',belly:'#f3cf8f',head:'#26838c',wing:'#1f6f86',beak:'M21-52L47-43Q33-38 21-39Z',beakCol:'#20242a',r:16,
+    tail:{at:[-17,-18],tilt:-4,n:1,d:'M0-4Q-12-6-22-5Q-25 0-22 5Q-12 6 0 4Z',col:()=>'#1f6f86'},marks:'<path d="M-14-33Q4-24 25-33" stroke="#fffaf0" stroke-width="7" fill="none" stroke-linecap="round"/>',face:'<path d="M-4-44Q10-51 25-46Q12-40-4-40Z" fill="#1b2227"/><circle cx="16" cy="-45" r="6" fill="#fff" opacity=".35"/><circle cx="21.500" cy="-51" r="2.400" fill="#f3cf8f"/>'}
+},{
+  id:'warou', seeds:40, sci:'Hirundo neoxena', name:'Welcome swallow', maori:'Warou', size:[0],
+  colours:['blue','orange','white','black'], where:['air','water','open'], doing:['fly'],
+  tell:'Blue-black with a rusty face and a forked tail, swooping after insects.',
+  fact:'Warou can drink without landing, by scooping up water as they fly.',
+  scale:1.1, flutter:3, flap:.1, spots:['fence'], sign:'swoop',
+  art:{back:'#25376a',belly:'#f3e2cb',head:'#25376a',wing:'#1b2750',wingD:'M6-33C-6-38-26-30-44-14C-26-12 0-14 6-33Z',beak:'M24-46l6 2.500-6 2Z',beakCol:'#222',ring:'#4a62a8',
+    tail:{at:[-18,-20],tilt:6,n:1,s:9,d:'M0-3Q-22-6-46-1Q-22 4 0 3Z',col:()=>'#1b2750'},marks:'<path d="M6-34Q16-22 26-33L24-40Z" fill="#c96a3b"/>',face:'<path d="M14-59Q26-55 25-44Q20-51 14-59Z" fill="#c96a3b"/>'}
+},{
+  id:'tarapunga', seeds:30, sci:'Chroicocephalus novaehollandiae', name:'Red-billed gull', maori:'Tarāpunga', size:[2],
+  colours:['white','grey','orange','black'], where:['water','open'], doing:['ground','fly','swim'],
+  tell:'White and pale grey, with a bright red beak and legs.',
+  fact:'The longest recorded tarāpunga pair at Kaikōura stayed together for 17 years.',
+  scale:1.45, flutter:2, flap:.17, spots:['fence','ground'], sign:'squawk', call:['!'],
+  art:{back:'#fff',belly:'#fff',head:'#fff',wing:'#b4bfc8',edge:'#9fb2bd',beak:'M22-49Q33-48 36-41Q30-41 22-40Z',beakCol:'#dd3328',ring:'#dd3328',leg:'#dd3328',r:14,
+    tail:{at:[-18,-19],tilt:4,n:1,d:'M0-4Q-12-6-20-5Q-23 0-20 5Q-12 6 0 4Z',col:()=>'#fff'},marks:'',wingMark:'<path class="wing" d="M-17-25Q-29-19-38-13Q-25-12-13-16Z" fill="#23262c"/><path class="wing" d="M-31-15l-5 1" stroke="#fff" stroke-width="2"/>',face:''}
+},{
+  id:'karoro', seeds:30, sci:'Larus dominicanus', name:'Black-backed gull', maori:'Karoro', size:[3],
+  colours:['white','black','yellow','brown'], where:['water','open'], doing:['ground','fly','swim'],
+  tell:'A big white gull with a black back and a yellow beak.',
+  fact:'Young karoro are mottled brown for about three years, so people often think they are another bird.',
+  scale:1.8, flutter:1, flap:.22, spots:['fence','ground'], sign:'squawk', call:['!','!'],
+  art:{back:'#fff',belly:'#fff',head:'#fff',wing:'#2a2d35',edge:'#9fb2bd',beak:'M21-50Q36-50 39-41Q34-38 21-39Z',beakCol:'#f2bd2c',leg:'#a3b384',r:13.5,ring:'#f2bd2c',
+    tail:{at:[-18,-19],tilt:4,n:1,d:'M0-4Q-12-6-20-5Q-23 0-20 5Q-12 6 0 4Z',col:()=>'#fff'},marks:'<path d="M-20-28Q-14-42 2-42Q0-32-18-24Z" fill="#2a2d35"/>',wingMark:'<path class="wing" d="M-17-25Q-28-18-37-13Q-25-12-13-16Z" fill="#2a2d35"/><path class="wing" d="M-30-15l-5 1" stroke="#fff" stroke-width="2.200"/>',face:'<circle cx="33" cy="-41.500" r="2" fill="#d8392c"/>'}
+},{
+  id:'mallard', seeds:20, sci:'Anas platyrhynchos', maori:'Mallard', size:[3,2],
+  colours:['green','brown','grey','white','yellow'], where:['water','open'], doing:['swim','ground'],
+  tell:'A duck: the male has a glossy green head, the female is streaky brown.',
+  fact:'Our mallards all descend from game farm birds brought from England and the United States.',
+  scale:1.55, flutter:1, flap:.1, spots:['ground'], sign:'wag', box:'-60 -76 108 84',
+  art:{back:'#c9c8c0',belly:'#80463a',head:'#1f7350',wing:'#a39684',beak:'M20-49Q30-47 38-43Q40-38 34-37Q27-37 20-39Z',beakCol:'#e6bd3a',leg:'#ee8a35',ring:'#4da582',r:14,
+    body:'M-32-25C-30-38-10-40 2-40C22-42 28-28 24-17C18-4 2-4-10-5C-24-7-32-14-32-25Z',bellyD:'M25-31C29-18 20-8 8-7C4-16 4-30 12-40Q22-40 25-31Z',
+    tail:{at:[-27,-24],tilt:22,n:0,d:'M4-6Q-10-9-18-5Q-12 2 2 6Z',col:()=>'#fff',over:'<path d="M2-6Q-5-15-11-9Q-5-9-3-4Z" fill="#222"/>'},marks:'<path d="M4-34Q14-29 24-35" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',wingMark:'<path class="wing" d="M-18-18Q-9-15-2-21L-4-25Q-11-20-18-22Z" fill="#3b63b8" stroke="#fff" stroke-width="1.200"/>',face:''}
+},{
+  id:'sparrow', seeds:20, sci:'Passer domesticus', maori:'House sparrow', size:[0],
+  colours:['brown','grey','black','white'], where:['garden','open'], doing:['ground','flit'],
+  tell:'Small, chunky and brown. The male has a black bib.',
+  fact:'House sparrows are about 25 times more crowded here than in similar places in Britain.',
+  scale:1.1, flutter:7, flap:.09, spots:['fence','ground','bath'], sign:'dust',
+  art:{back:'#9c6c45',belly:'#ddd6ca',head:'#8f5b39',wing:'#7b4d2f',beak:'M23-49L32-44L23-40Z',beakCol:'#33302e',
+    tail:{at:[-17,-20],tilt:10,n:1,d:'M0-3Q-14-6-25-5Q-28 0-25 5Q-12 6 0 3Z',col:()=>'#6b452c'},marks:'<path d="M10-34Q18-20 26-35L22-40Z" fill="#26231f"/>',wingMark:'<path class="wing" d="M-14-31Q-8-27-5-18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',face:'<path d="M-2-55Q10-66 22-55Q10-57-2-55Z" fill="#9a9c98"/><ellipse cx="9" cy="-39" rx="8" ry="5.500" fill="#efe9de"/><path d="M15-36Q20-31 25-38L23-42Z" fill="#26231f"/>'}
+},{
+  id:'blackbird', seeds:20, sci:'Turdus merula', maori:'Blackbird', size:[1],
+  colours:['black','brown','yellow','orange'], where:['garden','bush','open'], doing:['ground','perch'],
+  tell:'The male is all black with a yellow beak. The female is dark brown.',
+  fact:'Male blackbirds go quiet after summer, when they grow new feathers.',
+  scale:1.35, flutter:3, flap:.12, spots:['fence','ground','bath','tree'], sign:'peck',
+  art:{back:'#202127',belly:'#2b2c33',head:'#202127',wing:'#121317',beak:'M23-49L36-44L23-40Z',beakCol:'#f4b22c',ring:'#f4b22c',leg:'#7a4a33',
+    tail:{at:[-17,-21],tilt:14,n:1,d:'M0-4Q-18-8-34-6Q-37 0-34 6Q-16 7 0 4Z',col:()=>'#17181c'},marks:'',face:''}
+},{
+  id:'thrush', seeds:30, sci:'Turdus philomelos', maori:'Song thrush', size:[1],
+  colours:['brown','white','yellow'], where:['garden','open'], doing:['ground','perch'],
+  tell:'Warm brown above, with a cream chest covered in dark speckles.',
+  fact:'Song thrushes smash snails open on a stone or path with a flick of the head.',
+  scale:1.3, flutter:3, flap:.12, spots:['tree','fence','ground','bath'], sign:'smash',
+  art:{back:'#8f7455',belly:'#f8edd5',head:'#957a5a',wing:'#7a6147',beak:'M23-48L33-44L23-41Z',beakCol:'#6b543a',leg:'#c99a78',
+    tail:{at:[-17,-21],tilt:10,n:1,d:'M0-4Q-16-7-29-6Q-32 0-29 5Q-14 6 0 4Z',col:()=>'#7a6147'},marks:'<path d="M13-32l2 3 2-3M20-29l2 3 2-3M8-24l2 3 2-3M15-22l2 3 2-3M2-16l2 3 2-3M10-14l2 3 2-3M19-16l2 3 1-3" stroke="#6b4a2d" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',face:'<ellipse cx="12" cy="-37" rx="8" ry="4.500" fill="#f2e3c6"/>'}
+},{
+  id:'starling', seeds:20, sci:'Sturnus vulgaris', maori:'Starling', size:[1,0],
+  colours:['black','green','white','yellow'], where:['open','garden','air'], doing:['ground','fly','flower'],
+  tell:'Glossy black with a green and purple shine and tiny pale spots.',
+  fact:'Starlings can copy telephones, sirens and even human voices.',
+  scale:1.2, flutter:3, flap:.09, spots:['fence','ground','bath'], sign:'sing', call:['ring','♪'],
+  art:{back:'#272c44',belly:'#2d3658',head:'#2a2745',wing:'#23463f',beak:'M23-48L36-43L23-41Z',beakCol:'#efbe38',ring:'#5a5488',leg:'#cf633b',
+    tail:{at:[-17,-19],tilt:4,n:1,d:'M0-3Q-11-5-19-4Q-22 0-19 4Q-10 5 0 3Z',col:()=>'#20253a'},marks:'<path d="M14-30v.1M20-26v.1M11-23v.1M17-19v.1M6-17v.1M12-13v.1M2-11v.1M21-33v.1" stroke="#e9e2c8" stroke-width="2.600" stroke-linecap="round"/>',face:'<path d="M2-50v.1M7-55v.1M5-43v.1M11-37v.1M3-37v.1" stroke="#c9d8c0" stroke-width="2" stroke-linecap="round"/>'}
+},{
+  id:'myna', seeds:20, sci:'Acridotheres tristis', maori:'Myna', size:[1],
+  colours:['brown','yellow','black','white'], where:['open','garden'], doing:['ground','perch'],
+  tell:'Brown with a black head, and a yellow beak and eye patch.',
+  fact:'Mynas live only in the North Island. The south is too cold for them.',
+  scale:1.35, flutter:3, flap:.13, spots:['fence','ground','bath'], sign:'bow',
+  art:{back:'#80543a',belly:'#95654c',head:'#211c1f',wing:'#5f3c29',beak:'M22-49L35-44L22-40Z',beakCol:'#f6c22e',leg:'#dfae3a',
+    tail:{at:[-17,-20],tilt:8,n:1,d:'M0-4Q-14-7-26-5Q-29 0-26 5Q-13 6 0 4Z',col:()=>'#2a2325',over:'<path d="M-22-6L-26-5Q-29 0-26 5L-22 5Z" fill="#fff"/>'},marks:'<path d="M2-33Q14-24 26-34L22-42L0-42Z" fill="#211c1f"/>',wingMark:'<path class="wing" d="M-17-20Q-11-15-4-17L-7-21Z" fill="#fff"/>',face:'<path d="M7-47Q14-54 23-47Q18-39 9-41Z" fill="#f6c22e"/>'}
+},{
+  id:'magpie', seeds:30, sci:'Gymnorhina tibicen', maori:'Magpie', size:[2,3],
+  colours:['black','white'], where:['open'], doing:['ground','perch','fly'],
+  tell:'Big and black, with a bold white neck and shoulders.',
+  fact:'Magpies may swoop at people in the breeding season, but usually stop once their chicks leave the nest.',
+  scale:1.6, flutter:2, flap:.16, spots:['fence','ground','tree'], sign:'sing', call:['♫','♪'],
+  art:{back:'#1c1f2a',belly:'#22262f',head:'#1c1f2a',wing:'#141720',beak:'M22-50L41-43L22-39Z',beakCol:'#a9bac8',ring:'#b8452f',r:14,
+    tail:{at:[-17,-20],tilt:6,n:1,d:'M0-4Q-16-8-30-6Q-33 0-30 6Q-14 7 0 4Z',col:()=>'#fff',over:'<path d="M-21-7L-30-6Q-33 0-30 6L-21 6Z" fill="#1c1f2a"/>'},marks:'<path d="M-20-29C-15-44-4-47 4-46Q4-35-16-24Z" fill="#fff"/>',neck:'<path d="M-4-36Q-7-47 0-56L8-50L6-34Z" fill="#fff"/>',wingMark:'<path class="wing" d="M2-32Q-8-36-15-29Q-9-23 1-25Z" fill="#fff"/>',face:'<path d="M35-46L41-43L35-41Z" fill="#23272f"/>'}
+},{
+  id:'goldfinch', seeds:40, sci:'Carduelis carduelis', maori:'Goldfinch', size:[0],
+  colours:['yellow','orange','brown','black','white'], where:['open','garden'], doing:['flit','ground'],
+  tell:'Tiny, with a red face and a flash of gold on black wings.',
+  fact:'A group of goldfinches is called a charm. They love thistle seeds.',
+  scale:1.05, flutter:8, flap:.09, spots:['flax','fence','tree'], sign:'hang',
+  art:{back:'#c79d70',belly:'#f6ead8',head:'#fbf5ea',wing:'#1f1f23',edge:'#b98f66',beak:'M23-48L34-43L23-40Z',beakCol:'#e8cdb0',
+    tail:{at:[-17,-20],tilt:10,n:1,d:'M0-3Q-13-6-24-5Q-27 0-24 5Q-12 6 0 3Z',col:()=>'#1f1f23'},marks:'',wingMark:'<path class="wing" d="M-16-29Q-8-24-5-17L-10-16Q-13-23-20-25Z" fill="#ffcb2e"/>',face:'<path d="M-4-55Q8-65 18-58Q6-54-2-40Q-7-48-4-55Z" fill="#1f1f23"/><path d="M14-57Q27-52 25-41Q20-33 13-38Q20-46 14-57Z" fill="#d8322c"/>'}
 }];
 
 /* ---------- 2. Clue matching. Scores every bird, never rules one out. ---------- */
@@ -274,8 +412,8 @@ function score(b,a){
     const v=a[key]; if(v==null||v.length===0)continue;
     max+=w;
     if(key==='size')got+=w*Math.max(...b.size.map((z,i)=>[i?.85:1,.4][Math.abs(v-z)]||0));
-    else if(key==='colours')got+=w*v.filter(c=>b.colours.includes(c)).length/v.length;
-    else got+=b[key].includes(v)?w:0;
+    else if(key==='colours')got+=w*v.reduce((n,c)=>n+[1,1,.75,.75,.6][b.colours.indexOf(c)]||n,0)/v.length;
+    else got+=w*([1,.9,.8][b[key].indexOf(v)]||0);
   }
   return max?got/max:.5;
 }
@@ -286,18 +424,19 @@ function birdArt(b){
   const a=b.art,t=a.tail,L=b.lift||0,toe=a.toe||5,order=[];
   for(let i=t.n;i>0;i--)order.push(-i,i); order.push(0);
   const leg=x=>`<path d="M${x}-${9+L}V-1M${x-toe*.6}-1H${x+toe}"/>`;
-  const head=a.headHTML||`${a.neck||''}<g transform="translate(${a.at||[0,0]})"><path d="${a.beak}" fill="${a.beakCol}"/><circle cx="10" cy="-46" r="${a.r||15.5}" fill="${a.head}"/>${a.face}
+  const line=a.edge?` stroke="${a.edge}" stroke-width="1.400"`:'';
+  const head=a.headHTML||`${a.neck||''}<g transform="translate(${a.at||[0,0]})"><path d="${a.beak}" fill="${a.beakCol}"/><circle cx="10" cy="-46" r="${a.r||15.5}" fill="${a.head}"${line}/>${a.face}
   <g class="eye" style="transform-origin:16px -45px">${a.ring?`<circle cx="16" cy="-45" r="5.800" fill="${a.ring}"/>`:''}<circle cx="16" cy="-45" r="${a.iris?3.6:4.6}" fill="#111"/></g><circle class="gl" cx="17.600" cy="-46.800" r="1.500" fill="#fff"/>
   <path class="lid" d="M11.500-45Q16-41 20.500-45" stroke="${a.ring?'#fff':'#111'}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="8" cy="-39" r="3" fill="#ff9c8a" opacity=".5"/></g>`;
   return `<g class="legs" stroke="${a.leg||'#3b3029'}" stroke-width="${L?3:2.2}" stroke-linecap="round" fill="none">${leg(-4)}${leg(6)}</g><g transform="translate(0 ${-L})">
-  <g transform="translate(${t.at}) rotate(${t.tilt})"><g class="tail">${t.extra||''}${order.map(i=>`<path style="--i:${i}" d="${t.d}" fill="${t.col(i)}" stroke="#12352f" stroke-opacity=".28" stroke-width=".9"/>`).join('')}</g></g>
-  <g class="body"><path d="${a.body||'M-21-24C-21-42-4-47 8-45C23-43 26-28 22-18C17-6 4-4-6-6C-16-8-21-14-21-24Z'}" fill="${a.back}"/>
+  <g transform="translate(${t.at}) rotate(${t.tilt})"><g class="tail"${t.s?` style="--s:${t.s}deg"`:''}>${t.extra||''}${order.map(i=>`<path style="--i:${i}" d="${t.d}" fill="${t.col(i)}" stroke="#12352f" stroke-opacity=".28" stroke-width=".9"/>`).join('')}${t.over||''}</g></g>
+  <g class="body"><path d="${a.body||'M-21-24C-21-42-4-47 8-45C23-43 26-28 22-18C17-6 4-4-6-6C-16-8-21-14-21-24Z'}" fill="${a.back}"${line}/>
   <path d="${a.bellyD||'M23-34C27-20 18-5 2-5C-8-5-14-10-15-14C0-11 10-20 10-36Z'}" fill="${a.belly}"/>${a.marks}
   <path class="wing" d="${a.wingD||'M4-33C-6-38-20-32-27-18C-15-13 2-15 4-33Z'}" fill="${a.wing}"/>${a.lines||'<path class="wing" d="M-2-27Q-9-21-19-19M-1-23Q-6-18-13-17" stroke="#fff" stroke-opacity=".35" stroke-width="1.600" fill="none" stroke-linecap="round"/>'}${a.wingMark||''}
   <g class="head" ${a.origin?`style="transform-origin:${a.origin}"`:''}>${head}</g></g>
   <path class="up" d="M8-32C4-52-12-66-30-66C-28-50-20-36-8-28Z" fill="${a.wing}"/></g>`;
 }
-const portrait=b=>`<svg viewBox="${b.box}" aria-hidden="true"><g class="${b.sign==='fan'?'fan':''}">${birdArt(b)}</g></svg>`;
+const portrait=b=>`<svg viewBox="${b.box||'-60 -74 108 82'}" aria-hidden="true"><g class="${b.sign==='fan'?'fan':''}">${birdArt(b)}</g></svg>`;
 const shape=h=>`<svg height="${h}" viewBox="0 0 60 46" aria-hidden="true"><path d="M2 30L18 24C20 12 30 10 34 12C36 2 50 1 51 11L58 14L51 16C52 30 42 38 30 37L29 46H27V37C20 36 16 33 14 31Z"/></svg>`;
 
 function frond(x,y,len,ang,droop){ // one curved fern frond as a single stroked path
@@ -371,13 +510,14 @@ const SHOP=[
  {id:'cabbage',name:'Cabbage tree',cost:140,max:1,w:70,h:150,at:[176,598],perch:[[0,-134,'flax']],art:'<path d="M-6 0Q-3-50-4-100H5Q4-50 8 0Z" fill="#9a8468"/><path d="M1-100H5Q4-50 8 0H3Q0-50 1-100Z" fill="#75624b"/>'+Array.from({length:19},(_,i)=>{const a=(i*19-176)*Math.PI/180,l=i%2?40:34;return`<path d="M0-104Q${(Math.cos(a)*l*.5-3).toFixed(1)} ${(-104+Math.sin(a)*l*.6).toFixed(1)} ${(Math.cos(a)*l).toFixed(1)} ${(-104+Math.sin(a)*l+4).toFixed(1)}Q${(Math.cos(a)*l*.5+4).toFixed(1)} ${(-100+Math.sin(a)*l*.5).toFixed(1)} 0-104Z" fill="${['#4c9a4f','#6fb85a','#3c8547'][i%3]}" stroke="#3c8547" stroke-width="1.500"/>`}).join('')},
  {id:'pond',name:'Pond',cost:160,max:1,flat:true,w:130,h:46,at:[236,694],perch:[[-6,-12,'ground']],art:'<path d="M-62-18Q-58-42-10-40T60-22Q68 2 14 4T-62-18Z" fill="#b9a67f"/><path d="M-55-19Q-50-36-9-35T53-21Q58-3 13-1T-55-19Z" fill="#4fb0cf"/><path d="M-40-24Q-28-31-8-31M14-9Q32-9 42-15" stroke="#c8f0f8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22-25a10 5 0 1 0 9 3l-8 1ZM-34-12a9 4.500 0 1 0 8 3l-7 1Z" fill="#58a654"/>'+petal(24,-27,'#ffd3e0',.8)}];
 const good=id=>SHOP.find(g=>g.id===id), SEED='<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C17 9 19 23 10 23S3 9 10 1Z" fill="#4a3a2c"/><path d="M10 4Q7 13 8.500 21M11 4Q14 13 12.500 21" stroke="#f3e2c4" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
-// Seeds are worked out from the sightings themselves, so they always agree:
-// full value the first time, a quarter the first time on any later day, 2 after that.
-function worth(list,i){
-  const s=list[i],b=BIRDS.find(x=>x.id===s.id),day=t=>new Date(t).toDateString(),prev=list.slice(0,i).filter(x=>x.id===s.id);
-  return !prev.length?b.seeds:prev.some(x=>day(x.at)===day(s.at))?2:b.seeds/4;
-}
-const balance=()=>log.reduce((n,_,i)=>n+worth(log,i),0)-items.reduce((n,it)=>n+good(it.i).cost,0);
+// Each sighting keeps the seeds it earned: full value the first time, a quarter the first time on
+// any later day, 2 after that. The first import is a flat gift and its birds go in `past`.
+const GIFT=100, dayKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}, keyDate=k=>new Date(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100,12);
+const value=(b,known,sameDay)=>!known?b.seeds:sameDay?2:Math.round(b.seeds/4);
+const times=id=>seen(id).length+(past[id]?.length||0);
+function worth(id,at,list=log){const k=dayKey(at),mine=list.filter(s=>s.id===id),old=past[id]||[];return value(BIRDS.find(b=>b.id===id),mine.length||old.length,old.includes(k)||mine.some(s=>dayKey(s.at)===k))}
+const balance=()=>log.reduce((n,s)=>n+s.v,0)+(since?GIFT:0)-items.reduce((n,it)=>n+good(it.i).cost,0);
+let past={}, since=0; // since: the day of the first import
 let items=[],arranging=false,sel=null;
 const tOn=x=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;line(LOW,m)[0]<x?a=m:b=m}return a};
 function settle(it){ // keep each item where it can sensibly stand or hang
@@ -512,8 +652,8 @@ const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'da
 const tod=()=>preview||clock();
 const KEY='birdr.v1';
 let log=[];
-try{const j=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({since,past,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
 const seen=id=>log.filter(s=>s.id===id);
 
 class Visitor{
@@ -525,7 +665,7 @@ class Visitor{
     g.onclick=()=>this.hello(); g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.hello()}};
     $('birds').append(g);this.draw();
   }
-  draw(dy=0){this.g.setAttribute('transform',`translate(${this.x.toFixed(1)} ${(this.y+dy).toFixed(1)}) scale(${this.dir*this.b.scale} ${this.b.scale})`);
+  draw(dy=0){this.g.setAttribute('transform',`translate(${this.x.toFixed(1)} ${(this.y+dy).toFixed(1)}) scale(${this.dir*this.b.scale} ${this.b.scale}) rotate(${this.rot||0})`);
     this.g.querySelector('.txt').setAttribute('transform',`translate(${this.dir<0?52:0} ${-(this.b.lift||0)}) scale(${this.dir} 1)`)}
   pose(c,on=true){this.g.classList.toggle(c,on)}
   tween(ms,f){return new Promise(done=>{if(still){f(1);return done()}let t0;const s=t=>{t0??=t;const k=Math.min(1,(t-t0)/ms);f(k);k<1&&!this.dead?requestAnimationFrame(s):done()};requestAnimationFrame(s)})}
@@ -554,7 +694,16 @@ class Visitor{
   }
   async hop(){if(this.walks)return this.walkTo(this.spot.x+rnd(-16,16),this.spot.y);const tx=this.spot.x+rnd(-9,9),x0=this.x;this.dir=Math.sign(tx-x0)||1;await this.tween(260,k=>{this.x=x0+(tx-x0)*k;this.draw(-11*Math.sin(Math.PI*k))})}
   async sign(){ // each species' own move
-    if(this.b.sign!=='fan')return this.hold(this.b.sign,2600);
+    const m=this.b.sign,x0=this.x,y0=this.y,loop=(ms,f)=>{this.pose('fly');return this.tween(ms,k=>{const[dx,dy]=f(k);this.x=x0+dx;this.y=y0+dy;this.draw()}).then(()=>{this.pose('fly',false);this.x=x0;this.y=y0;this.draw()})};
+    const d=this.dir;
+    if(m==='swoop')return loop(2600,k=>{const a=k*Math.PI*2;this.dir=Math.cos(a)>=0?d:-d;return[d*Math.sin(a)*95,-60*(1-Math.cos(a))/2-18*Math.sin(a*2)]}).then(()=>{this.dir=d;this.draw()});
+    if(m==='dive')return loop(1300,k=>{this.dir=k<.5?d:-d;const a=Math.sin(Math.PI*k);return[d*a*70,a*a*62]}).then(()=>this.hold('bob',900));
+    if(m==='hover'){await loop(1700,k=>{const a=Math.min(1,Math.min(k,1-k)*5);return[d*22*a,-34*a+Math.sin(k*40)*2.5]});return this.hold('sing',1200)}
+    if(m==='hang'){
+      if(!['tree','flax'].includes(this.spot?.k))return this.hold('peck',1500);
+      await this.tween(380,k=>{this.rot=180*k;this.draw()});await this.hold('bob',1700);await this.tween(320,k=>{this.rot=180*(1-k);this.draw()});this.rot=0;return this.draw();
+    }
+    if(m!=='fan')return this.hold(m,['peck','smash','bow','squawk','dust'].includes(m)?1700:2600);
     this.pose('fan');for(let i=0;i<4&&!this.dead;i++){await sleep(still?0:330);if(!still){this.dir*=-1;await this.tween(170,k=>this.draw(-7*Math.sin(Math.PI*k)))}}
     await sleep(700);this.pose('fan',false);
   }
@@ -589,7 +738,7 @@ function visit(b,close=birds.filter(v=>inView(v.x)).length<2){const v=new Visito
 // one of each species, plus a second once you've logged it again; eight at most
 let nextAt=0;
 function tend(){
-  const dark=tod()==='night',want=BIRDS.filter(b=>dark||!b.night).flatMap(b=>Array(Math.min(2,seen(b.id).length)).fill(b));
+  const dark=tod()==='night',want=BIRDS.filter(b=>dark||!b.night).flatMap(b=>Array(Math.min(2,times(b.id))).fill(b));
   for(const v of birds)want.splice(want.findIndex(b=>b===v.b)>>>0,1);
   if(!want.length)return;
   const fresh=want.filter(b=>!birds.some(v=>v.b===b)),owl=dark&&fresh.find(b=>b.night);
@@ -606,7 +755,7 @@ function light(){
   $('time').textContent=(preview?'Preview: ':'Now: ')+names[t];
 }
 $('time').onclick=()=>{const o=[null,'dawn','day','dusk','night'];preview=o[(o.indexOf(preview)+1)%5];light()};
-const quiet=()=>{$('quiet').hidden=log.length>0||arranging};
+const quiet=()=>{$('quiet').hidden=log.length>0||since>0||arranging};
 let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
 
 /* ---------- 5. Logging and the bird card ---------- */
@@ -629,9 +778,10 @@ function drawLog(){
     $('unsure').onclick=()=>{ans[c.key]=null;go(1)};
   }else{
     const m=ans.all?BIRDS.map(b=>({b})):matches(ans);
-    box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds so far':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
-      m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i&&!ans.all?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join('')+
-      (m.length&&!ans.all?'':`<p>Birdr knows ${BIRDS.length} birds so far. ${20-BIRDS.length} more are on the way.</p>`)+
+    box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
+      (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${BIRDS.map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
+      m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join(''))+
+      (m.length?'':'<p>None of the 20 birds in Birdr fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
     if($('none'))$('none').onclick=()=>{ans.all=true;drawLog()};
@@ -641,8 +791,8 @@ function drawLog(){
 function go(d){step+=d;drawLog();$('log').scrollTop=0;$('login').querySelector('.opts button,.go,.plain')?.focus({preventScroll:true})}
 $('saw').onclick=()=>{step=0;ans={};drawLog();$('log').showModal()};
 function record(id){
-  const b=BIRDS.find(x=>x.id===id),first=!seen(id).length;
-  log.push({id,at:Date.now()});const won=worth(log,log.length-1);purse(true);const kept=save();$('log').close();quiet();
+  const b=BIRDS.find(x=>x.id===id),first=!times(id),won=worth(id,Date.now());
+  log.push({id,at:Date.now(),v:won});purse(true);const kept=save();$('log').close();quiet();
   const same=birds.filter(v=>v.b===b);
   const others=birds.filter(v=>v.b!==b);if(birds.length>=MOST&&same.length<2&&others.length)others[0].gone=true;
   if(same.length<2)visit(b,true);else{same[0].greet=true;reveal(same[0].x)}
@@ -650,15 +800,122 @@ function record(id){
   toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`Nau mai, ${b.maori}! Sleepy now, back after dark. +${won} seeds`:first?`Nau mai, ${b.maori}! It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
 }
 function showCard(b){
-  const s=seen(b.id);if(!s.length)return;
-  const day=new Date(s[0].at).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
-  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${b.fact}</p><p><b>First seen ${day}</b>${s.length>1?`, ${s.length} sightings in all`:''}</p><button class="plain small" id="undo">Remove the last sighting</button>`;
+  const s=seen(b.id),n=times(b.id);if(!n)return;
+  const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
+  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
   $('shut').onclick=()=>$('card').close();
-  $('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();
-    const extra=birds.filter(v=>v.b===b).slice(Math.min(2,seen(b.id).length));extra.forEach(v=>v.gone=true);toast('Sighting and its seeds removed')};
+  if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
-for(const d of[$('log'),$('card'),$('shop')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(Math.min(2,times(b.id))).forEach(v=>v.gone=true)};
+
+/* ---------- 6. Bird book ---------- */
+function drawBook(){
+  const got=BIRDS.filter(b=>times(b.id));
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><p>${got.length===BIRDS.length?'You have seen all 20. Ka pai!':`You have seen ${got.length} of ${BIRDS.length} birds.`}</p>
+    <div class="tiles">${BIRDS.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
+    <button class="go back" id="imp">Import from eBird or Merlin</button>`;
+  $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
+}
+$('bookb').onclick=()=>{drawBook();$('book').showModal();$('book').scrollTop=0};
+
+/* ---------- 7. Import from an eBird export. The file is read here and never leaves the phone. ---------- */
+function rows(t){ // CSV with quoted fields, which may hold commas and line breaks
+  const out=[];let row=[],f='',q=false;if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0])out.push(row);row=[]}
+    else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}
+  return out;
+}
+async function unpack(file){ // plain CSV, or the CSV inside eBird's zip
+  if(file.size>8e7)throw Error('That file is too big to be an eBird export.');
+  const buf=await file.arrayBuffer(),v=new DataView(buf),u=new Uint8Array(buf),text=b=>new TextDecoder().decode(b);
+  if(buf.byteLength<22||v.getUint32(0,true)!==0x04034b50)return text(u);
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('That zip file looks damaged. Try downloading it again.');
+  let p=v.getUint32(e+16,true);
+  for(let n=v.getUint16(e+10,true);n>0;n--){
+    const how=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),at=v.getUint32(p+42,true),name=text(u.subarray(p+46,p+46+nl));
+    if(/\.csv$/i.test(name)&&!/^__MACOSX/.test(name)){
+      const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),data=u.subarray(from,from+size);
+      if(how===0)return text(data);
+      if(how!==8||typeof DecompressionStream==='undefined')throw Error("This browser can't open zip files. Unzip it first, then choose MyEBirdData.csv.");
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  throw Error("There's no CSV file inside that zip.");
+}
+const MON='janfebmaraprmayjunjulaugsepoctnovdec';
+function day(s){let m;s=(s||'').trim();
+  const ok=(y,mo,d)=>{const t=new Date(y,mo-1,d,12);return t.getMonth()===mo-1&&t.getDate()===+d&&y>1900&&t<Date.now()+864e5?dayKey(t):0};
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return ok(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/))return ok(+m[3],+m[1],+m[2]);
+  if(m=s.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/)){const i=MON.indexOf(m[2].toLowerCase());return i%3?0:ok(+m[3],i/3+1,+m[1])}
+  return 0}
+function readBirds(t){
+  const all=rows(t),head=(all[0]||[]).map(h=>h.trim().toLowerCase()),sc=head.indexOf('scientific name'),dt=head.indexOf('date'),cn=head.indexOf('common name');
+  if(sc<0||dt<0)throw Error("That doesn't look like an eBird export. Choose the zip file from eBird's email, or the MyEBirdData.csv inside it.");
+  const known=new Map(BIRDS.map(b=>[b.sci.toLowerCase(),b.id])),found=new Map(),other=new Set();
+  for(const row of all.slice(1)){
+    const name=(row[sc]||'').trim(),two=name.toLowerCase().split(/\s+/).slice(0,2).join(' ');
+    if(!name||/ x |\/| sp\.|hybrid/i.test(name))continue; // unsure or mixed birds
+    const id=known.get(two),k=day(row[dt]);
+    if(!id){other.add((row[cn]||name).replace(/ \(.*/,''));continue}
+    if(k)(found.get(id)||found.set(id,new Set()).get(id)).add(k);
+  }
+  return{found,other:[...other]};
+}
+function planImport({found}){ // works out what would change, without changing anything
+  const now=dayKey(Date.now()),first=!since,toLog=[],toPast={},fresh=[];let seeds=first?GIFT:0;
+  for(const[id,days]of found){
+    const b=BIRDS.find(x=>x.id===id),have=new Set([...(past[id]||[]),...seen(id).map(s=>dayKey(s.at))]),add=[...days].filter(d=>!have.has(d)).sort((x,y)=>x-y);
+    if(!add.length)continue;let known=have.size>0;if(!known)fresh.push(b);
+    for(const d of add){
+      if(!first&&(d>=since||!known)){const v=value(b,known,false);toLog.push({id,at:+keyDate(d),v,e:1});seeds+=v}else(toPast[id]??=[]).push(d);
+      known=true;
+    }
+  }
+  const count=toLog.length+Object.values(toPast).reduce((n,a)=>n+a.length,0);
+  if(first&&!found.size)seeds=0;
+  return{first,toLog,toPast,fresh,seeds,count,now};
+}
+function drawBring(msg){
+  $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">Bring your birds</h2><button id="shutbring">Close</button></div>
+    ${msg?'<p class="oops" role="alert" id="oops"></p>':''}
+    <p>${since?'Import again whenever you like. Birdr skips anything it already has, and new sightings earn seeds bird by bird.':`Already use eBird or Merlin? Your first import earns <b>${GIFT} seeds</b>.`}</p>
+    <ol class="steps"><li>Open <a href="https://ebird.org/downloadMyData" target="_blank" rel="noopener">eBird's download page</a>, sign in and ask for your data.</li><li>Wait for eBird's email, then download the zip file it links to.</li><li>Choose that file here.</li></ol>
+    <label class="pickfile">Choose the file<input type="file" id="file"></label>
+    <p class="small">Merlin uses the same account, so birds you saved in Merlin should be in the file too. It is read on this device and never uploaded. Birdr isn't connected with eBird, Merlin or the Cornell Lab.</p>
+    ${since?'<button class="plain small" id="unbring">Remove everything I imported</button>':''}`;
+  if(msg)$('oops').textContent=msg;
+  $('shutbring').onclick=()=>$('bring').close();
+  $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=readBirds(await unpack(f));review(r)}catch(x){drawBring(x instanceof Error&&/[.]$/.test(x.message)?x.message:"Birdr couldn't read that file. Try downloading it again.")}};
+  if($('unbring'))$('unbring').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove them and their seeds';return}
+    past={};since=0;log=log.filter(s=>!s.e);save();purse();quiet();thin();drawBring();toast('Imported birds removed')};
+}
+function review(r){
+  const p=planImport(r),some=r.other.slice(0,4).join(', ');
+  $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">${!r.found.size?'No matches yet':p.count?'Here they are':'All up to date'}</h2><button id="shutbring">Cancel</button></div>
+    <p>${!r.found.size?"Birdr read the file, but didn't find any of its 20 birds in it.":p.count?`Found <b>${r.found.size} of Birdr's 20 birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
+    ${r.found.size?`<div class="tiles">${BIRDS.filter(b=>r.found.has(b.id)).map(b=>{const n=r.found.get(b.id).size;return`<button class="tile" tabindex="-1" style="pointer-events:none">${portrait(b)}${b.maori}<small>${n} day${n>1?'s':''}</small></button>`}).join('')}</div>`:''}
+    <p class="small" id="others"></p>
+    ${p.count||p.first&&r.found.size?`<button class="go" id="doit">Bring them in${p.seeds?`, +${p.seeds} seeds`:''}</button>`:'<button class="go" id="again">Choose another file</button>'}`;
+  $('others').textContent=r.other.length?`${r.other.length} other species in the file ${r.other.length>1?"aren't":"isn't"} in Birdr yet${some?`, such as ${some}`:''}.`:'';
+  $('shutbring').onclick=()=>$('bring').close();$('bring').scrollTop=0;
+  if($('again'))$('again').onclick=()=>drawBring();
+  if($('doit'))$('doit').onclick=()=>{
+    for(const[id,a]of Object.entries(p.toPast))(past[id]??=[]).push(...a);
+    log.push(...p.toLog);if(p.first)since=p.now;
+    const kept=save();purse(true);quiet();$('bring').close();nextAt=0;
+    toast(!kept?"Your birds are here, but this browser won't save them":`${p.fresh.length?`${p.fresh.length} new ${p.fresh.length>1?'birds are':'bird is'} on the way`:`${p.count} sighting${p.count>1?'s':''} added`}. +${p.seeds} seeds`);
+  };
+}
+for(const d of[$('log'),$('card'),$('shop'),$('book'),$('bring')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
 for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
 scenery();light();quiet();drawDecor();purse();
