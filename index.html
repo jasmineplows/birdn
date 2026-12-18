@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Birdr garden</title>
-<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. Birds hop, preen, nap and react to taps, and the light follows the clock. Similar to a virtual pet garden or bird collecting game.">
+<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -36,9 +36,23 @@ button:active{transform:scale(.97)}
 #toast.on{opacity:1;transform:none}
 [hidden]{display:none!important}
 
+#seeds{display:flex;align-items:center;gap:6px;background:var(--paper);min-height:44px;border-radius:22px;padding:6px 14px 6px 10px;font-size:18px;margin-left:auto;margin-right:8px}
+#seeds svg,.price svg{width:20px;height:24px;flex:none}
+#seeds.up{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
+.acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1}
+#shopb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 22px;font-size:19px}
+#tools{background:var(--paper);border-radius:26px;padding:14px 16px;width:100%;max-width:440px;display:grid;gap:10px}
+#tools div{display:flex;gap:10px}#tools button{flex:1;min-height:50px;background:var(--leaf);box-shadow:none}#tools #done{background:var(--gold)}
+.ring{opacity:0;fill:#fff;fill-opacity:.35;stroke:#fff;stroke-width:2.5;stroke-dasharray:6 5}
+.arrange .ring{opacity:1}.arrange .item{cursor:grab;touch-action:none}.arrange .item.sel .ring{stroke:#ffc935;fill:#ffc935;stroke-width:4}
+.item{outline:none}.item:focus-visible .ring{opacity:1;stroke:#0b6bcb}
+#stage:not(.arrange) .item,.arrange #birds{pointer-events:none}
+.arrange #top,.arrange #toast{visibility:hidden}
+.arrange #foot{inset:0 0 auto;padding:12px 16px}
+
 /* time of day */
 .sky{transition:opacity 1.2s}
-#shade{pointer-events:none;transition:fill 1.2s,fill-opacity 1.2s}
+.shade{pointer-events:none;transition:fill 1.2s,fill-opacity 1.2s}
 .nightonly{opacity:0;transition:opacity 1.2s;pointer-events:none}
 [data-t=night] .nightonly{opacity:1}
 [data-t=night] #sun,[data-t=night] .cloud{opacity:0}
@@ -113,24 +127,22 @@ button:active{transform:scale(.97)}
     <path d="M0 556Q200 528 400 552V800H0Z" fill="url(#lawn)"/>
     <path d="M0 664Q150 620 400 680V800H0Z" fill="#4f9a50" opacity=".35"/>
     <g id="fence"></g>
+    <g id="strung"></g>
     <g id="tree"></g>
-    <g id="flax"></g>
-    <g id="bath">
-      <ellipse cx="132" cy="713" rx="50" ry="9" fill="#2f6f43" opacity=".4"/>
-      <path d="M122 640h22l7 66q-18 10-36 0Z" fill="#b9c4c1"/><path d="M136 640h8l7 66q-6 4-13 5Z" fill="#8f9e9c"/>
-      <path d="M78 622q54 14 108 0-6 30-54 30t-54-30Z" fill="#ccd6d2"/><path d="M132 652q48 0 54-30-20 6-40 7-2 15-14 23Z" fill="#9dacaa"/>
-      <ellipse cx="132" cy="622" rx="54" ry="11" fill="#e4ebe6"/><ellipse cx="132" cy="623" rx="45" ry="7.5" fill="#6cc4da"/><path d="M104 622q14-5 30-3" stroke="#d9f6fb" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    </g>
     <g id="tufts"></g>
+    <g id="decor"></g>
+    <rect id="shade" class="shade" width="400" height="800" fill="#fff" fill-opacity="0"/>
+    <g class="nightonly" id="glows"></g>
     <g id="birds"></g>
-    <rect id="shade" width="400" height="800" fill="#fff" fill-opacity="0"/>
+    <rect id="veil" class="shade" width="400" height="800" fill="#fff" fill-opacity="0"/>
     <g class="nightonly"><circle cx="250" cy="372" r="74" fill="url(#glow)"/><rect x="240" y="358" width="20" height="26" rx="6" fill="#ffe08a"/></g>
   </svg>
-  <header id="top"><h1>Birdr</h1><button id="time" aria-label="Preview another time of day">Now</button></header>
+  <header id="top"><h1>Birdr</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
-    <button id="saw">I saw a bird</button>
+    <div class="acts" id="acts"><button id="saw">I saw a bird</button><button id="shopb">Shop</button></div>
+    <div id="tools" hidden><p id="hint"></p><div><button id="away">Put away</button><button id="done">Done</button></div></div>
   </footer>
 </main>
 
@@ -160,9 +172,18 @@ h2{font-size:30px;font-weight:600}
 .match svg{width:112px;height:100px;background:#bfe6ee;border-radius:16px}
 .name{font-size:23px;font-weight:600}
 .small{font-size:14px}
+.goods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.good{background:var(--leaf);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px}.good>:last-child{margin-top:auto}
+.good svg.pic{width:100%;height:104px;background:#a9d97c;border-radius:14px}
+.good .name{font-size:18px}
+.good button{width:100%;padding:8px;font-size:16px}
+.price{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--gold)}
+.price:disabled{background:#c5dcbd;cursor:default}
+.back{background:#b5dfa8}
 </style>
 
 <dialog id="log" aria-labelledby="logh"><div class="in" id="login"></div></dialog>
+<dialog id="shop" aria-labelledby="shoph"><div class="in" id="shopin"></div></dialog>
 <dialog id="card" aria-labelledby="cardh"><div class="in" id="cardin"></div></dialog>
 
 <script>
@@ -172,7 +193,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), rnd=(a,b)=>a+Math.random()*(b-
 
 /* ---------- 1. Bird data. Adding a species means adding an entry here. ---------- */
 const BIRDS=[{
-  id:'fantail', name:'Fantail', maori:'Pīwakawaka', size:[0],
+  id:'fantail', seeds:40, name:'Fantail', maori:'Pīwakawaka', size:[0],
   colours:['brown','orange','black','white','grey'], where:['garden','bush','air'], doing:['flit','fly'],
   tell:'Tiny and restless, always spreading a long fan of a tail.',
   fact:'If a fantail follows you on a walk, it is probably after the insects you stir up.',
@@ -182,7 +203,7 @@ const BIRDS=[{
     marks:'<path d="M4-32Q14-25 24-35" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M3-27Q14-21 24-30" fill="none" stroke="#27262b" stroke-width="5" stroke-linecap="round"/>',
     face:'<path d="M10-53Q16-57 22-51" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/>'}
 },{
-  id:'tui', maori:'Tūī', size:[1],
+  id:'tui', seeds:40, maori:'Tūī', size:[1],
   colours:['black','white','green','blue','brown'], where:['garden','bush'], doing:['flower','fly'],
   tell:'Shiny and dark, with two white tufts at its throat.',
   fact:'A tūī will sometimes travel more than ten kilometres in a day to reach good nectar.',
@@ -193,7 +214,7 @@ const BIRDS=[{
     wingMark:'<path class="wing" d="M1-31Q-6-34-11-28Q-5-25 1-31Z" fill="#fff"/>',
     face:'<g fill="#fff" stroke="#c9d6d4" stroke-width=".8"><path d="M19-34q-7 1-6 7q3 5 8 2q3-4 0-9Z"/><path d="M23-35q-4 3-1 8q4 3 7-1q1-6-6-7Z"/></g>'}
 },{
-  id:'kereru', name:'New Zealand pigeon', maori:'Kererū', size:[2,3],
+  id:'kereru', seeds:60, name:'New Zealand pigeon', maori:'Kererū', size:[2,3],
   colours:['green','white','blue','orange'], where:['bush','garden','air'], doing:['perch','fly','flower'],
   tell:'Big and round, with a clean white vest and a red beak.',
   fact:'Kererū carry the seeds of native trees from one patch of forest to another.',
@@ -205,7 +226,7 @@ const BIRDS=[{
     marks:'<path d="M-22-32C-17-44-6-47 4-46Q2-34-12-30Z" fill="#8d6685" opacity=".85"/>',
     neck:'<path d="M-3-33Q-2-48 8-52L22-46Q25-38 27-30Q12-23-3-33Z" fill="#2f8274"/>',face:''}
 },{
-  id:'pukeko', maori:'Pūkeko', size:[3,2],
+  id:'pukeko', seeds:40, maori:'Pūkeko', size:[3,2],
   colours:['blue','black','orange','white'], where:['open','water'], doing:['ground','swim'],
   tell:'Deep blue, with a bright red beak and long orange legs.',
   fact:'Pūkeko hold their food up in one foot to eat it, much as a parrot does.',
@@ -216,7 +237,7 @@ const BIRDS=[{
     marks:'',at:[7,-13],neck:'<path d="M4-26Q9-44 8-58L25-54Q23-42 25-28Q14-20 4-26Z" fill="#3f50c4"/>',
     face:'<path d="M9-58Q21-61 24-48L18-47Q17-55 9-58Z" fill="#e0352b"/>'}
 },{
-  id:'ruru', name:'Morepork', maori:'Ruru', size:[1,2], night:true,
+  id:'ruru', seeds:80, name:'Morepork', maori:'Ruru', size:[1,2], night:true,
   colours:['brown','yellow','white'], where:['bush','garden'], doing:['perch','fly'],
   tell:'A small brown owl with big yellow eyes, out after dark.',
   fact:'Ruru often turn up at street lights to catch the moths.',
@@ -303,25 +324,120 @@ function scenery(){
   for(const [x,y] of[[26,190],[62,198],[104,196],[146,186],[178,172],[84,120],[134,132],[30,134]])k+=bloom(x,y,1);
   k+='<path d="M250 336V360" stroke="#3b3029" stroke-width="2"/><rect x="238" y="356" width="24" height="30" rx="7" fill="#31524c"/><rect x="242" y="361" width="16" height="20" rx="4" fill="#f5e6a8"/><path d="M238 358q12-12 24 0Z" fill="#223b37"/>';
   $('tree').innerHTML=k;
-  // harakeke
-  let h='<ellipse cx="338" cy="704" rx="58" ry="9" fill="#2f6f43" opacity=".4"/><g class="sway" style="transform-origin:338px 700px">';
-  h+='<path d="M340 700Q330 560 338 462" stroke="#6b3a35" stroke-width="5" fill="none"/>'+[[338,464,16],[336,490,-30],[335,516,28],[335,540,-26]].map(([x,y,a])=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q-7-10 0-24Q7-10 0 0Z" fill="#c8453b"/>`).join('');
-  [[-74,-92,0],[70,-96,0],[-50,-138,1],[48,-146,1],[-24,-166,0],[26,-172,0],[0,-128,1],[-86,-44,1],[60,-50,1]].forEach(([x,y,c])=>h+=`<path d="M${330+x*.1} 704Q${334+x*.3} ${704+y*.8} ${338+x} ${704+y}Q${346+x*.4} ${704+y*.6} ${346+x*.1} 704Z" fill="${c?'#7fb85a':'#3f8a4e'}"/>`);
-  $('flax').innerHTML=h+'</g>';
   $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
 }
 
 /* ---------- 4. Garden behaviour ---------- */
 const SPOTS=[[LOW,.4],[LOW,.62],[LOW,.9],[HIGH,.55],[HIGH,.92]].map(([p,t])=>{const[x,y]=line(p,t);return{x,y:y-6,k:'tree'}}).concat(
-  [[100,521,'fence'],[200,521,'fence'],[292,521,'fence'],[98,616,'bath'],[338,446,'flax'],[214,600,'ground'],[290,632,'ground'],[222,676,'ground']].map(([x,y,k])=>({x,y,k})));
+  [[100,521,'fence'],[200,521,'fence'],[292,521,'fence'],[214,600,'ground'],[290,632,'ground'],[222,676,'ground']].map(([x,y,k])=>({x,y,k})));
 const near=(a,b)=>Math.hypot((a.x-b.x)/95,(a.y-b.y)/100);
+
+/* ---------- Shop. Each item is drawn standing on 0,0. perch = where birds can land: [dx,dy,kind] ---------- */
+const petal=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.800" ry="5" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffe27a"/></g>`;
+const harakeke=()=>{
+  let h='<g class="sway" style="transform-origin:338px 700px">';
+  h+='<path d="M340 700Q330 560 338 462" stroke="#6b3a35" stroke-width="5" fill="none"/>'+[[338,464,16],[336,490,-30],[335,516,28],[335,540,-26]].map(([x,y,a])=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q-7-10 0-24Q7-10 0 0Z" fill="#c8453b"/>`).join('');
+  [[-74,-92,0],[70,-96,0],[-50,-138,1],[48,-146,1],[-24,-166,0],[26,-172,0],[0,-128,1],[-86,-44,1],[60,-50,1]].forEach(([x,y,c])=>h+=`<path d="M${330+x*.1} 704Q${334+x*.3} ${704+y*.8} ${338+x} ${704+y}Q${346+x*.4} ${704+y*.6} ${346+x*.1} 704Z" fill="${c?'#7fb85a':'#3f8a4e'}"/>`);
+  return h+'</g>';
+};
+const SHOP=[
+ {id:'bath',name:'Birdbath',cost:0,max:1,own:true,w:108,h:102,at:[132,700],perch:[[-34,-97,'bath']],art:'<g transform="translate(-132 -713)"><path d="M122 640h22l7 66q-18 10-36 0Z" fill="#b9c4c1"/><path d="M136 640h8l7 66q-6 4-13 5Z" fill="#8f9e9c"/><path d="M78 622q54 14 108 0-6 30-54 30t-54-30Z" fill="#ccd6d2"/><path d="M132 652q48 0 54-30-20 6-40 7-2 15-14 23Z" fill="#9dacaa"/><ellipse cx="132" cy="622" rx="54" ry="11" fill="#e4ebe6"/><ellipse cx="132" cy="623" rx="45" ry="7.5" fill="#6cc4da"/><path d="M104 622q14-5 30-3" stroke="#d9f6fb" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'},
+ {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],art:`<g transform="translate(-338 -704)">${harakeke()}</g>`},
+ {id:'stones',name:'Stepping stones',cost:20,max:3,flat:true,w:74,h:26,at:[240,690],art:'<path d="M-34-4q2-9 14-8t11 9-13 7-12-8ZM-4-12q4-7 14-5t8 9-13 5-9-9ZM14 1q5-8 15-5t6 9-14 5-7-9Z" fill="#7d8c86"/><path d="M-34-6q2-9 14-8t11 9-13 6-12-7ZM-4-14q4-7 14-5t8 9-13 4-9-8ZM14-1q5-8 15-5t6 9-14 4-7-8Z" fill="#c9d2cb"/>'},
+ {id:'flowers',name:'Flower patch',cost:30,max:3,w:62,h:40,at:[222,628],art:'<path d="M-28 0Q-24-18-18-24M-14 0Q-12-20-8-32M0 0Q2-16 4-22M12 0Q16-20 16-34M26 0Q26-12 27-22M-28 0q-4-9-8-11 7 1 10 8M20 0q5-10 12-11-7 4-8 11M-8 0q-3-10-8-13" stroke="#3f8a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'+petal(-18,-25,'#f0607a')+petal(-8,-34,'#fff')+petal(4,-23,'#9a6bd6')+petal(16,-36,'#ff8f5a')+petal(27,-23,'#f0607a',.9)},
+ {id:'table',name:'Seed table',cost:50,max:1,w:66,h:72,at:[262,646],perch:[[0,-62,'fence']],art:'<path d="M-4 0V-54H4V0Z" fill="#a9774f"/><path d="M0 0V-54H4V0Z" fill="#82573a"/><path d="M-30-62H30L26-52H-26Z" fill="#c99462"/><path d="M-30-62H30V-58H-29Z" fill="#e2b37f"/><path d="M-19-63q4-5 9 0ZM-5-63q6-7 12 0ZM11-63q4-5 9 0Z" fill="#5b4a2e"/>'},
+ {id:'lamps',name:'Path light',cost:60,max:2,w:30,h:56,at:[188,664],glow:[0,-40,46],art:'<path d="M-2.500 0V-34H2.500V0Z" fill="#31524c"/><rect x="-9" y="-50" width="18" height="18" rx="4" fill="#f5e6a8"/><path d="M-13-50L0-60L13-50Z" fill="#223b37"/><path d="M-10-32H10V-29H-10Z" fill="#223b37"/>',lit:'<rect x="-9" y="-50" width="18" height="18" rx="4" fill="#ffe08a"/>'},
+ {id:'nectar',name:'Nectar feeder',cost:60,max:1,hang:true,w:36,h:60,at:[190,0],perch:[[0,62,'flax']],art:'<path d="M0 0V16" stroke="#3b3029" stroke-width="2"/><path d="M-9 18Q-9 14 0 14T9 18V42H-9Z" fill="#f7a6b4"/><path d="M-9 18Q-9 14 0 14V42H-9Z" fill="#fbc4cd"/><path d="M-14 42H14L10 52H-10Z" fill="#d8394f"/><path d="M-18 60H18" stroke="#8a644a" stroke-width="4" stroke-linecap="round"/><path d="M-9 52V60M9 52V60" stroke="#8a644a" stroke-width="2.500"/>'},
+ {id:'gnome',name:'Garden gnome',cost:70,max:1,w:40,h:66,at:[306,690],perch:[[-1,-62,'gnome']],art:'<path d="M-15-5q0-7 8-7t6 9q-6 5-14 3ZM15-5q0-7-8-7t-6 9q6 5 14 3Z" fill="#4a352a"/><path d="M-15-8Q-18-34 0-35T15-8Q0-2-15-8Z" fill="#2f72b8"/><path d="M4-35Q17-30 15-8Q10-6 5-5.500Q10-20 4-35Z" fill="#23588f"/><path d="M-15-14Q0-9 15-14V-18Q0-13-15-18Z" fill="#4a352a"/><circle cy="-36" r="10" fill="#f3bd98"/><path d="M-11-35Q-11-14 0-13T11-35Q6-30 0-31T-11-35Z" fill="#fff"/><circle cy="-33.500" r="3.400" fill="#e89a78"/><circle cx="-4.500" cy="-38" r="1.400"/><circle cx="4.500" cy="-38" r="1.400"/><path d="M-13-41Q-8-58-1-65Q8-56 13-41Q0-46-13-41Z" fill="#d8394f"/>'},
+ {id:'lights',name:'Fairy lights',cost:80,max:1,fixed:true,w:100,h:30,at:[0,0],strung:true,art:'<path d="M-46-22Q-23 6 0-18T46-22" stroke="#31524c" stroke-width="2" fill="none"/><circle cx="-34" cy="-9" r="5" fill="#ff8f5a"/><circle cx="-14" cy="-8" r="5" fill="#ffe27a"/><circle cx="10" cy="-18" r="5" fill="#7fd0e8"/><circle cx="32" cy="-18" r="5" fill="#f58aa5"/>'},
+ {id:'bench',name:'Garden bench',cost:90,max:1,w:96,h:56,at:[226,612],perch:[[-24,-50,'fence'],[34,-50,'gnome']],art:'<path d="M-38 0V-48M38 0V-48" stroke="#2c5c66" stroke-width="6" stroke-linecap="round"/><path d="M-44-46H44M-44-35H44" stroke="#4a94a3" stroke-width="8" stroke-linecap="round"/><path d="M-46-20H46" stroke="#5fb0bf" stroke-width="9" stroke-linecap="round"/><path d="M-46-15H46" stroke="#2c5c66" stroke-width="3" stroke-linecap="round"/><path d="M-30 4V-14M30 4V-14" stroke="#2c5c66" stroke-width="5" stroke-linecap="round"/>'},
+ {id:'house',name:'Bird house',cost:120,max:1,w:54,h:112,at:[300,604],perch:[[0,-108,'fence']],art:'<path d="M-4 0V-62H4V0Z" fill="#a9774f"/><path d="M0 0V-62H4V0Z" fill="#82573a"/><path d="M-19-60V-90L0-106L19-90V-60Z" fill="#fff6e3"/><path d="M6-101L19-90V-60H6Z" fill="#e6d6b8"/><circle cy="-80" r="7.500" fill="#4a352a"/><path d="M0-68V-62" stroke="#82573a" stroke-width="3.500" stroke-linecap="round"/><path d="M-25-86L0-108L25-86" stroke="#d8394f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'cabbage',name:'Cabbage tree',cost:140,max:1,w:70,h:150,at:[176,598],perch:[[0,-134,'flax']],art:'<path d="M-6 0Q-3-50-4-100H5Q4-50 8 0Z" fill="#9a8468"/><path d="M1-100H5Q4-50 8 0H3Q0-50 1-100Z" fill="#75624b"/>'+Array.from({length:19},(_,i)=>{const a=(i*19-176)*Math.PI/180,l=i%2?40:34;return`<path d="M0-104Q${(Math.cos(a)*l*.5-3).toFixed(1)} ${(-104+Math.sin(a)*l*.6).toFixed(1)} ${(Math.cos(a)*l).toFixed(1)} ${(-104+Math.sin(a)*l+4).toFixed(1)}Q${(Math.cos(a)*l*.5+4).toFixed(1)} ${(-100+Math.sin(a)*l*.5).toFixed(1)} 0-104Z" fill="${['#4c9a4f','#6fb85a','#3c8547'][i%3]}" stroke="#3c8547" stroke-width="1.500"/>`}).join('')},
+ {id:'pond',name:'Pond',cost:160,max:1,flat:true,w:130,h:46,at:[236,694],perch:[[-6,-12,'ground']],art:'<path d="M-62-18Q-58-42-10-40T60-22Q68 2 14 4T-62-18Z" fill="#b9a67f"/><path d="M-55-19Q-50-36-9-35T53-21Q58-3 13-1T-55-19Z" fill="#4fb0cf"/><path d="M-40-24Q-28-31-8-31M14-9Q32-9 42-15" stroke="#c8f0f8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22-25a10 5 0 1 0 9 3l-8 1ZM-34-12a9 4.500 0 1 0 8 3l-7 1Z" fill="#58a654"/>'+petal(24,-27,'#ffd3e0',.8)}];
+const good=id=>SHOP.find(g=>g.id===id), SEED='<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C17 9 19 23 10 23S3 9 10 1Z" fill="#4a3a2c"/><path d="M10 4Q7 13 8.500 21M11 4Q14 13 12.500 21" stroke="#f3e2c4" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
+// Seeds are worked out from the sightings themselves, so they always agree:
+// full value the first time, a quarter the first time on any later day, 2 after that.
+function worth(list,i){
+  const s=list[i],b=BIRDS.find(x=>x.id===s.id),day=t=>new Date(t).toDateString(),prev=list.slice(0,i).filter(x=>x.id===s.id);
+  return !prev.length?b.seeds:prev.some(x=>day(x.at)===day(s.at))?2:b.seeds/4;
+}
+const balance=()=>log.reduce((n,_,i)=>n+worth(log,i),0)-items.reduce((n,it)=>n+good(it.i).cost,0);
+let items=[],arranging=false,sel=null;
+const tOn=x=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;line(LOW,m)[0]<x?a=m:b=m}return a};
+function settle(it){ // keep each item where it can sensibly stand or hang
+  const g=good(it.i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  if(g.fixed){it.x=it.y=0}
+  else if(g.hang){it.x=clamp(it.x,92,300);it.y=line(LOW,tOn(it.x))[1]+4}
+  else{it.x=clamp(it.x,46+g.w*.2,384-g.w/2);it.y=clamp(it.y,588,700)}
+  it.spots??=(g.perch||[]).map(([,,k])=>({k,it}));
+  it.spots.forEach((p,i)=>{p.x=it.x+g.perch[i][0];p.y=it.y+g.perch[i][1]});
+  return it;
+}
+const allSpots=()=>SPOTS.concat(items.filter(it=>it.on).flatMap(it=>it.spots));
+function drawDecor(){
+  const on=items.filter(it=>it.on),key=it=>(good(it.i).flat?0:1000)+it.y;
+  $('decor').replaceChildren(...on.filter(it=>!good(it.i).fixed).sort((a,b)=>key(a)-key(b)).map(it=>{
+    const g=good(it.i);
+    if(!it.el){
+      it.el=document.createElementNS('http://www.w3.org/2000/svg','g');it.el.setAttribute('role','button');it.el.setAttribute('aria-label',g.name+', arrow keys move it');
+      const top=g.hang?0:-g.h;
+      it.el.innerHTML=`<ellipse class="ring" cy="${g.hang?30:g.flat?-g.h*.4:0}" rx="${g.w*.5+8}" ry="${g.hang?38:g.flat?g.h*.5+8:12}"/><rect x="${-g.w/2-6}" y="${top-6}" width="${g.w+12}" height="${g.h+14}" fill="transparent"/>${g.flat||g.hang?'':`<ellipse rx="${g.w*.42}" ry="5" fill="#2f6f43" opacity=".4"/>`}${g.art}`;
+      it.el.onpointerdown=e=>grab(e,it);it.el.onfocus=()=>arranging&&choose(it);
+      it.el.onkeydown=e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(d&&arranging){e.preventDefault();shift(it,it.x+d[0],it.y+d[1]);save()}};
+    }
+    it.el.setAttribute('class','item'+(it===sel?' sel':''));it.el.setAttribute('tabindex',arranging?0:-1);
+    it.el.setAttribute('transform',`translate(${it.x} ${it.y})`);return it.el;
+  }));
+  const str=on.some(it=>it.i==='lights'),cols=['#ff8f5a','#ffe27a','#7fd0e8','#f58aa5'];let wire='M26 528',bulbs=[];
+  for(let x=26,n=0;x<400;x+=52){wire+=`q26 34 52 0`;for(const t of[.25,.5,.75])bulbs.push([x+52*t,528+34*2*t*(1-t)+4,cols[n++%4]])}
+  $('strung').innerHTML=str?`<path d="${wire}" stroke="#31524c" stroke-width="2" fill="none"/>`+bulbs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`).join(''):'';
+  $('glows').innerHTML=(str?bulbs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`).join(''):'')+
+    on.filter(it=>good(it.i).glow).map(it=>{const g=good(it.i);return`<g transform="translate(${it.x} ${it.y})"><circle cx="${g.glow[0]}" cy="${g.glow[1]}" r="${g.glow[2]}" fill="url(#glow)"/>${g.lit}</g>`}).join('');
+}
+function shift(it,x,y){ // a bird sitting on it comes along for the ride
+  const ox=it.x,oy=it.y;it.x=x;it.y=y;settle(it);
+  for(const v of birds)if(v.spot?.it===it&&!v.flying){v.x+=it.x-ox;v.y+=it.y-oy;v.draw()}
+  drawDecor();
+}
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('scene').getScreenCTM().inverse());
+function grab(e,it){
+  if(!arranging)return;e.preventDefault();choose(it);
+  const p=pt(e),dx=it.x-p.x,dy=it.y-p.y,move=m=>{if(m.pointerId!==e.pointerId)return;const q=pt(m);shift(it,q.x+dx,q.y+dy)};
+  const end=m=>{if(m.pointerId!==e.pointerId)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);save()};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+}
+function choose(it){sel=it;for(const o of items)o.el?.classList.toggle('sel',o===it);$('away').disabled=!it;$('away').style.opacity=it?1:.45;$('hint').textContent=it?`${good(it.i).name}: drag it where you like.`:'Tap something in the garden, then drag it.'}
+function arrange(on,it=null){arranging=on;$('stage').classList.toggle('arrange',on);$('acts').hidden=on;$('tools').hidden=!on;choose(on?it:null);drawDecor();quiet()}
+const shoo=it=>birds.forEach(v=>{if(v.spot?.it===it)v.shoo=true});
+$('done').onclick=()=>arrange(false);
+$('away').onclick=()=>{if(!sel)return;sel.on=false;shoo(sel);save();choose(null);drawDecor()};
+function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('up');void $('seeds').offsetWidth;$('seeds').classList.add('up')}}
+function drawShop(){
+  const bal=Math.max(0,balance());
+  $('shopin').innerHTML=`<div class="bar"><h2 id="shoph">Garden shop</h2><button id="shutshop">Close</button></div>
+    <p>You have <b>${bal} seeds</b>. Log birds to earn more: a new species is worth the most, and seeing it again on another day earns a quarter of that.</p>
+    ${items.some(it=>it.on&&!good(it.i).fixed)?'<button class="go back" id="arr">Arrange my garden</button>':''}
+    <div class="goods">${SHOP.filter(g=>!g.own||items.some(it=>it.i===g.id&&!it.on)).map(g=>{
+      const own=items.filter(it=>it.i===g.id),off=own.find(it=>!it.on),vh=Math.max(g.h+16,70),full=own.length>=g.max;
+      const act=off?`<button class="back" data-put="${g.id}">Put back out</button>`:full?(g.fixed?`<button class="back" data-off="${g.id}">Put away</button>`:'<p class="small"><b>In your garden</b></p>'):`<button class="price" data-buy="${g.id}" ${bal<g.cost?'disabled':''} aria-label="Buy ${g.name} for ${g.cost} seeds">${SEED}${g.cost}</button>`;
+      return `<div class="good"><svg class="pic" viewBox="-60 ${g.hang?-6:-vh+6} 120 ${vh}" aria-hidden="true">${g.art}</svg><p class="name">${g.name}</p>${g.max>1?`<p class="small">${own.length} of ${g.max} owned</p>`:''}${act}</div>`}).join('')}</div>`;
+  const on=(q,f)=>$('shopin').querySelectorAll(q).forEach(x=>x.onclick=()=>f(x));
+  $('shutshop').onclick=()=>$('shop').close();
+  if($('arr'))$('arr').onclick=()=>{$('shop').close();arrange(true)};
+  on('[data-buy]',x=>{const g=good(x.dataset.buy);if(balance()<g.cost)return;const n=items.filter(it=>it.i===g.id).length,it=settle({i:g.id,x:g.at[0]+n*34,y:g.at[1]-n*22,on:true});items.push(it);placed(it)});
+  on('[data-put]',x=>{const it=items.find(o=>o.i===x.dataset.put&&!o.on);it.on=true;placed(it)});
+  on('[data-off]',x=>{items.find(o=>o.i===x.dataset.off).on=false;save();drawDecor();drawShop()});
+}
+function placed(it){save();purse();$('shop').close();if(good(it.i).fixed){drawDecor();toast('Fairy lights are up! They glow after dark')}else arrange(true,it)}
+$('shopb').onclick=$('seeds').onclick=()=>{drawShop();$('shop').showModal();$('shop').scrollTop=0};
+
 let preview=null, birds=[];
 const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'dawn':h<18?'day':'dusk'};
 const tod=()=>preview||clock();
 const KEY='birdr.v1';
 let log=[];
-try{const j=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at)}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sightings:log}));return true}catch{return false}};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
 const seen=id=>log.filter(s=>s.id===id);
 
 class Visitor{
@@ -351,10 +467,12 @@ class Visitor{
   go(x,y){return this.walks?this.walkTo(x,y):this.flyTo(x,y)}
   async moveSpot(){ // somewhere this species likes, with elbow room
     const room=p=>Math.min(9,...birds.filter(v=>v!==this&&v.spot).map(v=>near(v.spot,p)));
-    const all=SPOTS.filter(p=>this.b.spots.includes(p.k)&&p!==this.spot),free=all.filter(p=>room(p)>=1);
-    if(!free.length&&this.spot)return;
+    const all=allSpots().filter(p=>(this.b.spots.includes(p.k)||p.k==='gnome'&&this.b.id==='fantail')&&p!==this.spot),free=all.filter(p=>room(p)>=1);
+    if(!free.length&&this.spot&&!this.shoo)return;
+    this.shoo=false;this.flying=true;
     this.spot=free.length?pick(free):all.sort((p,q)=>room(q)-room(p))[0];
-    await this.go(this.spot.x,this.spot.y);
+    await this.go(this.spot.x,this.spot.y);this.flying=false;
+    if(this.x!==this.spot.x||this.y!==this.spot.y){this.x=this.spot.x;this.y=this.spot.y;this.draw()}
   }
   async hop(){if(this.walks)return this.walkTo(this.spot.x+rnd(-16,16),this.spot.y);const tx=this.spot.x+rnd(-9,9),x0=this.x;this.dir=Math.sign(tx-x0)||1;await this.tween(260,k=>{this.x=x0+(tx-x0)*k;this.draw(-11*Math.sin(Math.PI*k))})}
   async sign(){ // each species' own move
@@ -371,6 +489,7 @@ class Visitor{
     await this.moveSpot();await this.sign();
     const end=Date.now()+stay;
     while(!this.gone){
+      if(this.shoo){this.pose('nap',false);await this.moveSpot();continue}
       if(this.greet){this.greet=false;await this.hop();await this.sign();continue}
       if(this.b.night&&tod()!=='night'){this.pose('nap');for(let i=0;i<30&&!this.greet&&!this.gone;i++)await sleep(400);this.pose('nap',false);if(this.greet)continue;break}
       if(tod()==='night'&&!this.b.night){this.pose('nap');await sleep(400);if(tod()!=='night')this.pose('nap',false);continue}
@@ -384,7 +503,7 @@ class Visitor{
       else await this.moveSpot();
       for(let i=0,n=rnd(1,5);i<n&&!this.greet&&!this.gone;i++)await sleep(300);
     }
-    this.pose('nap',false);this.spot=null;await this.go(pick([-70,470]),this.walks?this.y:rnd(180,330));this.remove();
+    this.pose('nap',false);this.spot=null;this.flying=true;await this.go(pick([-70,470]),this.walks?this.y:rnd(180,330));this.remove();
   }
   remove(){this.dead=true;this.g.remove();birds=birds.filter(v=>v!==this)}
 }
@@ -404,12 +523,12 @@ function light(){
   $('stage').dataset.t=t;
   for(const s of['dawn','day','dusk','night'])$('s'+s).style.opacity=s===t?1:0;
   const[f,o]={dawn:['#ffb59a',.12],day:['#fff',0],dusk:['#7a3f78',.24],night:['#0d1c4a',.5]}[t];
-  $('shade').setAttribute('fill',f);$('shade').setAttribute('fill-opacity',o);
+  for(const k of['shade','veil']){$(k).setAttribute('fill',f);$(k).setAttribute('fill-opacity',o*(k==='veil'?.45:.7))}
   $('sun').setAttribute('transform',`translate(0 ${{dawn:130,day:0,dusk:150,night:0}[t]})`);
   $('time').textContent=(preview?'Preview: ':'Now: ')+names[t];
 }
 $('time').onclick=()=>{const o=[null,'dawn','day','dusk','night'];preview=o[(o.indexOf(preview)+1)%5];light()};
-const quiet=()=>{$('quiet').hidden=log.length>0};
+const quiet=()=>{$('quiet').hidden=log.length>0||arranging};
 let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
 
 /* ---------- 5. Logging and the bird card ---------- */
@@ -445,25 +564,26 @@ function go(d){step+=d;drawLog();$('log').scrollTop=0;$('login').querySelector('
 $('saw').onclick=()=>{step=0;ans={};drawLog();$('log').showModal()};
 function record(id){
   const b=BIRDS.find(x=>x.id===id),first=!seen(id).length;
-  log.push({id,at:Date.now()});const kept=save();$('log').close();quiet();
+  log.push({id,at:Date.now()});const won=worth(log,log.length-1);purse(true);const kept=save();$('log').close();quiet();
   const same=birds.filter(v=>v.b===b);
   const others=birds.filter(v=>v.b!==b);if(birds.length>=5&&same.length<2&&others.length)others[0].gone=true;
   if(same.length<2)visit(b);else same[0].greet=true;
   nextAt=Date.now()+15000;
-  toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`Nau mai, ${b.maori}! Sleepy now, back after dark`:first?`Nau mai, ${b.maori}! It's your first`:`Another ${b.maori}! ${seen(id).length} sightings so far`);
+  toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`Nau mai, ${b.maori}! Sleepy now, back after dark. +${won} seeds`:first?`Nau mai, ${b.maori}! It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
 }
 function showCard(b){
   const s=seen(b.id);if(!s.length)return;
   const day=new Date(s[0].at).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
   $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${b.fact}</p><p><b>First seen ${day}</b>${s.length>1?`, ${s.length} sightings in all`:''}</p><button class="plain small" id="undo">Remove the last sighting</button>`;
   $('shut').onclick=()=>$('card').close();
-  $('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();$('card').close();quiet();
-    const extra=birds.filter(v=>v.b===b).slice(Math.min(2,seen(b.id).length));extra.forEach(v=>v.gone=true);toast('Sighting removed')};
+  $('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();
+    const extra=birds.filter(v=>v.b===b).slice(Math.min(2,seen(b.id).length));extra.forEach(v=>v.gone=true);toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
-for(const d of[$('log'),$('card')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+for(const d of[$('log'),$('card'),$('shop')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
-scenery();light();quiet();
+for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
+scenery();light();quiet();drawDecor();purse();
 setInterval(()=>{tend();light()},1000);tend();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({open:$('log').open,step,ans,preview}));
