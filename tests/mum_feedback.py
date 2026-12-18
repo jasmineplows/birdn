@@ -140,6 +140,8 @@ async def main():
                 text = await g.locator('#welcome').inner_text()
                 low = text.lower()
                 check(f'{vw}x{vh} welcome tip explains the 3 steps', 'i saw a bird' in low and 'outside' in low and 'seed' in low and 'shop' in low and 'book' in low, text[:240])
+                check(f'{vw}x{vh} welcome tip step 1 has no "log it with quick clues"', 'log it with quick clues' not in low, text[:240])
+                check(f'{vw}x{vh} welcome tip step 1 reads: Spot a real bird outside and tap "I saw a bird".', 'spot a real bird outside and tap "i saw a bird".' in ' '.join(low.split()), text[:240])
                 dismiss = g.locator('#welcome button')
                 names = [((await dismiss.nth(i).inner_text()) + ' ' + (await dismiss.nth(i).get_attribute('aria-label') or '')).strip() for i in range(await dismiss.count())]
                 check(f'{vw}x{vh} welcome tip has a dismiss button', any(re.search(r'got it|close|dismiss|×|✕|✖', x, re.I) for x in names), str(names))
@@ -181,6 +183,8 @@ async def main():
                 if sheet is not None:
                     low = sheet.lower()
                     check(f'{vw}x{vh} How to play sheet explains the loop', 'i saw a bird' in low and 'seed' in low and 'shop' in low and 'book' in low, sheet[:240])
+                    check(f'{vw}x{vh} How to play step 1 has no "log it with quick clues"', 'log it with quick clues' not in low, sheet[:240])
+                    check(f'{vw}x{vh} How to play step 1 reads: Spot a real bird outside and tap "I saw a bird".', 'spot a real bird outside and tap "i saw a bird".' in ' '.join(low.split()), sheet[:240])
                     await g.keyboard.press('Escape')
                     await g.wait_for_timeout(300)
                     check(f'{vw}x{vh} How to play sheet closes with Escape', not await g.evaluate("[...document.querySelectorAll('dialog')].some(d => d.open)"))
