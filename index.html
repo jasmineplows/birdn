@@ -36,9 +36,14 @@ button:active{transform:scale(.97)}
 #more{display:flex;gap:10px;width:100%;max-width:440px}
 #foot{pointer-events:none}
 #foot>:not(#welcome){pointer-events:auto}
-#welcome{background:var(--paper);border-radius:20px;padding:12px 16px;max-width:360px;text-align:left;font-size:15px;pointer-events:none}
+#welcome{position:fixed;top:76px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:calc(100% - 32px);background:var(--paper);border-radius:20px;padding:8px 14px 10px;max-width:360px;text-align:left;font-size:14px;line-height:1.3;pointer-events:none}
+#welcome .reg{flex-wrap:nowrap;margin:2px 0 6px}#welcome .reg select{flex:1;min-width:0}
 #welcome p{display:flex;align-items:center;justify-content:space-between}
 #welcome ol,#how ol{margin:4px 0 0;padding-left:20px;display:grid;gap:6px}
+#welcome select,#welcome label{pointer-events:auto}
+.reg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px;font-size:14px}
+.reg select{font:inherit;font-size:14px;min-height:40px;border-radius:20px;border:2px solid var(--leaf);background:#fff;color:inherit;padding:0 12px}
+.reg select[hidden]{display:none}
 #welcome button{pointer-events:auto;background:var(--leaf);min-height:44px;border-radius:22px;padding:6px 16px;font-size:15px}
 #foot{position:absolute;inset:auto 0 0;padding:0 16px 26px;display:grid;gap:12px;justify-items:center;text-align:center}
 #quiet{background:var(--paper);border-radius:20px;padding:12px 18px;max-width:320px}
@@ -177,7 +182,7 @@ button:active{transform:scale(.97)}
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
-    <div id="welcome" hidden><p><b>Welcome to Birdn</b><button id="welcomex">Got it</button></p><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all 40 NZ birds in the Book.</li></ol></div>
+    <div id="welcome" hidden><p><b>Welcome to Birdn</b><button id="welcomex">Got it</button></p><div class="reg"><select id="countrySelect" aria-label="Country"><option value="nz">New Zealand</option><option value="us">United States</option></select><select id="usRegionSelect" aria-label="US Region" hidden><option value="us-west">West</option><option value="us-midwest">Midwest</option><option value="us-south">South</option><option value="us-northeast">Northeast</option></select></div><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">40 NZ</span> birds in the Book.</li></ol></div>
     <div class="acts" id="acts"><button id="saw">I saw a bird</button><button id="bookb">Book</button><button id="shopb">Shop</button></div>
     <div id="more"><button id="btnFeedback">Feedback</button><button id="btnHow">How to play</button></div>
     <div id="tools" hidden><p id="hint"></p><div><button id="away">Put away</button><button id="done">Done</button></div></div>
@@ -235,7 +240,7 @@ div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a8
 <dialog id="book" aria-labelledby="bookh"><div class="in" id="bookin"></div></dialog>
 <dialog id="bring" aria-labelledby="bringh"><div class="in" id="bringin"></div></dialog>
 <dialog id="card" aria-labelledby="cardh"><div class="in" id="cardin"></div></dialog>
-<dialog id="how" aria-labelledby="howh"><div class="in"><h2 id="howh">How to play</h2><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all 40 NZ birds in the Book.</li></ol><button class="go" id="howx">Got it</button></div></dialog>
+<dialog id="how" aria-labelledby="howh"><div class="in"><h2 id="howh">How to play</h2><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">40 NZ</span> birds in the Book.</li></ol><button class="go" id="howx">Got it</button></div></dialog>
 <dialog id="fb" role="dialog" aria-modal="true" aria-labelledby="fbh"><div class="in" id="fbin"></div></dialog>
 <form name="feedback" data-netlify="true" hidden><input name="type"><textarea name="description"></textarea><textarea name="steps"></textarea><input name="name"><input name="email"></form>
 
@@ -596,11 +601,176 @@ const BIRDS=[{
     tail:{at:[-18,-19],tilt:0,n:0,d:'M0-4Q-7-5-12-3Q-14 0-12 3Q-6 4 0 4Z',col:()=>'#fff'},marks:'<path d="M-20-28Q-14-42 0-43Q-2-32-18-22Z" fill="#1d1f25"/>',wingMark:'<path class="wing" d="M-17-25Q-28-18-38-14Q-25-12-13-16Z" fill="#1d1f25"/>',face:'<path d="M-2-44Q-2-57 9-58Q2-50 4-38Z" fill="#1d1f25"/>'}
 }];
 
+/* ---------- 1b. Regions. NZ birds are tagged 'nz'; the US birds below are built from small art helpers. ---------- */
+const US_ALL=['us-west','us-midwest','us-south','us-northeast'];
+for(const b of BIRDS)b.regions=['nz'];
+{
+  const tag=(id,fact)=>{const b=BIRDS.find(x=>x.id===id);b.regions=['nz',...US_ALL];b.factUS=fact};
+  tag('mallard','Only the female mallard gives the classic loud quack. The male makes a softer rasp.');
+  tag('sparrow','House sparrows came over from Europe in the 1850s and now live in towns all across the US.');
+  tag('starling','About a hundred starlings were released in New York in 1890. Now there are millions.');
+}
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}"${x}/>`, S=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const WM=(d,c,w=3)=>`<path class="wing" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const cap=c=>P('M-5-47Q-3-63 12-62Q24-60 25.500-48Q14-55-5-47Z',c);
+const mask=c=>P('M3-50Q14-54 25.500-48L25-42Q14-44 3-43Z',c);
+const brow=(c,w=3)=>S('M5-53Q15-58 25-51',c,w);
+const bib=c=>P('M11-38Q19-30 26-39L24-44Q17-46 11-44Z',c);
+const cheek=c=>`<ellipse cx="9" cy="-40" rx="8" ry="5.500" fill="${c}"/>`;
+const crest=(c,h=22)=>P(`M0-54Q-8-${52+h} 2-${58+h}Q12-${52+h*.6} 17-58Z`,c);
+const tl=(len,col,o={})=>({at:[-17,-20],tilt:o.tilt??10,n:o.n??1,...(o.s?{s:o.s}:{}),d:`M0-3Q${-len/2}-6 ${-len}-4Q${-len-3} 0 ${-len} 4Q${-len/2} 6 0 3Z`,col:typeof col==='function'?col:()=>col,...(o.over?{over:o.over}:{})});
+const edge=(a,b)=>i=>Math.abs(i)?a:b;
+const BK={cone:'M23-49L32-44L23-40Z',fine:'M23-48L35-45L23-41Z',short:'M23-48l8 3-8 3Z',stout:'M22-52Q34-50 34-43Q29-37 22-39Z',dagger:'M23-49L40-46L23-41Z',needle:'M22-47L52-45L22-43Z',hook:'M22-52Q36-52 38-38Q31-43 22-42Z',long:'M20-48L46-42L20-39Z'};
+// a long-necked wader: the neck is drawn into the body and the head is lifted on it
+const NECK=c=>`<path d="M6-30Q22-40 13-56Q10-64 12-70L24-68Q22-60 25-52Q29-36 21-24Z" fill="${c}"/>`;
+const WADE=(o,art)=>({scale:1.5,flutter:1,flap:.26,spots:['ground'],sign:'stalk',box:'-72 -124 142 134',lift:26,...o,art:{toe:8,at:[8,-26],r:11.500,marks:'',...art}});
+const bd=(o)=>({scale:1.2,flutter:6,flap:.1,spots:['fence','ground','bath','tree'],sign:'sing',box:'-60 -74 108 82',...o,art:{marks:'',face:'',...o.art}});
+const CB='-60 -92 108 100';
+BIRDS.push(
+bd({id:'amrobin',sci:'Turdus migratorius',seeds:20,maori:'American Robin',size:[1],colours:['orange','grey','black','white'],where:['garden','open'],doing:['ground','perch'],regions:US_ALL,
+  tell:'Grey-brown with a bright orange-red chest and a yellow beak.',fact:'Robins often run, stop and tilt their head to spot worms in the lawn.',scale:1.35,flutter:4,flap:.11,spots:['ground','fence','bath','tree'],sign:'peck',
+  art:{back:'#6a6d72',belly:'#e2793f',head:'#3b3b40',wing:'#585b60',beak:BK.cone,beakCol:'#f2b82e',ring:'#fff',leg:'#6b4a35',tail:tl(24,'#45474c'),face:S('M12-37Q18-35 24-40','#fff',2.500)}}),
+bd({id:'mourningdove',sci:'Zenaida macroura',seeds:20,maori:'Mourning Dove',size:[2],colours:['grey','brown','white','black'],where:['garden','open'],doing:['ground','perch'],regions:US_ALL,
+  tell:'A soft pinkish-grey dove with a small head and a long pointed tail.',fact:'A mourning dove\'s wings whistle when it takes off.',scale:1.4,flutter:3,flap:.1,spots:['ground','fence','tree'],sign:'bob',
+  art:{back:'#b6a38c',belly:'#dcc9b0',head:'#c3b19c',wing:'#9a8a76',beak:BK.short,beakCol:'#3a3633',ring:'#7fa6c9',leg:'#d77a74',tail:tl(40,edge('#f4f1e8','#8c7d6b'),{n:1,tilt:6}),
+  wingMark:'<path class="wing" d="M-12-26v.1M-18-22v.1M-8-20v.1M-14-17v.1" stroke="#3a3430" stroke-width="2.600" stroke-linecap="round"/>',face:'<circle cx="11" cy="-38" r="1.800" fill="#2d2a28"/>'}}),
+bd({id:'housefinch',sci:'Haemorhous mexicanus',seeds:30,maori:'House Finch',size:[0],colours:['orange','brown','grey','white'],where:['garden','bush'],doing:['perch','flit'],regions:US_ALL,
+  tell:'A small streaky brown finch with a red head and chest.',fact:'The male\'s red comes from the berries and seeds he eats.',scale:1.1,flutter:7,flap:.09,spots:['fence','tree','bath'],
+  art:{back:'#8c6a55',belly:'#e8cfc3',head:'#d4474a',wing:'#6f5444',beak:BK.cone,beakCol:'#cdb89e',tail:tl(24,'#6a5042'),marks:P('M12-37Q24-31 24-18Q14-22 8-34Z','#d4474a')+S('M-2-22v6M3-19v6M-7-17v5M8-15v5','#9a7a6a',2),face:''}}),
+bd({id:'amgoldfinch',sci:'Spinus tristis',seeds:30,maori:'American Goldfinch',size:[0],colours:['yellow','black','white','brown'],where:['garden','open'],doing:['flit','perch'],regions:US_ALL,
+  tell:'A tiny bright-yellow bird with a black cap and black-and-white wings.',fact:'Goldfinches wait until late summer to nest, when thistle seeds are ripe.',scale:1.05,flutter:8,flap:.09,spots:['tree','fence','flax'],sign:'hang',
+  art:{back:'#ffd32a',belly:'#ffe05a',head:'#ffd32a',wing:'#1f1f23',beak:BK.cone,beakCol:'#e9a15a',tail:tl(22,edge('#fff','#1f1f23')),face:cap('#1f1f23'),wingMark:WM('M-16-27Q-10-23-6-18','#fff',3.500)}}),
+bd({id:'redtailhawk',sci:'Buteo jamaicensis',seeds:60,maori:'Red-tailed Hawk',size:[3],colours:['brown','orange','white','black'],where:['open','air'],doing:['fly','perch'],regions:US_ALL,
+  tell:'A big brown hawk with a pale chest and a rusty-red tail.',fact:'The scream in many films is really a red-tailed hawk, even when a bald eagle is on screen.',scale:1.7,flutter:1,flap:.3,spots:['tree','fence'],sign:'swivel',
+  art:{back:'#6b4a35',belly:'#f1e4cf',head:'#6b4a35',wing:'#54392a',beak:BK.hook,beakCol:'#e0b84a',ring:'#f1c43c',leg:'#e0b84a',tail:tl(34,'#c4552b',{tilt:8}),marks:S('M-4-20Q8-16 20-22','#5a3d2c',5),face:S('M8-52L24-47','#3a2a20',3.500)}}),
+WADE({id:'greatblueheron',sci:'Ardea herodias',seeds:60,maori:'Great Blue Heron',size:[3],colours:['grey','blue','white','black'],where:['water','open'],doing:['swim','perch','fly'],regions:US_ALL,
+  tell:'A very tall blue-grey bird with a long neck and a dagger bill, wading slowly.',fact:'A heron can stand still for minutes, then strike a fish in a flash.',scale:1.6},
+  {back:'#7e93ab',belly:'#b9c3cc',head:'#7e93ab',wing:'#5e7490',beak:'M20-48L48-42L20-39Z',beakCol:'#e5b34a',ring:'#f2d86a',leg:'#a69a6e',tail:tl(20,'#5b7083',{n:0,tilt:-4}),neck:NECK('#7e93ab')+P('M22-66Q21-60 24-52Q28-38 21-28Q22-42 18-52Q16-60 22-66Z','#e9edf0'),face:P('M11-53Q22-55 22-46Q20-37 12-37Q15-44 11-53Z','#f7f7f2')+P('M6-62Q-6-66-14-60Q-4-56 10-55Z','#20242c')}),
+bd({id:'baldeagle',sci:'Haliaeetus leucocephalus',seeds:100,maori:'Bald Eagle',size:[3],colours:['brown','white','yellow','black'],where:['water','air','open'],doing:['perch','fly'],regions:US_ALL,
+  tell:'A huge dark-brown bird with a white head and tail and a big yellow beak.',fact:'Eagle nests keep growing for years and can end up weighing a tonne.',scale:1.85,flutter:1,flap:.34,spots:['tree','fence'],sign:'bow',
+  art:{back:'#4b2f20',belly:'#4f3322',head:'#fdfdf6',wing:'#3b2418',beak:'M22-53Q38-53 40-38Q32-44 22-42Z',beakCol:'#f2c23a',ring:'#f7d54a',leg:'#f2c23a',r:16,tail:tl(30,'#fdfdf6',{tilt:8}),face:S('M6-54Q15-57 24-52','#e8e4d0',2)}}),
+bd({id:'songsparrow',sci:'Melospiza melodia',seeds:20,maori:'Song Sparrow',size:[0],colours:['brown','black','white','grey'],where:['garden','bush'],doing:['ground','perch'],regions:US_ALL,
+  tell:'A small streaky brown sparrow with a dark spot in the middle of its chest.',fact:'Each male song sparrow knows several different songs.',scale:1.1,flutter:7,flap:.09,spots:['ground','fence','tree'],sign:'bounce',
+  art:{back:'#8c6b4a',belly:'#ece3d6',head:'#8a6246',wing:'#76553a',beak:BK.cone,beakCol:'#8a7766',tail:tl(30,'#7b5436'),marks:S('M8-30v5M13-27v6M3-26v5M-2-22v6M10-20v5M-6-17v5','#7a5238',2)+`<circle cx="7" cy="-25" r="3.200" fill="#4a3426"/>`,face:brow('#b9b3a6',3)+S('M12-37Q20-36 25-40','#5a4030',2)}}),
+bd({id:'downywoodpecker',sci:'Dryobates pubescens',seeds:40,maori:'Downy Woodpecker',size:[0],colours:['black','white','orange'],where:['garden','bush'],doing:['perch','flit'],regions:US_ALL,
+  tell:'A tiny black-and-white woodpecker. The male has a red spot on the back of his head.',fact:'Downy woodpeckers are the smallest woodpeckers in North America.',scale:1.1,flutter:5,flap:.1,spots:['tree','fence'],sign:'peck',
+  art:{back:'#2a2a2e',belly:'#fdfdf8',head:'#26262a',wing:'#26262a',beak:'M23-49L38-46L23-42Z',beakCol:'#3c3a39',tail:tl(26,edge('#f1f1ea','#26262a'),{tilt:28}),marks:S('M-12-36V-12','#fdfdf8',6),wingMark:'<path class="wing" d="M-18-24v.1M-12-20v.1M-20-17v.1M-14-14v.1" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/>',face:S('M0-53Q12-58 24-52','#fff',3.500)+S('M2-40Q14-40 24-44','#fff',3.500)+P('M-5-48Q-4-40 3-37Q2-46-1-52Z','#d8322c')}}),
+bd({id:'cedarwaxwing',sci:'Bombycilla cedrorum',seeds:60,maori:'Cedar Waxwing',size:[0],colours:['yellow','grey','brown','black'],where:['garden','bush'],doing:['perch','flit'],regions:US_ALL,
+  tell:'Silky and tan with a pointed crest, a black mask and a yellow tail tip.',fact:'Waxwings sometimes pass a berry beak to beak along a row of friends.',scale:1.2,flutter:5,flap:.1,spots:['tree','fence'],box:CB,
+  art:{back:'#a98a6a',belly:'#ecd88f',head:'#b39574',wing:'#7d8590',beak:BK.short,beakCol:'#2b2a2a',ring:'#f3e6c4',tail:tl(24,'#7d8590',{over:'<path d="M-22-4Q-25 0-22 4L-28 4Q-31 0-28-4Z" fill="#f5cf3a"/>'}),face:crest('#b39574',16)+mask('#1f1d1d'),wingMark:'<circle cx="-24" cy="-17" r="2.600" fill="#d8322c"/><circle cx="-20" cy="-20" r="2.200" fill="#d8322c"/>'}}),
+bd({id:'barnswallow',sci:'Hirundo rustica',seeds:40,maori:'Barn Swallow',size:[0],colours:['blue','white','orange','black'],where:['air','open','water'],doing:['fly'],regions:US_ALL,
+  tell:'Glossy blue above, with a rusty throat and a long forked tail.',fact:'Barn swallows plaster mud nests under bridges and the eaves of barns.',scale:1.1,flutter:3,flap:.1,spots:['fence'],sign:'swoop',
+  art:{back:'#27468c',belly:'#f0d3b0',head:'#27468c',wing:'#1d3470',wingD:'M6-33C-6-38-26-30-44-14C-26-12 0-14 6-33Z',beak:BK.short,beakCol:'#222',ring:'#4a62a8',tail:{...tl(46,'#1b2750',{tilt:6,s:9}),at:[-18,-20]},face:P('M12-52Q24-48 25-42Q22-37 15-36Q18-44 12-52Z','#b9552a')}}),
+bd({id:'flicker',sci:'Colaptes auratus',seeds:40,maori:'Northern Flicker',size:[1,2],colours:['brown','yellow','black','white'],where:['garden','open'],doing:['ground','perch'],regions:US_ALL,
+  tell:'A brown woodpecker with black spots, a black chest crescent and a white rump.',fact:'Flickers spend a lot of time on the ground, digging up ants with a long tongue.',scale:1.4,flutter:3,flap:.11,spots:['ground','tree','fence'],sign:'peck',
+  art:{back:'#a98660',belly:'#efe0c5',head:'#a39078',wing:'#8b6a45',beak:'M23-49Q36-48 42-42L23-41Z',beakCol:'#3b3a38',tail:tl(30,'#3a342c',{tilt:20}),marks:P('M10-37Q20-30 26-38L24-34Q18-28 12-33Z','#26242a')+'<path d="M-4-28v.1M3-24v.1M-8-21v.1M0-18v.1M8-26v.1M6-16v.1M-4-12v.1" stroke="#2c2924" stroke-width="2.600" stroke-linecap="round"/>',wingMark:WM('M-20-24L-8-28M-22-19L-6-23','#4a3826',2),face:P('M14-44Q22-44 25-40Q20-37 14-38Z','#26242a')+P('M-5-50Q-4-43 2-40Q3-48 0-53Z','#d8322c')}}),
+bd({id:'junco',sci:'Junco hyemalis',seeds:30,maori:'Dark-eyed Junco',size:[0],colours:['grey','black','white'],where:['garden','open'],doing:['ground','flit'],regions:US_ALL,
+  tell:'A small slate-grey bird with a white belly and a pale pink beak.',fact:'Juncos flash white tail feathers as they hop. Some people call them snowbirds.',scale:1.1,flutter:7,flap:.09,spots:['ground','fence','tree'],sign:'flick',
+  art:{back:'#5d6672',belly:'#fdfdf8',head:'#5d6672',wing:'#4a525c',beak:BK.cone,beakCol:'#f0cdbb',tail:tl(26,edge('#fff','#444b55')),marks:'',face:''}}),
+// ---- the West ----
+bd({id:'annashummingbird',sci:'Calypte anna',seeds:60,maori:"Anna's Hummingbird",size:[0],colours:['green','orange','grey','white'],where:['garden','bush'],doing:['flower','flit'],regions:['us-west'],
+  tell:'A tiny green hummingbird with a glittering rose-pink head.',fact:'The male dives and makes a squeak with his tail feathers.',scale:1,flutter:14,flap:.04,spots:['fence','tree','flax'],sign:'hover',
+  art:{back:'#4f8f5a',belly:'#cfd6cf',head:'#d93a6a',wing:'#4a4f58',wingD:'M2-34C-8-40-30-38-46-26C-28-22-4-20 2-34Z',beak:BK.needle,beakCol:'#2b2b2b',tail:tl(16,'#3c4a44'),face:S('M8-52Q16-55 24-49','#f08ab0',2)}}),
+bd({id:'scrubjay',sci:'Aphelocoma californica',seeds:60,maori:'California Scrub-Jay',size:[1,2],colours:['blue','grey','brown','white'],where:['garden','bush'],doing:['perch','ground','flit'],regions:['us-west'],
+  tell:'A bold blue jay with a grey-brown back and a white eyebrow.',fact:'Scrub-jays bury acorns and remember lots of the hiding places.',scale:1.45,flutter:4,flap:.12,spots:['tree','fence','ground'],sign:'squawk',
+  art:{back:'#3b6fc2',belly:'#cfd0d1',head:'#3b6fc2',wing:'#3463b0',beak:BK.stout,beakCol:'#1f1f23',ring:'#fff',tail:tl(42,'#3463b0'),marks:P('M-14-40Q-4-45 4-38Q-4-30-14-32Z','#8e6f4e')+S('M10-37Q18-30 26-38','#4a86d6',3),face:brow('#f1f1f1',2.800)}}),
+bd({id:'stellersjay',sci:'Cyanocitta stelleri',seeds:80,maori:"Steller's Jay",size:[2,1],colours:['blue','black','grey'],where:['bush','garden'],doing:['perch','ground'],regions:['us-west'],
+  tell:'A dark blue jay with a tall black crest.',fact:"Steller's jays can copy the scream of a hawk.",scale:1.5,flutter:4,flap:.12,spots:['tree','fence','ground'],sign:'squawk',box:CB,
+  art:{back:'#2f63b8',belly:'#2a56a3',head:'#23242b',wing:'#2a56a3',beak:BK.stout,beakCol:'#1f1f23',tail:tl(40,'#2c5cae'),face:crest('#23242b',26)+S('M6-55L14-57M10-51L18-53','#9cc4ee',2.200),wingMark:WM('M-20-24L-8-28M-22-19L-6-23','#1f3f80',1.800)}}),
+bd({id:'acornwoodpecker',sci:'Melanerpes formicivorus',seeds:80,maori:'Acorn Woodpecker',size:[1],colours:['black','orange','white','yellow'],where:['garden','bush'],doing:['perch','flit'],regions:['us-west'],
+  tell:'A clown-faced woodpecker with a red cap and a white forehead.',fact:'Acorn woodpeckers store thousands of acorns in holes drilled in one tree.',scale:1.3,flutter:5,flap:.1,spots:['tree','fence'],sign:'peck',
+  art:{back:'#1d1d21',belly:'#f3ecd9',head:'#1d1d21',wing:'#1d1d21',beak:BK.dagger,beakCol:'#2b2b2b',ring:'#fff5cf',tail:tl(26,'#1d1d21',{tilt:24}),marks:S('M-4-16V-8','#1d1d21',4),face:cap('#d8322c')+P('M10-60Q20-58 25-50L21-48Q14-52 10-60Z','#f5f0dc')+cheek('#f5f0dc')}}),
+bd({id:'californiaquail',sci:'Callipepla californica',seeds:60,maori:'California Quail',size:[2],colours:['grey','brown','black','white'],where:['open','bush'],doing:['ground'],regions:['us-west'],
+  tell:'A plump grey bird with a curly black plume on its forehead.',fact:'Quail chicks hurry after their parents in a tiny line.',scale:1.35,flutter:2,flap:.1,spots:['ground','fence'],sign:'peck',box:CB,
+  art:{back:'#7c8794',belly:'#c9a97a',head:'#3b3836',wing:'#8a7660',beak:BK.short,beakCol:'#1f1f23',ring:'#fff',leg:'#3b3029',tail:tl(16,'#7c8794',{n:0,tilt:12}),
+  marks:'<path d="M8-30q3 3 6 0M2-24q3 3 6 0M12-23q3 3 6 0M-4-19q3 3 6 0M6-17q3 3 6 0M-8-26q3 3 6 0" stroke="#7a5a35" stroke-width="2" fill="none" stroke-linecap="round"/>',face:P('M6-58Q-2-76 14-80Q10-70 14-58Z','#26242a')+S('M2-52Q12-60 25-51','#fff',2.800)+S('M10-38Q18-33 26-40','#fff',2.800)}}),
+bd({id:'westernmeadowlark',sci:'Sturnella neglecta',seeds:60,maori:'Western Meadowlark',size:[1],colours:['yellow','brown','black','white'],where:['open'],doing:['ground','perch'],regions:['us-west'],
+  tell:'A streaky brown bird with a bright yellow chest and a black V.',fact:'Its song is a flute-like gurgle you hear across open fields.',scale:1.35,flutter:4,flap:.11,spots:['ground','fence'],sign:'sing',
+  art:{back:'#8c7352',belly:'#f7d23a',head:'#9b8560',wing:'#7a6446',beak:'M23-48L38-45L23-41Z',beakCol:'#a39a8a',tail:tl(20,'#6b573c'),marks:P('M12-35Q20-27 25-34Q22-37 18-32Q15-37 12-35Z','#1f1f23'),face:brow('#e8dcc0',2.500)+S('M6-46L22-47','#4a3a28',2)}}),
+bd({id:'bushtit',sci:'Psaltriparus minimus',seeds:60,maori:'Bushtit',size:[0],colours:['grey','brown','white'],where:['bush','garden'],doing:['flit'],regions:['us-west'],
+  tell:'A tiny round grey puffball with a long tail, always in a chattering flock.',fact:'Bushtits weave a hanging nest shaped like a sock.',scale:1.05,flutter:10,flap:.09,spots:['tree','fence'],sign:'hang',
+  art:{back:'#8d8c86',belly:'#cfc9be',head:'#9b8d78',wing:'#7f7e7a',beak:BK.short,beakCol:'#1f1f23',tail:tl(36,'#7f7e7a',{tilt:4}),face:''}}),
+bd({id:'westernbluebird',sci:'Sialia mexicana',seeds:60,maori:'Western Bluebird',size:[0],colours:['blue','orange','grey','brown'],where:['open','garden'],doing:['perch','ground'],regions:['us-west'],
+  tell:'Bright blue with a rusty chest and shoulders.',fact:'Western bluebirds nest in old woodpecker holes and in nest boxes.',scale:1.2,flutter:5,flap:.1,spots:['fence','ground','tree'],sign:'peck',
+  art:{back:'#3c6fd0',belly:'#d9763a',head:'#3c6fd0',wing:'#3560b8',beak:BK.fine,beakCol:'#1f1f23',tail:tl(24,'#3560b8'),marks:P('M-14-40Q-4-44 4-38Q-4-30-14-32Z','#b8622c')+P('M8-18Q16-6 4-5Q-4-7-6-12Z','#cfd6d9'),face:''}}),
+bd({id:'blackphoebe',sci:'Sayornis nigricans',seeds:40,maori:'Black Phoebe',size:[0,1],colours:['black','white','grey'],where:['water','garden','open'],doing:['perch','flit'],regions:['us-west'],
+  tell:'A sooty black bird with a clean white belly, wagging its tail.',fact:'Black phoebes glue mud nests under bridges and eaves near water.',scale:1.2,flutter:5,flap:.1,spots:['fence','ground','bath'],sign:'wag',
+  art:{back:'#2b2d33',belly:'#fdfdf8',head:'#25272c',wing:'#25272c',beak:BK.short,beakCol:'#1f1f23',tail:tl(28,'#222328'),marks:P('M12-40Q26-34 22-22Q14-22 6-30Z','#2b2d33'),face:''}}),
+// ---- the Midwest, South and Northeast ----
+bd({id:'cardinal',sci:'Cardinalis cardinalis',seeds:40,maori:'Northern Cardinal',size:[1],colours:['orange','brown','black','grey'],where:['garden','bush'],doing:['perch','ground'],regions:['us-midwest','us-south','us-northeast'],
+  tell:'A bright red bird with a pointy crest and a black mask.',fact:'Both male and female cardinals sing.',scale:1.35,flutter:4,flap:.11,spots:['fence','tree','ground','bath'],box:CB,
+  art:{back:'#d8322c',belly:'#e0473f',head:'#d8322c',wing:'#b8262a',beak:BK.stout,beakCol:'#f08a3a',tail:tl(38,'#c32a2d'),face:crest('#d8322c',20)+P('M6-48Q16-52 25-46L25-38Q16-40 6-40Z','#1f1f23')}}),
+bd({id:'bluejay',sci:'Cyanocitta cristata',seeds:40,maori:'Blue Jay',size:[1,2],colours:['blue','white','black','grey'],where:['garden','bush'],doing:['perch','ground'],regions:['us-midwest','us-south','us-northeast'],
+  tell:'A loud bird with a blue crest and back, white chest and black collar.',fact:'Blue jays bury acorns, and some of them grow into oak trees.',scale:1.45,flutter:4,flap:.12,spots:['tree','fence','ground'],sign:'squawk',box:CB,
+  art:{back:'#4a86d6',belly:'#f1f3f5',head:'#4a86d6',wing:'#3a72c6',beak:BK.stout,beakCol:'#26262a',tail:tl(42,'#3a72c6'),face:crest('#4a86d6',22)+S('M0-40Q12-31 26-41','#1e2230',3.500),wingMark:WM('M-20-24L-8-28M-22-19L-6-23M-22-14L-8-18','#fff',2)}}),
+bd({id:'chickadee',sci:'Poecile atricapillus',seeds:40,maori:'Black-capped Chickadee',size:[0],colours:['black','white','grey'],where:['garden','bush'],doing:['flit','perch'],regions:['us-midwest','us-northeast'],
+  tell:'A tiny round bird with a black cap, black bib and white cheeks.',fact:'A chickadee changes its call to warn friends about danger.',scale:1.05,flutter:9,flap:.09,spots:['tree','fence','bath'],sign:'hang',
+  art:{back:'#8a8f93',belly:'#f3efe6',head:'#8a8f93',wing:'#7a8085',beak:BK.short,beakCol:'#1f1f23',tail:tl(24,'#6f757a'),marks:P('M-8-14Q-2-6 6-8Q0-14-8-14Z','#e0c9a0'),face:cap('#1f1f23')+bib('#1f1f23')+P('M4-47Q10-52 22-47Q24-41 16-39Q6-40 4-47Z','#fdfdf8')}}),
+bd({id:'easternbluebird',sci:'Sialia sialis',seeds:60,maori:'Eastern Bluebird',size:[0,1],colours:['blue','orange','white'],where:['open','garden'],doing:['perch','ground'],regions:['us-midwest'],
+  tell:'Bright blue on top with a warm orange chest and white belly.',fact:'Eastern bluebirds happily nest in boxes put up by people.',scale:1.2,flutter:5,flap:.1,spots:['fence','ground','tree'],sign:'peck',
+  art:{back:'#3b6cc4',belly:'#d9763a',head:'#3b6cc4',wing:'#2f5fb5',beak:BK.fine,beakCol:'#1f1f23',tail:tl(24,'#2f5fb5'),marks:P('M8-18Q16-6 4-5Q-4-7-6-12Z','#fdfdf8'),face:''}}),
+bd({id:'rbgrosbeak',sci:'Pheucticus ludovicianus',seeds:80,maori:'Rose-breasted Grosbeak',size:[1],colours:['black','white','orange'],where:['garden','bush'],doing:['perch','flit'],regions:['us-midwest','us-northeast'],
+  tell:'A black-and-white bird with a rose-red triangle on its chest.',fact:'Male grosbeaks sing, and also take a turn sitting on the eggs.',scale:1.3,flutter:5,flap:.11,spots:['tree','fence'],
+  art:{back:'#1f1f23',belly:'#f8f8f4',head:'#1f1f23',wing:'#1f1f23',beak:BK.stout,beakCol:'#efe4d2',tail:tl(26,'#1f1f23'),marks:P('M10-36Q22-30 22-14Q10-18 6-34Z','#d8325a'),wingMark:WM('M-22-22L-8-26','#fff',4.500),face:''}}),
+bd({id:'redheadedwoodpecker',sci:'Melanerpes erythrocephalus',seeds:100,maori:'Red-headed Woodpecker',size:[1,2],colours:['orange','white','black'],where:['open','garden'],doing:['perch','flit'],regions:['us-midwest'],
+  tell:'A woodpecker with a bright red head, a white belly and black-and-white wings.',fact:'Red-headed woodpeckers catch flying insects and tuck acorns into bark.',scale:1.35,flutter:4,flap:.11,spots:['tree','fence'],sign:'peck',
+  art:{back:'#1f1f23',belly:'#fdfdf8',head:'#d3202c',wing:'#1f1f23',beak:BK.dagger,beakCol:'#8a8a86',tail:tl(26,'#1f1f23',{tilt:26}),wingMark:P('M-26-18Q-14-22-6-20Q-12-14-26-12Z','#fdfdf8','class="wing"'),face:''}}),
+WADE({id:'sandhillcrane',sci:'Antigone canadensis',seeds:100,maori:'Sandhill Crane',size:[3],colours:['grey','white','orange','brown'],where:['open','water'],doing:['ground','fly'],regions:['us-midwest'],
+  tell:'A very tall grey bird with a red forehead and a bushy tail.',fact:'Cranes dance by bowing and leaping, and their trumpeting carries for miles.',scale:1.65,sign:'bow'},
+  {back:'#9aa0a6',belly:'#aab0b5',head:'#9aa0a6',wing:'#868c92',beak:'M20-48L40-44L20-40Z',beakCol:'#6b6a60',ring:'#e8b83a',leg:'#4a4540',tail:tl(18,'#8a8780',{n:0,tilt:-4}),neck:NECK('#9aa0a6'),face:P('M11-53Q22-55 22-46Q20-40 12-38Q15-44 11-53Z','#f3f1ea')+P('M8-56Q16-61 23-53L19-50Q13-53 8-51Z','#d8322c')}),
+bd({id:'whitebreastednuthatch',sci:'Sitta carolinensis',seeds:60,maori:'White-breasted Nuthatch',size:[0],colours:['grey','white','black','blue'],where:['garden','bush'],doing:['perch','flit'],regions:['us-midwest','us-northeast'],
+  tell:'A blue-grey bird with a white face and chest and a black cap, climbing head first.',fact:'Nuthatches walk head first down tree trunks.',scale:1.1,flutter:6,flap:.1,spots:['tree','fence'],sign:'hang',
+  art:{back:'#6f8497',belly:'#fdfdf8',head:'#fdfdf8',wing:'#5d7284',beak:'M23-48L40-47L23-42Z',beakCol:'#3a3a3e',tail:tl(16,'#3f4a58',{tilt:20}),face:cap('#1f1f23'),marks:P('M-8-14Q-2-6 6-8Q0-14-8-14Z','#c58a5a')}}),
+bd({id:'redwingedblackbird',sci:'Agelaius phoeniceus',seeds:40,maori:'Red-winged Blackbird',size:[1],colours:['black','orange','yellow'],where:['open','water','bush'],doing:['perch','ground'],regions:['us-midwest'],
+  tell:'A glossy black bird with a red and yellow patch on each shoulder.',fact:'Males flash their red shoulder patches to guard a patch of marsh.',scale:1.35,flutter:4,flap:.11,spots:['fence','ground','tree'],sign:'sing',
+  art:{back:'#1d1e22',belly:'#23242a',head:'#1d1e22',wing:'#17181c',beak:BK.fine,beakCol:'#26262a',tail:tl(28,'#17181c'),wingMark:P('M-16-31Q-8-28-6-22L-12-20Q-14-26-20-27Z','#d8322c','class="wing" stroke="#f5cf3a" stroke-width="2.200"'),face:''}}),
+bd({id:'paintedbunting',sci:'Passerina ciris',seeds:100,maori:'Painted Bunting',size:[0],colours:['blue','green','orange','yellow'],where:['bush','garden'],doing:['perch','flit'],regions:['us-south'],
+  tell:'A tiny rainbow bird: blue head, green back and a red belly.',fact:'The male is so colourful that people call him the nonpareil, meaning no equal.',scale:1.1,flutter:7,flap:.09,spots:['tree','fence'],
+  art:{back:'#8fc04a',belly:'#d8322c',head:'#2f6fc0',wing:'#4a8a3a',beak:BK.cone,beakCol:'#9aa0a6',ring:'#d8322c',tail:tl(22,'#3d62a8'),wingMark:WM('M-22-22L-8-26','#7a4a9a',3),face:''}}),
+bd({id:'mockingbird',sci:'Mimus polyglottos',seeds:40,maori:'Northern Mockingbird',size:[1],colours:['grey','white','black'],where:['garden','open'],doing:['ground','perch'],regions:['us-south'],
+  tell:'A slim grey bird with white wing flashes and a long tail.',fact:'Mockingbirds learn over a hundred songs, and some copy car alarms.',scale:1.35,flutter:4,flap:.11,spots:['fence','ground','tree'],sign:'bounce',
+  art:{back:'#8f9298',belly:'#eceae4',head:'#8f9298',wing:'#6b6e74',beak:BK.fine,beakCol:'#26262a',ring:'#e8d36a',tail:tl(42,edge('#f4f4ee','#4e5157'),{tilt:6}),wingMark:WM('M-20-24Q-10-20-2-26','#fff',4),face:''}}),
+bd({id:'carolinawren',sci:'Thryothorus ludovicianus',seeds:60,maori:'Carolina Wren',size:[0],colours:['brown','orange','white'],where:['garden','bush'],doing:['flit','perch'],regions:['us-south'],
+  tell:'A small rusty-brown bird with a bold white eyebrow and a tail cocked up.',fact:'Carolina wrens sing a loud "teakettle" song all year, and sometimes nest in flowerpots.',scale:1.05,flutter:8,flap:.09,spots:['fence','tree','bath'],sign:'bounce',
+  art:{back:'#a85a2e',belly:'#e9b87c',head:'#a85a2e',wing:'#8d4a24',beak:'M22-49Q34-49 38-42L22-41Z',beakCol:'#4a3a32',tail:tl(24,'#9b4f28',{tilt:-30}),face:S('M3-52Q14-58 25-50','#fff',4),wingMark:WM('M-18-26L-8-28M-20-21L-8-23','#5a2e16',1.800)}}),
+bd({id:'tuftedtitmouse',sci:'Baeolophus bicolor',seeds:40,maori:'Tufted Titmouse',size:[0],colours:['grey','orange','white','black'],where:['garden','bush'],doing:['flit','perch'],regions:['us-south','us-northeast'],
+  tell:'A soft grey bird with a crest, big dark eyes and rusty sides.',fact:'A titmouse grabs a seed, then flies off to hammer it open.',scale:1.1,flutter:7,flap:.09,spots:['tree','fence','bath'],sign:'hang',box:CB,
+  art:{back:'#8f9ba8',belly:'#f0ede6',head:'#8f9ba8',wing:'#7c8895',beak:BK.short,beakCol:'#26262a',tail:tl(26,'#7c8895'),marks:P('M-12-18Q-8-8 4-8Q-4-14-12-18Z','#d9904f'),face:crest('#8f9ba8',18)+P('M12-60Q20-56 25-50L21-49Q15-52 12-60Z','#26262a')}}),
+bd({id:'rthummingbird',sci:'Archilochus colubris',seeds:60,maori:'Ruby-throated Hummingbird',size:[0],colours:['green','white','orange','grey'],where:['garden','bush'],doing:['flower','flit'],regions:['us-south','us-northeast'],
+  tell:'A tiny green hummingbird. The male has a flashing ruby-red throat.',fact:'Ruby-throats fly all the way across the Gulf of Mexico each autumn.',scale:1,flutter:14,flap:.04,spots:['fence','tree','flax'],sign:'hover',
+  art:{back:'#4b8f5a',belly:'#e4e8e2',head:'#4b8f5a',wing:'#4a4f58',wingD:'M2-34C-8-40-30-38-46-26C-28-22-4-20 2-34Z',beak:BK.needle,beakCol:'#2b2b2b',tail:tl(16,'#3c4a44'),face:P('M12-40Q20-32 26-42L24-46Q18-48 12-45Z','#d4202c')+S('M8-35Q16-31 25-37','#fff',2)}}),
+bd({id:'brownpelican',sci:'Pelecanus occidentalis',seeds:80,maori:'Brown Pelican',size:[3],colours:['brown','white','grey','yellow'],where:['water','open'],doing:['swim','fly'],regions:['us-south'],
+  tell:'A big grey-brown seabird with a white head and a huge bill.',fact:'Brown pelicans dive from the air to catch fish.',scale:1.7,flutter:1,flap:.3,spots:['ground','fence'],sign:'dive',box:'-60 -74 118 86',
+  art:{back:'#7e7d77',belly:'#5d3f31',head:'#fdfaf0',wing:'#6a6963',beak:'M20-52Q44-54 60-40Q52-34 40-36Q30-28 20-38Z',beakCol:'#b49a72',ring:'#f2d86a',leg:'#3b3029',tail:tl(18,'#6a6963',{n:0,tilt:4}),face:P('M-4-52Q4-62 16-60Q10-54 6-47Z','#f0d36a'),r:15}}),
+WADE({id:'greategret',sci:'Ardea alba',seeds:60,maori:'Great Egret',size:[3],colours:['white','yellow','black'],where:['water','open'],doing:['swim','perch','fly'],regions:['us-south'],
+  tell:'A tall, all-white heron with a long yellow bill and black legs.',fact:'Egrets were once hunted for their feathers, which helped start the Audubon Society.',scale:1.55},
+  {back:'#fdfdf8',belly:'#f4f4ee',head:'#fdfdf8',wing:'#eeeeea',beak:'M20-48L50-43L20-39Z',beakCol:'#f2c53a',ring:'#f2d86a',leg:'#26262a',tail:tl(20,'#f4f4ee',{n:0,tilt:-4}),neck:NECK('#fdfdf8'),face:''}),
+bd({id:'pileatedwoodpecker',sci:'Dryocopus pileatus',seeds:100,maori:'Pileated Woodpecker',size:[2,3],colours:['black','orange','white'],where:['bush','garden'],doing:['perch'],regions:['us-south'],
+  tell:'A crow-sized black woodpecker with a tall flaming-red crest.',fact:'Pileated woodpeckers chisel big square holes hunting for ants.',scale:1.6,flutter:2,flap:.14,spots:['tree'],sign:'swivel',box:CB,
+  art:{back:'#26262a',belly:'#2d2d31',head:'#26262a',wing:'#26262a',beak:'M23-50L46-46L23-41Z',beakCol:'#9a9b97',ring:'#ffe08a',tail:tl(28,'#26262a',{tilt:26}),wingMark:WM('M-22-22L-8-26','#fff',3.500),face:P('M-2-54Q-10-74 6-86Q8-72 18-58Z','#d8322c')+S('M2-41Q14-42 24-47','#fff',3.500)+S('M4-52Q14-56 24-50','#fff',2.500)}}),
+bd({id:'redbelliedwoodpecker',sci:'Melanerpes carolinus',seeds:60,maori:'Red-bellied Woodpecker',size:[1],colours:['white','orange','black','brown'],where:['garden','bush'],doing:['perch','flit'],regions:['us-south'],
+  tell:'A zebra-backed woodpecker with a red cap and neck.',fact:'Its long tongue can reach deep into holes for insects.',scale:1.35,flutter:4,flap:.11,spots:['tree','fence'],sign:'peck',
+  art:{back:'#e9e6df',belly:'#e4dccc',head:'#eadfce',wing:'#d9d6cf',beak:BK.dagger,beakCol:'#3a3a3a',tail:tl(26,'#2a2a2e',{tilt:24}),marks:S('M-16-34l12 6M-18-28l14 6M-16-22l12 6M-14-16l10 5','#26262a',2.400),wingMark:S('M-22-26L-8-30M-24-21L-8-25M-22-16L-8-20','#26262a',2),face:cap('#d8322c')+P('M-5-50Q-4-41 4-37L6-46Z','#d8322c')}}),
+bd({id:'baltimoreoriole',sci:'Icterus galbula',seeds:80,maori:'Baltimore Oriole',size:[1],colours:['orange','yellow','black','white'],where:['garden','bush'],doing:['flit','perch','flower'],regions:['us-northeast'],
+  tell:'A bright orange bird with a black hood and black wings.',fact:'Orioles weave hanging pouch nests from grass and string.',scale:1.3,flutter:5,flap:.11,spots:['tree','fence'],sign:'sing',
+  art:{back:'#f08a24',belly:'#f6a932',head:'#1f1f23',wing:'#26262a',beak:BK.fine,beakCol:'#8c9aa8',tail:tl(30,edge('#f08a24','#26262a')),wingMark:WM('M-22-22L-8-26','#fff',4),face:''}}),
+bd({id:'scarlettanager',sci:'Piranga olivacea',seeds:100,maori:'Scarlet Tanager',size:[1],colours:['orange','black'],where:['bush','garden'],doing:['perch','flit'],regions:['us-northeast'],
+  tell:'A brilliant red bird with jet-black wings and tail.',fact:'In autumn the males turn a soft olive-yellow.',scale:1.3,flutter:5,flap:.11,spots:['tree','fence'],
+  art:{back:'#d3202c',belly:'#d82a34',head:'#d3202c',wing:'#1b1b1f',beak:BK.cone,beakCol:'#d9d0a0',tail:tl(28,'#1b1b1f'),face:''}}),
+bd({id:'easterntowhee',sci:'Pipilo erythrophthalmus',seeds:80,maori:'Eastern Towhee',size:[1],colours:['black','orange','white','brown'],where:['bush','garden'],doing:['ground','flit'],regions:['us-northeast'],
+  tell:'A black-hooded bird with rusty sides, a white belly and red eyes.',fact:'Towhees scratch through leaves with both feet at once.',scale:1.3,flutter:4,flap:.11,spots:['ground','fence'],sign:'dust',
+  art:{back:'#1f1f23',belly:'#fbf7f0',head:'#1f1f23',wing:'#26262a',beak:BK.cone,beakCol:'#1f1f23',ring:'#c8302a',tail:tl(30,edge('#fdfdf8','#1f1f23')),marks:P('M-14-24Q-6-12 6-10Q0-22-8-30Z','#c9622d'),wingMark:'<path class="wing" d="M-16-26v.1M-10-22v.1M-18-20v.1" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/>',face:''}}),
+bd({id:'herringgull',sci:'Larus argentatus',seeds:30,maori:'Herring Gull',size:[3,2],colours:['white','grey','yellow','black'],where:['water','open'],doing:['ground','fly','swim'],regions:['us-northeast'],
+  tell:'A big white gull with a pale grey back and black wing tips.',fact:'Herring gulls drop clams on hard ground to crack them open.',scale:1.6,flutter:2,flap:.2,spots:['ground','fence'],sign:'squawk',
+  art:{back:'#a9b4bf',belly:'#fdfdf8',head:'#fdfdf8',wing:'#9ba8b4',beak:'M22-49L42-46L38-41L22-41Z',beakCol:'#f2c53a',ring:'#f2d86a',leg:'#e6a0a0',tail:tl(22,'#fdfdf8',{tilt:6}),wingMark:P('M-28-18Q-34-14-40-14Q-30-12-22-14Z','#26262a','class="wing"'),face:`<circle cx="26" cy="-42" r="1.600" fill="#d8322c"/>`}})
+);
+for(const b of BIRDS)b.regions=[...new Set(b.regions)];
+
 /* ---------- 2. Clue matching. Scores every bird, never rules one out. ---------- */
 const CLUES=[
  {key:'size',q:'How big was it?',opts:[[0,'Sparrow'],[1,'Blackbird'],[2,'Pigeon'],[3,'Bigger']],w:3},
  {key:'colours',q:'What colours stood out?',opts:[['black','Black','#222'],['white','White','#fff'],['grey','Grey','#8d949b'],['brown','Brown','#80583f'],['green','Green','#5d8a3c'],['blue','Blue','#2f6fc0'],['orange','Orange or red','#e8793f'],['yellow','Yellow','#f5ce3e']],w:40},
- {key:'where',q:'Where was it?',opts:[['garden','Garden'],['bush','Bush'],['open','Open grass'],['water','Water or coast'],['air','In the air']],w:2},
+ {key:'where',q:'Where was it?',opts:[['garden','Garden'],['bush','Bush'],['open','Open grass'],['water','Water or coast'],['air','In the air'],['tree','In a tree']],w:2},
  {key:'doing',q:'What was it doing?',opts:[['ground','Walking or hopping on the ground'],['flit','Flitting about'],['flower','Feeding on flowers'],['perch','Perched still'],['swim','Swimming or wading'],['fly','Flying']],w:2}];
 function score(b,a){
   let got=0,max=0;
@@ -609,11 +779,16 @@ function score(b,a){
     max+=w;
     if(key==='size')got+=w*Math.max(...b.size.map((z,i)=>[i?.85:1,.4][Math.abs(v-z)]||0));
     else if(key==='colours')got+=w*v.reduce((n,c)=>n+[1,1,.75,.75,.6][b.colours.indexOf(c)]||n,0)/v.length;
+    else if(key==='where'&&v==='tree'){const t=b.spots.includes('tree'),l=b.where.includes('bush')||b.where.includes('garden');got+=w*(t&&l?1:t?.7:l?.3:0)}
     else got+=w*([1,.9,.8][b[key].indexOf(v)]||0);
   }
   return max?got/max:.5;
 }
-const matches=a=>BIRDS.map(b=>({b,s:score(b,a)})).filter(m=>m.s>=.4).sort((x,y)=>y.s-x.s).slice(0,3);
+const REGIONS=['nz',...US_ALL], RNAME={nz:'NZ','us-west':'Western US','us-midwest':'Midwestern US','us-south':'Southern US','us-northeast':'Northeastern US'};
+let region='nz', lastUs='us-west';
+const isUS=()=>region!=='nz', activeBirds=()=>BIRDS.filter(b=>b.regions.includes(region));
+const hi=n=>isUS()?`Welcome, ${n}!`:`Nau mai, ${n}!`;
+const matches=a=>activeBirds().map(b=>({b,s:score(b,a)})).filter(m=>m.s>=.4).sort((x,y)=>y.s-x.s).slice(0,3);
 
 /* ---------- 3. Drawing ---------- */
 function birdArt(b){
@@ -648,12 +823,65 @@ function ponga(x,y,h,s,col,trunk){
 }
 const line=(p,t)=>{const u=1-t;return[u*u*p[0]+2*u*t*p[2]+t*t*p[4],u*u*p[1]+2*u*t*p[3]+t*t*p[5]]};
 const LOW=[30,364,160,328,316,338],HIGH=[34,262,130,236,214,206];
+const blob=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const rot=(n,a0,a1)=>Array.from({length:n},(_,i)=>a0+(a1-a0)*i/(n-1));
+const agave=(x,y,k,c1='#6f9f8a',c2='#8dbba0')=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(9,-75,75).map((a,i)=>`<path transform="rotate(${a})" d="M0 0Q-9-26 0-52Q9-26 0 0Z" fill="${i%2?c1:c2}"/>`).join('')}</g>`;
+const sage=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-10" rx="26" ry="14" fill="#8e9f7a"/><ellipse cx="-8" cy="-14" rx="16" ry="9" fill="#a9b893"/><path d="M-20 0Q-24-8-18-10M0 0V-8M18 0Q22-8 16-10" stroke="#6f7f5e" stroke-width="2" fill="none"/></g>`;
+const palm=(x,y,h,s,c1,c2)=>`<path d="M${x-5*s} ${y+h}L${x-3*s} ${y}h${6*s}L${x+5*s} ${y+h}Z" fill="#8a6a4a"/><g transform="translate(${x} ${y}) scale(${s})">${rot(9,-84,84).map((a,i)=>`<path transform="rotate(${a})" d="M0 0Q-13-34 0-66Q13-34 0 0Z" fill="${i%2?c1:c2}"/>`).join('')}</g>`;
+const pine=(x,y,h,s,c1,c2)=>`<path d="M${x-3*s} ${y+h}V${y+h*.7}h${6*s}V${y+h}Z" fill="#6b4a36"/>`+[0,1,2,3].map(i=>`<path d="M${x} ${y+h*i*.17}L${x-(22+i*9)*s} ${y+h*(.34+i*.17)}H${x+(22+i*9)*s}Z" fill="${i%2?c1:c2}"/>`).join('');
+const birch=(x,y,h,s)=>`<path d="M${x-4*s} ${y+h}L${x-3*s} ${y}h${6*s}L${x+4*s} ${y+h}Z" fill="#f4f1e8"/><path d="${[.2,.45,.7].map(t=>`M${x-3*s} ${y+h*t}h${5*s}`).join('')}" stroke="#2a2a2a" stroke-width="2"/>${blob(x,y-8*s,26*s,'#8bc060')}${blob(x-14*s,y+6*s,18*s,'#6fae52')}${blob(x+15*s,y+4*s,17*s,'#a2cf6f')}`;
+const sunflower=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0V40" stroke="#4f8a35" stroke-width="3"/><path d="M0 28Q-14 20-18 26Q-8 34 0 28Z" fill="#5b9a3c"/>${rot(12,0,330).map(a=>`<ellipse transform="rotate(${a})" cy="-9" rx="3.5" ry="8" fill="#f6c52a"/>`).join('')}<circle r="7" fill="#6b4a2a"/></g>`;
+const prairie=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 0Q-8-40-26-60Q-6-48 2-10Q-2-50-2-74Q10-48 8-6Q16-40 36-56Q18-32 14 0Z" fill="#cdb14e"/><path transform="translate(${x} ${y}) scale(${k})" d="M-2 0Q-4-30-12-46Q2-30 4-2Z" fill="#a89a3c"/>`;
+const poppy=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(4,0,270).map(a=>`<ellipse transform="rotate(${a})" cy="-4.5" rx="4.5" ry="5.5" fill="#f68a1c"/>`).join('')}<circle r="2.2" fill="#ffd34a"/></g>`;
+const wild=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(5,0,288).map(a=>`<ellipse transform="rotate(${a})" cy="-4" rx="2.8" ry="4.2" fill="${c}"/>`).join('')}<circle r="2.2" fill="#ffe27a"/></g>`;
+const fernTuft=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${[-60,-30,0,30,60].map(a=>{const r=(a-90)*Math.PI/180,ex=Math.cos(r)*26,ey=Math.sin(r)*26;return`M0 0Q${(ex*.4-Math.sign(a||1)*4).toFixed(1)} ${(ey*.8).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}).join('')}" stroke="#3f8a4e" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+const azalea=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-4" rx="28" ry="16" fill="#3f7f55"/>${[[-16,-12],[-2,-18],[14,-13],[0,-6],[-20,-2],[22,-3]].map(([a,b])=>blob(a,b,6.5,c)).join('')}</g>`;
+const hydrangea=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-4" rx="30" ry="18" fill="#3f7f55"/>${[[-16,-16],[0,-22],[16,-16],[-6,-10],[10,-8],[-22,-6],[24,-4]].map(([a,b],i)=>blob(a,b,9,i%2?'#7fa8e8':'#b995e0')).join('')}</g>`;
+const mossy=pts=>pts.map(([x,y,l])=>`<path d="M${x} ${y}q-5 ${l*.3} 0 ${l*.5}t0 ${l*.5}" stroke="#b9c0a2" stroke-width="4" stroke-linecap="round" fill="none"/>`).join('');
+const leafy=(c,c2)=>(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q-9-4-8-14L-3-9L0-17L3-9L8-14Q9-4 0 0Z" fill="${c}"/><path d="M0 0V6" stroke="${c2}" stroke-width="1.5"/></g>`;
+const cone=(x,y,s)=>`<ellipse cx="${x}" cy="${y+8}" rx="${4*s}" ry="${7*s}" fill="#8a5a3a"/><path d="M${x-3*s} ${y+4}h${6*s}M${x-3*s} ${y+9}h${6*s}" stroke="#5d3b24" stroke-width="1.2"/>`;
+const fruit=c=>(x,y,s)=>blob(x,y+6,5*s,c)+blob(x-1.5*s,y+4.5,1.5*s,'#fff6');
+const magn=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s*1.1})">${rot(6,0,300).map(a=>`<ellipse transform="rotate(${a})" cy="-5" rx="3.8" ry="6.5" fill="#fffaf0"/>`).join('')}<circle r="2.6" fill="#e8c35a"/></g>`;
+const noBloom=()=>'';
+/* region looks. nz is drawn by scenery() itself so it stays exactly as it was. */
+const THEMES={
+'us-west':{hill:['M-60 430L120 332L200 384L330 300L470 392L600 344L760 410L900 322L1040 396L1260 340L1400 402L1600 330L1760 402L1900 352L2200 402V620H-60Z','#d9b48f','M-60 482Q150 430 300 462T620 440T900 472T1260 438Q1500 422 1700 462T2200 450V620H-60Z','#a9a468'],
+ lawn:['#d7c97c','#a8b05e'],hedge:['#9aa56a','#7b8a4f'],
+ plants:agave(300,430,1.6)+sage(196,470,1)+agave(462,444,1.2,'#7a9f86','#9bc0a2')+agave(836,426,1.7)+sage(930,472,1.1),
+ house:'<path d="M574 566V462H726V566Z" fill="#f4e2c4"/><path d="M548 464Q648 414 752 464Z" fill="#c4623a"/><path d="M552 462Q648 418 748 462" stroke="#9c4528" stroke-width="4" fill="none"/><path d="M566 454L572 464M590 442L594 462M614 432L616 460M638 426L638 458M662 426L662 458M686 432L684 460M710 442L706 462M734 454L728 464" stroke="#a84e2c" stroke-width="3" opacity=".7"/><path d="M548 464H752" stroke="#8a3f26" stroke-width="5" stroke-linecap="round"/><path d="M584 566V496Q584 480 600 480T616 496V566Z" fill="#7a4a2c"/><path d="M640 484H700V528H640Z" fill="#8fcbe0"/><path d="M670 484V528M640 506H700" stroke="#fff" stroke-width="3"/><path d="M636 482H704" stroke="#7a4a2c" stroke-width="5"/><path d="M570 532H734" stroke="#7a4a2c" stroke-width="6"/><path d="M574 532V566M648 532V566M726 532V566" stroke="#7a4a2c" stroke-width="7"/>'+blob(738,556,12,'#d9506a')+blob(560,554,10,'#e9a23a'),
+ grass:(x,y)=>sage(x,y,.55),flower:poppy,
+ trees:[{g:['#4f8a45','#7aab55'],leaf:'#5f9a4a',bloom:fruit('#f58a1f')},{g:['#2f6a4a','#4b8a5e'],leaf:'#3e7c58',bloom:cone}]},
+'us-midwest':{hill:['M-60 440Q300 426 700 440T1500 434T2200 440V620H-60Z','#d3e2a2','M-60 482Q400 462 800 480T1600 472T2200 480V620H-60Z','#a9c86f'],
+ lawn:['#b9d85e','#6fae3c'],hedge:['#6ea23f','#4f8a35'],
+ plants:prairie(300,452,1.5)+prairie(196,478,1)+sunflower(462,420,1.2)+prairie(836,450,1.6)+sunflower(930,440,1),
+ house:'<path d="M576 566V470H724V566Z" fill="#c63d34"/><path d="M576 470Q576 424 650 410Q724 424 724 470Z" fill="#c63d34"/><path d="M552 476Q560 418 650 396Q740 418 748 476L724 476Q720 440 650 424Q580 440 576 476Z" fill="#5d6770"/><path d="M576 566V470M724 566V470M576 470H724" stroke="#fff" stroke-width="5" fill="none"/><path d="M606 566V500H694V566Z" fill="#a82f29"/><path d="M606 500L694 566M694 500L606 566M606 500H694M650 500V566" stroke="#fff" stroke-width="4"/><path d="M634 450H666V472H634Z" fill="#f5e6a8" stroke="#fff" stroke-width="3"/><path d="M730 566V450Q730 432 748 432T766 450V566Z" fill="#d9d5cc"/><path d="M728 450Q748 424 768 450Z" fill="#7a838b"/><path d="M730 480H766M730 510H766M730 540H766" stroke="#b8b3a8" stroke-width="3"/>',
+ grass:(x,y)=>prairie(x,y,.5),flower:(x,y)=>sunflower(x,y,.45),
+ trees:[{g:['#5b9a3c','#8dc24e'],leaf:'#6ea83e',bloom:leafy('#4f8a2a','#3a6b1f')},{g:['#c9632b','#eba03a'],leaf:'#d87a2e',bloom:leafy('#d94a2a','#8f3320')}]},
+'us-south':{hill:['M-60 430Q60 360 130 396T260 366T400 402T560 350T720 398T900 356T1060 400T1260 360Q1290 290 1350 330Q1440 390 1560 400Q1700 410 1860 396Q2000 420 2200 390V620H-60Z','#c7dcd4','M-60 470Q80 412 170 446T400 430T600 452T800 416T1000 452T1260 424Q1310 381 1380 400Q1450 419 1540 440Q1700 470 1860 436Q2040 410 2200 440V620H-60Z','#8cb9a0'],
+ lawn:['#9fcf78','#4f9a58'],hedge:['#3f7f55','#2f6a46'],mist:1,
+ plants:palm(300,430,124,1,'#3f8a52','#5ba46a')+palm(196,466,84,.7,'#5ba46a','#3f8a52')+palm(462,446,100,.85,'#5ba46a','#3f8a52')+palm(836,426,124,1.05,'#3f8a52','#5ba46a')+palm(930,468,84,.7,'#5ba46a','#3f8a52'),
+ house:'<path d="M586 566V466H714V566Z" fill="#f7e7a8"/><path d="M570 468L650 412L730 468Z" fill="#6f7f8a"/><path d="M570 468H730" stroke="#4f5d68" stroke-width="5" stroke-linecap="round"/><path d="M552 536H748V546H552Z" fill="#fff"/><path d="M552 546H748V550H552Z" fill="#d6d2c8"/><path d="M562 536V566M600 536V566M700 536V566M738 536V566" stroke="#fff" stroke-width="7"/><path d="M552 566H748" stroke="#c9c3b4" stroke-width="5"/><path d="M630 566V500H670V566Z" fill="#4f8f7e"/><path d="M596 486H622V520H596ZM678 486H704V520H678Z" fill="#8fcbe0"/><path d="M590 486V520M628 486V520M672 486V520M710 486V520" stroke="#3f6f60" stroke-width="5"/><path d="M642 440H658V456H642Z" fill="#fff3c4"/>',
+ grass:(x,y)=>azalea(x,y,.5,'#e8508a'),flower:(x,y)=>hydrangea(x,y,.4),
+ trees:[{g:['#3c6f48','#5f9468'],leaf:'#4a7f56',bloom:noBloom,extra:mossy([[80,230,40],[130,246,52],[176,262,38],[110,316,46],[190,330,50],[60,356,40],[150,280,44],[60,170,34],[110,190,44],[150,200,36]])},{g:['#2f6b4a','#4f8f62'],leaf:'#3d7c52',bloom:magn}]},
+'us-northeast':{hill:['M-60 420Q100 340 260 400T520 360T800 410T1100 350T1400 405T1800 360T2200 400V620H-60Z','#86b6b4','M-60 470Q80 412 170 446T400 430T600 452T800 416T1000 452T1260 424Q1310 381 1380 400Q1450 419 1540 440Q1700 470 1860 436Q2040 410 2200 440V620H-60Z','#4f8f7e'],
+ lawn:['#8ccd78','#4a9a5c'],hedge:['#3f7c58','#2f684a'],
+ plants:pine(300,396,160,1.3,'#2d6b55','#3f8a6a')+birch(196,470,86,.9)+pine(462,420,130,1,'#3f8a6a','#2d6b55')+pine(836,392,164,1.35,'#2d6b55','#3f8a6a')+birch(930,468,90,.9),
+ house:'<path d="M576 566V470H724V566Z" fill="#f6f2ea"/><path d="M576 484H724M576 498H724M576 512H724M576 526H724M576 540H724M576 554H724" stroke="#ddd6c8" stroke-width="2"/><path d="M552 472L650 404L748 472Z" fill="#53697b"/><path d="M552 472H748" stroke="#3a4b5a" stroke-width="5" stroke-linecap="round"/><path d="M696 424V404H716V438Z" fill="#a8483a"/><path d="M692 402H720" stroke="#6f2f25" stroke-width="5" stroke-linecap="round"/><path d="M630 566V508H670V566Z" fill="#b5352f"/><circle cx="662" cy="540" r="2.5" fill="#f2d86a"/><path d="M592 488H620V524H592ZM680 488H708V524H680Z" fill="#8fcbe0"/><path d="M606 488V524M594 506H618M694 488V524M682 506H706" stroke="#fff" stroke-width="2.5"/><path d="M586 488V524H592V488ZM620 488V524H626V488ZM674 488V524H680V488ZM708 488V524H714V488Z" fill="#2f3a44"/><path d="M638 446H662V464H638Z" fill="#fff3c4"/>',
+ grass:(x,y)=>fernTuft(x,y,1.1),flower:(x,y)=>wild(x,y,1,'#9a6fcf'),
+ trees:[{g:['#d4602a','#f0a03a'],leaf:'#dc7a2c',bloom:leafy('#c8321f','#8f3320')},{g:['#2d6b55','#4a8f70'],leaf:'#3a7d62',bloom:cone}]}
+};
+let nzLook=null;
 function scenery(){
+  const T=THEMES[region],H=$('hillA'),Hb=$('hillB'),ls=document.querySelectorAll('#lawn stop');
+  nzLook||=[H.getAttribute('d'),H.getAttribute('fill'),Hb.getAttribute('d'),Hb.getAttribute('fill'),[...ls].map(x=>x.getAttribute('stop-color'))];
+  const [ha,hac,hb,hbc,lw]=T?[...T.hill,T.lawn]:nzLook;
+  H.setAttribute('d',ha);H.setAttribute('fill',hac);Hb.setAttribute('d',hb);Hb.setAttribute('fill',hbc);ls.forEach((x,i)=>x.setAttribute('stop-color',lw[i]));
   $('skies').innerHTML=['dawn','day','dusk','night'].map(t=>`<g class="sky" id="s${t}"><rect x="-100" y="-400" width="2400" height="402" fill="${{dawn:'#8ec7e8',day:'#62bfe8',dusk:'#5b6db5',night:'#10204d'}[t]}"/><rect x="-100" width="2400" height="600" fill="url(#g${t})"/></g>`).join('');
   $('stars').innerHTML=Array.from({length:130},(_,i)=>`<circle cx="${(i*197)%1200}" cy="${-280+(i*61)%630}" r="${1+i%3*.5}"/>`).join('');
   let hedge='M-60 570V520',hedge2='M-60 572V552';
   for(let x=-60,i=0;x<1260;x+=66,i++){hedge+=`Q${x+20} ${474+i*37%22} ${x+66} ${498+i*23%16}`;hedge2+=`Q${x+30} ${514+i*29%16} ${x+66} ${536+i*17%10}`}
-  $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+ponga(462,440,110,.85,'#57a777','#6b5a49')+ponga(836,420,130,1.05,'#3f9468','#5a4a3c')+ponga(930,466,90,.7,'#57a777','#6b5a49')+
+  if(T)$('bush').innerHTML=(T.mist?'<rect x="-60" y="462" width="2400" height="80" fill="#fff" opacity=".24"/>':'')+T.plants+`<path d="${hedge}V570Z" fill="${T.hedge[0]}"/>`+T.house+`<path d="${hedge2}V572Z" fill="${T.hedge[1]}"/>`;
+  else $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+ponga(462,440,110,.85,'#57a777','#6b5a49')+ponga(836,420,130,1.05,'#3f9468','#5a4a3c')+ponga(930,466,90,.7,'#57a777','#6b5a49')+
     `<path d="${hedge}V570Z" fill="#3c8c5c"/>`+
     // a little bach behind the fence
     `<path d="M574 566V456H726V566Z" fill="#f2e3c6"/><path d="M574 456H726V470H574Z" fill="#cdb88f"/><path d="M590 566V486H624V566Z" fill="#d8593f"/><circle cx="617" cy="528" r="2.500" fill="#fff3c4"/><path d="M648 482H706V524H648Z" fill="#fff"/><path d="M652 486H702V520H652Z" fill="#8fcbe0"/><path d="M677 484V522M650 503H704" stroke="#fff" stroke-width="3"/><path d="M556 460L586 408H714L744 460Z" fill="#b8473a"/><path d="M602 408L580 460M626 408L612 460M650 408L650 460M674 408L688 460M698 408L720 460" stroke="#8f3329" stroke-width="3"/><path d="M556 460H744" stroke="#8f3329" stroke-width="5" stroke-linecap="round"/><path d="M583 408H717" stroke="#d66a5b" stroke-width="5" stroke-linecap="round"/>`+
@@ -661,18 +889,19 @@ function scenery(){
   let f='<path d="M-60 534H1260M-60 562H1260" stroke="#b98b62" stroke-width="10"/><path d="M-60 538H1260M-60 566H1260" stroke="#8d6444" stroke-width="3"/>';
   for(let x=-34;x<1250;x+=52)f+=`<path d="M${x} 524q8-9 16 0v62h-16Z" fill="#d5a676"/><path d="M${x+11} 520q3 1 5 4v62h-5Z" fill="#a97a52"/>`;
   $('fence').innerHTML=f;
-  const grow=red=>{
+  const grow=(red,V)=>{
   const path=p=>`M${p[0]} ${p[1]}Q${p[2]} ${p[3]} ${p[4]} ${p[5]}`;
   let k=`<path d="M-20 700C8 560-2 400 4 130H44C36 300 40 560 62 690Q20 706-20 700Z" fill="#7b573f"/><path d="M28 130H44C36 300 40 560 62 690Q50 696 40 696C22 560 26 300 28 130Z" fill="#5d402f"/>`;
   for(const p of[LOW,HIGH])k+=`<path d="${path(p)}" stroke="#5d402f" stroke-width="12" stroke-linecap="round" fill="none"/><path d="${path(p)}" transform="translate(0-3)" stroke="#8a644a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  const[g1,g2]=red?['#2f7350','#4f9a6a']:['#4c9a4f','#7cbf5c'];
+  const[g1,g2]=V?V.g:red?['#2f7350','#4f9a6a']:['#4c9a4f','#7cbf5c'];
   k+=`<path d="M-20 110Q30 60 110 84Q190 92 204 140Q226 176 170 184Q150 216 92 204Q40 226-20 200Z" fill="${g1}"/><path d="M-20 110Q30 60 110 84Q160 88 186 112Q120 108 92 140Q50 120-20 150Z" fill="${g2}"/>`;
-  const bloom=(x,y,s)=>red?`<g transform="translate(${x} ${y}) scale(${s*1.15})"><path d="${Array.from({length:11},(_,i)=>{const a=i*Math.PI*2/11;return`M0 0L${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`}).join('')}" stroke="#d92f3c" stroke-width="2.600" stroke-linecap="round"/><circle r="3" fill="#ffd45e"/></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
-  for(const [p,ts] of[[LOW,[.3,.47,.63,.79,.93]],[HIGH,[.42,.62,.86]]])for(const t of ts){const[x,y]=line(p,t);k+=`<path d="M${x} ${y+4}q-12 2-18 12q12 2 18-12q4 10 16 10q-4-10-16-10Z" fill="#5fa84f"/>`+bloom(x-5,y+9,.95)+bloom(x+6,y+11,.8)}
+  const bloom=V?V.bloom:(x,y,s)=>red?`<g transform="translate(${x} ${y}) scale(${s*1.15})"><path d="${Array.from({length:11},(_,i)=>{const a=i*Math.PI*2/11;return`M0 0L${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`}).join('')}" stroke="#d92f3c" stroke-width="2.600" stroke-linecap="round"/><circle r="3" fill="#ffd45e"/></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
+  for(const [p,ts] of[[LOW,[.3,.47,.63,.79,.93]],[HIGH,[.42,.62,.86]]])for(const t of ts){const[x,y]=line(p,t);k+=`<path d="M${x} ${y+4}q-12 2-18 12q12 2 18-12q4 10 16 10q-4-10-16-10Z" fill="${V?V.leaf:'#5fa84f'}"/>`+bloom(x-5,y+9,.95)+bloom(x+6,y+11,.8)}
   for(const [x,y] of[[26,190],[62,198],[104,196],[146,186],[178,172],[84,120],[134,132],[30,134]])k+=bloom(x,y,1);
+  if(V?.extra)k+=V.extra;
   k+='<path d="M250 336V360" stroke="#3b3029" stroke-width="2"/><rect x="238" y="356" width="24" height="30" rx="7" fill="#31524c"/><rect x="242" y="361" width="16" height="20" rx="4" fill="#f5e6a8"/><path d="M238 358q12-12 24 0Z" fill="#223b37"/>';
   return k};
-  $('tree').innerHTML=grow(false)+`<g transform="translate(1200 0) scale(-1 1)">${grow(true)}</g>`;
+  $('tree').innerHTML=grow(false,T?.trees[0])+`<g transform="translate(1200 0) scale(-1 1)">${grow(true,T?.trees[1])}</g>`;
   $('stream').innerHTML=`<path d="M560 540Q600 580 520 620T560 720T500 860T540 1000H660Q610 880 650 800T640 690T600 610T610 540Z" fill="#d9c493"/><path d="M568 540Q610 580 530 622T572 720T514 860T556 1000H644Q596 880 636 800T628 692T588 612T602 540Z" fill="#4fb0cf"/><path d="M584 548Q606 590 558 622T600 712T572 840T600 990" stroke="#c8f0f8" stroke-width="5" fill="none" stroke-linecap="round" class="flow"/><path d="M574 630Q572 650 590 680T612 760" stroke="#8fd5e8" stroke-width="4" fill="none" stroke-linecap="round" class="flow"/>
     <g fill="#9aa5a3"><ellipse cx="524" cy="606" rx="12" ry="8"/><ellipse cx="640" cy="690" rx="14" ry="9"/><ellipse cx="556" cy="746" rx="13" ry="9"/><ellipse cx="612" cy="604" rx="10" ry="7"/></g>
     <path d="M446 674Q530 630 644 664L648 682Q534 650 450 692Z" fill="#b9794a"/><path d="M470 664L474 682M500 655L503 672M530 650L532 667M562 649L563 667M594 652L593 670M622 658L620 676" stroke="#8d5a35" stroke-width="3"/><path d="M452 676V636M508 655V622M564 649V618M640 664V630M452 640Q530 602 640 634" stroke="#8d5a35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
@@ -686,7 +915,9 @@ function scenery(){
     <path d="M1222 1000Q1178 850 1206 720Q1216 620 1176 566Q1206 520 1256 548Q1316 584 1350 650Q1290 640 1262 700T1236 1000Z" fill="#ead096"/>${grass(1232,556)}${grass(1270,580,.9)}${grass(1204,570,1.100)}${grass(1306,622,.8)}${grass(1246,640)}
     <path d="M1330 690Q1370 660 1424 668L1446 650L1440 672L1462 678Q1400 694 1334 700Z" fill="#b59c7c"/><path d="M1346 690Q1390 674 1440 677" stroke="#8d7658" stroke-width="3" fill="none"/>
     <path d="M1620 726l4 10 11 1-8 7 3 11-10-6-9 6 2-11-8-7 11-1Z" fill="#f08a5a"/><path d="M1500 740q10-16 20 0q-10 6-20 0ZM1830 742q9-14 18 0q-9 5-18 0ZM1724 712q8-12 16 0q-8 5-16 0Z" fill="#fff" stroke="#e2b8a0" stroke-width="2"/>`;
-  $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
+  const P1=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]],P2=[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]];
+  if(T)$('tufts').innerHTML=P1.map(([x,y])=>T.grass(x,y)).join('')+P2.map(([x,y])=>T.flower(x,y)).join('');
+  else $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
 }
 
 /* ---------- 4. Garden behaviour ---------- */
@@ -698,7 +929,15 @@ const near=(a,b)=>Math.hypot((a.x-b.x)/95,(a.y-b.y)/100);
 
 /* ---------- Shop. Each item is drawn standing on 0,0. perch = where birds can land: [dx,dy,kind] ---------- */
 const petal=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.800" ry="5" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffe27a"/></g>`;
+const stem=(x,y)=>`<path d="M${x} ${y+60}V704" stroke="#4f8a35" stroke-width="3"/>`;
+const FLAX={
+ 'us-west':()=>agave(338,704,2.3)+sage(290,704,1.2)+sage(392,704,1.1)+poppy(300,676,1.4)+poppy(376,668,1.3)+poppy(338,650,1.2),
+ 'us-midwest':()=>prairie(338,704,2.2)+prairie(296,704,1.4)+stem(306,610)+sunflower(306,610,1.5)+stem(374,590)+sunflower(374,590,1.7),
+ 'us-south':()=>palm(338,600,104,1.5,'#3f8a52','#5ba46a')+azalea(290,704,.9,'#e8508a')+hydrangea(388,704,.8),
+ 'us-northeast':()=>fernTuft(338,704,3.4)+fernTuft(292,704,2.2)+fernTuft(386,704,2.4)+wild(300,662,1.5,'#9a6fcf')+wild(376,654,1.5,'#fff')+wild(338,640,1.4,'#f0a03a')
+};
 const harakeke=()=>{
+  if(FLAX[region])return `<g class="sway" style="transform-origin:338px 700px">${FLAX[region]()}</g>`;
   let h='<g class="sway" style="transform-origin:338px 700px">';
   h+='<path d="M340 700Q330 560 338 462" stroke="#6b3a35" stroke-width="5" fill="none"/>'+[[338,464,16],[336,490,-30],[335,516,28],[335,540,-26]].map(([x,y,a])=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q-7-10 0-24Q7-10 0 0Z" fill="#c8453b"/>`).join('');
   [[-74,-92,0],[70,-96,0],[-50,-138,1],[48,-146,1],[-24,-166,0],[26,-172,0],[0,-128,1],[-86,-44,1],[60,-50,1]].forEach(([x,y,c])=>h+=`<path d="M${330+x*.1} 704Q${334+x*.3} ${704+y*.8} ${338+x} ${704+y}Q${346+x*.4} ${704+y*.6} ${346+x*.1} 704Z" fill="${c?'#7fb85a':'#3f8a4e'}"/>`);
@@ -706,7 +945,7 @@ const harakeke=()=>{
 };
 const SHOP=[
  {id:'bath',name:'Birdbath',cost:0,max:1,own:true,w:108,h:102,at:[132,700],perch:[[-34,-97,'bath']],art:'<g transform="translate(-132 -713)"><path d="M122 640h22l7 66q-18 10-36 0Z" fill="#b9c4c1"/><path d="M136 640h8l7 66q-6 4-13 5Z" fill="#8f9e9c"/><path d="M78 622q54 14 108 0-6 30-54 30t-54-30Z" fill="#ccd6d2"/><path d="M132 652q48 0 54-30-20 6-40 7-2 15-14 23Z" fill="#9dacaa"/><ellipse cx="132" cy="622" rx="54" ry="11" fill="#e4ebe6"/><ellipse cx="132" cy="623" rx="45" ry="7.5" fill="#6cc4da"/><path d="M104 622q14-5 30-3" stroke="#d9f6fb" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'},
- {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],art:`<g transform="translate(-338 -704)">${harakeke()}</g>`},
+ {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],get art(){return `<g transform="translate(-338 -704)">${harakeke()}</g>`}},
  {id:'stones',name:'Stepping stones',cost:20,max:3,flat:true,w:74,h:26,at:[240,690],art:'<path d="M-34-4q2-9 14-8t11 9-13 7-12-8ZM-4-12q4-7 14-5t8 9-13 5-9-9ZM14 1q5-8 15-5t6 9-14 5-7-9Z" fill="#7d8c86"/><path d="M-34-6q2-9 14-8t11 9-13 6-12-7ZM-4-14q4-7 14-5t8 9-13 4-9-8ZM14-1q5-8 15-5t6 9-14 4-7-8Z" fill="#c9d2cb"/>'},
  {id:'flowers',name:'Flower patch',cost:30,max:3,w:62,h:40,at:[222,628],art:'<path d="M-28 0Q-24-18-18-24M-14 0Q-12-20-8-32M0 0Q2-16 4-22M12 0Q16-20 16-34M26 0Q26-12 27-22M-28 0q-4-9-8-11 7 1 10 8M20 0q5-10 12-11-7 4-8 11M-8 0q-3-10-8-13" stroke="#3f8a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'+petal(-18,-25,'#f0607a')+petal(-8,-34,'#fff')+petal(4,-23,'#9a6bd6')+petal(16,-36,'#ff8f5a')+petal(27,-23,'#f0607a',.9)},
  {id:'table',name:'Seed table',cost:50,max:1,w:66,h:72,at:[262,646],perch:[[0,-62,'fence']],art:'<path d="M-4 0V-54H4V0Z" fill="#a9774f"/><path d="M0 0V-54H4V0Z" fill="#82573a"/><path d="M-30-62H30L26-52H-26Z" fill="#c99462"/><path d="M-30-62H30V-58H-29Z" fill="#e2b37f"/><path d="M-19-63q4-5 9 0ZM-5-63q6-7 12 0ZM11-63q4-5 9 0Z" fill="#5b4a2e"/>'},
@@ -762,10 +1001,11 @@ function drawDecor(){
     if(!it.el){
       it.el=document.createElementNS('http://www.w3.org/2000/svg','g');it.el.setAttribute('role','button');it.el.setAttribute('aria-label',g.name+', arrow keys move it');
       const top=g.hang?0:-g.h;
-      it.el.innerHTML=`<ellipse class="ring" cy="${g.hang?30:g.flat?-g.h*.4:0}" rx="${g.w*.5+8}" ry="${g.hang?38:g.flat?g.h*.5+8:12}"/><rect x="${-g.w/2-6}" y="${top-6}" width="${g.w+12}" height="${g.h+14}" fill="transparent"/>${g.flat||g.hang?'':`<ellipse rx="${g.w*.42}" ry="5" fill="#2f6f43" opacity=".4"/>`}${g.art}`;
+      it.el.innerHTML=`<ellipse class="ring" cy="${g.hang?30:g.flat?-g.h*.4:0}" rx="${g.w*.5+8}" ry="${g.hang?38:g.flat?g.h*.5+8:12}"/><rect x="${-g.w/2-6}" y="${top-6}" width="${g.w+12}" height="${g.h+14}" fill="transparent"/>${g.flat||g.hang?'':`<ellipse rx="${g.w*.42}" ry="5" fill="#2f6f43" opacity=".4"/>`}${g.id==='flax'?'<g class="art"></g>':g.art}`;
       it.el.onpointerdown=e=>grab(e,it);it.el.onfocus=()=>arranging&&choose(it);
       it.el.onkeydown=e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(d&&arranging){e.preventDefault();shift(it,it.x+d[0],it.y+d[1]);save()}};
     }
+    if(g.id==='flax'&&it.artR!==region){it.el.querySelector('.art').innerHTML=g.art;it.artR=region}
     it.el.setAttribute('class','item'+(it===sel?' sel':''));it.el.setAttribute('tabindex',arranging?0:-1);
     it.el.setAttribute('transform',`translate(${it.x} ${it.y})`);return it.el;
   }));
@@ -882,8 +1122,8 @@ const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'da
 const tod=()=>preview||clock();
 const KEY='birdr.v1';
 let log=[];
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({since,past,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,past,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
 const seen=id=>log.filter(s=>s.id===id);
 
 class Visitor{
@@ -969,7 +1209,7 @@ function visit(b,close=birds.filter(v=>inView(v.x)).length<2){const v=new Visito
 // one of each species, plus a second once you've logged it again; eight at most, or eleven with the beach
 let nextAt=0;
 function tend(){
-  const dark=tod()==='night',want=BIRDS.filter(b=>dark||!b.night).flatMap(b=>Array(Math.min(2,times(b.id))).fill(b));
+  const dark=tod()==='night',want=activeBirds().filter(b=>dark||!b.night).flatMap(b=>Array(Math.min(2,times(b.id))).fill(b));
   for(const v of birds)want.splice(want.findIndex(b=>b===v.b)>>>0,1);
   if(!want.length)return;
   const fresh=want.filter(b=>!birds.some(v=>v.b===b)),owl=dark&&fresh.find(b=>b.night);
@@ -1010,9 +1250,9 @@ function drawLog(){
     if($('next'))$('next').onclick=()=>go(1);
     $('unsure').onclick=()=>{ans[c.key]=null;go(1)};
   }else{
-    const m=ans.all?BIRDS.map(b=>({b})):matches(ans);
+    const m=ans.all?activeBirds().map(b=>({b})):matches(ans);
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
-      (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${BIRDS.map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
+      (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${activeBirds().map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
       m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join(''))+
       (m.length?'':'<p>None of the birds in Birdn fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
@@ -1030,24 +1270,43 @@ function record(id){
   const others=birds.filter(v=>v.b!==b);if(birds.length>=most()&&same.length<2&&others.length)others[0].gone=true;
   if(same.length<2)visit(b,true);else{same[0].greet=true;reveal(same[0].x)}
   nextAt=Date.now()+15000;
-  toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`Nau mai, ${b.maori}! Sleepy now, back after dark. +${won} seeds`:first?`Nau mai, ${b.maori}! It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
+  toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`${hi(b.maori)} Sleepy now, back after dark. +${won} seeds`:first?`${hi(b.maori)} It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
 }
 function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
-  const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
-  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
+  const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString(isUS()?'en-US':'en-NZ',{day:'numeric',month:'long',year:'numeric'});
+  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
   $('shut').onclick=()=>$('card').close();
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
-const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(Math.min(2,times(b.id))).forEach(v=>v.gone=true)};
+const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(b.regions.includes(region)?Math.min(2,times(b.id)):0).forEach(v=>v.gone=true)};
 
-/* ---------- 6. Bird book ---------- */
+/* ---------- 6. Bird book, and the region picker (welcome card and Book stay in sync) ---------- */
+const COUNTRY_OPTS='<option value="nz">New Zealand</option><option value="us">United States</option>',
+  US_OPTS='<option value="us-west">West</option><option value="us-midwest">Midwest</option><option value="us-south">South</option><option value="us-northeast">Northeast</option>';
+function syncRegion(){
+  const us=isUS();
+  $('countrySelect').value=us?'us':'nz';$('usRegionSelect').hidden=!us;$('usRegionSelect').value=us?region:lastUs;
+  document.querySelectorAll('.rn').forEach(e=>e.textContent=`${activeBirds().length} ${RNAME[region]}`);
+}
+function setRegion(r){
+  if(!REGIONS.includes(r)||r===region)return;
+  region=r;if(isUS())lastUs=r;
+  save();syncRegion();scenery();light();drawDecor();thin();if($('book').open)drawBook();
+  if($('welcome').hidden)toast(isUS()?`Now showing ${RNAME[r]} birds`:'Now showing New Zealand birds');
+}
+$('countrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
+$('usRegionSelect').onchange=e=>setRegion(e.target.value);
+syncRegion();
 function drawBook(){
-  const got=BIRDS.filter(b=>times(b.id));
-  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><p>${got.length===BIRDS.length?`You have seen all ${BIRDS.length}. Ka pai!`:`You have seen ${got.length} of ${BIRDS.length} birds.`}</p>
-    <div class="tiles">${BIRDS.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
+  const here=activeBirds(),got=here.filter(b=>times(b.id));
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}</p>
+    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
     <button class="go back" id="imp">Import from eBird or Merlin</button>`;
+  $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
+  $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
+  $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
   $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
   $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
 }
@@ -1134,7 +1393,7 @@ function drawBring(msg){
 function review(r){
   const p=planImport(r),some=r.other.slice(0,4).join(', ');
   $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">${!r.found.size?'No matches yet':p.count?'Here they are':'All up to date'}</h2><button id="shutbring">Cancel</button></div>
-    <p>${!r.found.size?"Birdn read the file, but didn't find any birds it knows.":p.count?`Found <b>${r.found.size} of Birdn's ${BIRDS.length} birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
+    <p>${!r.found.size?"Birdn read the file, but didn't find any birds it knows.":p.count?`Found <b>${r.found.size} of Birdn's ${activeBirds().length} ${RNAME[region]} birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
     ${r.found.size?`<div class="tiles">${BIRDS.filter(b=>r.found.has(b.id)).map(b=>{const n=r.found.get(b.id).size;return`<button class="tile" tabindex="-1" style="pointer-events:none">${portrait(b)}${b.maori}<small>${n} day${n>1?'s':''}</small></button>`}).join('')}</div>`:''}
     <p class="small" id="others"></p>
     ${p.count||p.first&&r.found.size?`<button class="go" id="doit">Bring them in${p.seeds?`, +${p.seeds} seeds`:''}</button>`:'<button class="go" id="again">Choose another file</button>'}`;
