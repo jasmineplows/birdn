@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Birdr garden</title>
-<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 20 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
+<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 40 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -99,7 +99,9 @@ button:active{transform:scale(.97)}
 @keyframes flick{to{transform:rotate(38deg)}}
 .swivel .head{animation:swivel 2.6s ease-in-out}
 @keyframes swivel{20%,38%{transform:rotate(-40deg)}62%,82%{transform:rotate(40deg)}}
-.bob .head{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{from{transform:rotate(-16deg)}to{transform:rotate(16deg) translate(1px,2px)}}
+.stalk .head{animation:stalk 1.3s ease-in-out infinite alternate}@keyframes stalk{20%{transform:none}80%,100%{transform:translate(7px,9px) rotate(9deg)}}
+.tile *{animation:none!important}
+.bounce .notes{opacity:1}.bob .head{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{from{transform:rotate(-16deg)}to{transform:rotate(16deg) translate(1px,2px)}}
 .squawk .notes,.hover .notes{opacity:1}.squawk .head{animation:squawk .3s ease-in-out infinite alternate}@keyframes squawk{from{transform:rotate(-10deg)}to{transform:rotate(-34deg) translate(0,-2px)}}
 .wag .tail{animation:wag .12s linear infinite alternate}@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
 .dust .body{animation:dust .1s linear infinite alternate}@keyframes dust{from{transform:rotate(-4deg) scale(1.12,.94)}to{transform:rotate(4deg) scale(1.08,.98)}}.dust .tail{--s:12deg}
@@ -398,6 +400,173 @@ const BIRDS=[{
   scale:1.05, flutter:8, flap:.09, spots:['flax','fence','tree'], sign:'hang',
   art:{back:'#c79d70',belly:'#f6ead8',head:'#fbf5ea',wing:'#1f1f23',edge:'#b98f66',beak:'M23-48L34-43L23-40Z',beakCol:'#e8cdb0',
     tail:{at:[-17,-20],tilt:10,n:1,d:'M0-3Q-13-6-24-5Q-27 0-24 5Q-12 6 0 3Z',col:()=>'#1f1f23'},marks:'',wingMark:'<path class="wing" d="M-16-29Q-8-24-5-17L-10-16Q-13-23-20-25Z" fill="#ffcb2e"/>',face:'<path d="M-4-55Q8-65 18-58Q6-54-2-40Q-7-48-4-55Z" fill="#1f1f23"/><path d="M14-57Q27-52 25-41Q20-33 13-38Q20-46 14-57Z" fill="#d8322c"/>'}
+},{
+  id:'kakariki', seeds:60, sci:['Cyanoramphus novaezelandiae','Cyanoramphus auriceps'], name:'Parakeet', maori:'Kākāriki', size:[1],
+  colours:['green','orange','yellow','blue'], where:['bush','garden'], doing:['flit','ground','fly'],
+  tell:'A bright green parrot with a red or yellow crown and a long tail.',
+  fact:'Kākāriki often hold their food up in one claw to eat, and chatter as they go.',
+  scale:1.3, flutter:5, flap:.1, spots:['tree','flax','fence','ground'], sign:'hang', call:['ki','ki'],
+  art:{back:'#57a83a',belly:'#8ccb52',head:'#5fb440',wing:'#3f8f35',upCol:'#2f76b5',beak:'M20-52Q34-52 32-38Q27-42 20-40Z',beakCol:'#8d9aa5',ring:'#d8322c',iris:'#d8322c',
+    tail:{at:[-16,-22],tilt:10,n:1,d:'M0-4Q-24-9-48-4Q-50 0-47 3Q-22 8 0 4Z',col:i=>i?'#3f8f35':'#57a83a'},marks:'',wingMark:'<path class="wing" d="M-25-18Q-14-14-3-18Q-13-11-25-16Z" fill="#2f76b5"/>',face:'<path d="M-3-54Q4-63 14-61Q24-58 24-49Q14-53 6-49L-4-47Q0-51-3-54Z" fill="#d8322c"/>'}
+},{
+  id:'kaka', seeds:60, sci:'Nestor meridionalis', maori:'Kākā', size:[2,3],
+  colours:['brown','orange','green','grey'], where:['bush','garden'], doing:['flower','fly','perch'],
+  tell:'A big olive-brown parrot with a pale crown and a crimson belly.',
+  fact:'Kākā will fly across 25 km of open sea to get from one island to another.',
+  scale:1.65, flutter:2, flap:.17, spots:['tree','fence'], sign:'hang',
+  art:{back:'#6f6238',belly:'#9c3b2b',head:'#7c6c48',wing:'#564b2c',upCol:'#df5a30',beak:'M19-53Q39-53 35-34Q30-41 19-39Z',beakCol:'#4a4c50',
+    tail:{at:[-18,-20],tilt:4,n:1,d:'M0-5Q-14-9-27-7Q-30 0-27 7Q-13 8 0 5Z',col:()=>'#574c2e'},marks:'<path d="M20-26Q8-20-2-26" stroke="#c2553f" stroke-width="2.500" fill="none"/>',lines:'<path class="wing" d="M-2-27q-5 4-9 3M-7-21q-5 3-9 1M-13-25q-4 3-7 2" stroke="#a2935c" stroke-width="2" fill="none" stroke-linecap="round"/>',face:'<path d="M-4-53Q8-66 21-56Q10-53-4-53Z" fill="#cfcab8"/><path d="M2-42Q8-36 15-37Q10-32 4-35Z" fill="#b5713a"/>'}
+},{
+  id:'kea', seeds:80, sci:'Nestor notabilis', maori:'Kea', size:[3,2],
+  colours:['green','orange','brown','blue'], where:['open','bush','air'], doing:['ground','fly','perch'],
+  tell:'A big green mountain parrot with a long hooked beak. Orange under its wings.',
+  fact:'Kea nest on the ground, which is unusual for a parrot.',
+  scale:1.75, flutter:2, flap:.18, spots:['fence','ground'], sign:'bounce', call:['kee','aa'],
+  art:{back:'#71893a',belly:'#8ea04e',head:'#7c9344',wing:'#4f7338',upCol:'#ee6a2c',beak:'M19-52Q36-54 42-34Q34-42 19-40Z',beakCol:'#3d4146',
+    tail:{at:[-18,-20],tilt:4,n:1,d:'M0-5Q-13-8-24-7Q-27 0-24 6Q-12 8 0 5Z',col:()=>'#4f7338'},marks:'',lines:'<path class="wing" d="M-1-28q-5 5-9 3M-6-22q-5 4-9 2M-13-26q-4 4-8 2" stroke="#2c4424" stroke-width="2" fill="none" stroke-linecap="round"/>',wingMark:'<path class="wing" d="M-27-18Q-18-13-8-16L-15-21Z" fill="#3590a0"/>',face:''}
+},{
+  id:'weka', seeds:40, sci:'Gallirallus australis', maori:'Weka', size:[3,2],
+  colours:['brown','black','grey','orange'], where:['open','bush','garden'], doing:['ground','swim'],
+  tell:'A streaky brown bird on foot, with a red eye and a strong beak. It cannot fly.',
+  fact:'Weka cannot fly, but they can swim more than a kilometre.',
+  scale:1.6, flutter:1, flap:.17, spots:['ground'], sign:'flick', box:'-58 -86 112 96', lift:8,
+  art:{back:'#8a5f3a',belly:'#a3855f',head:'#8a5f3a',wing:'#6d4828',beak:'M20-49L38-43L20-39Z',beakCol:'#a08e88',ring:'#c93a2c',iris:'#c93a2c',leg:'#a5604c',r:13,toe:8,
+    tail:{at:[-19,-24],tilt:24,n:0,d:'M0-7Q-12-11-22-8Q-18 0-12 5Q-4 8 2 7Z',col:()=>'#4e331d'},marks:'<path d="M-12-38l-3 5M-4-40l-3 5M4-38l-2 5" stroke="#3a2614" stroke-width="2.200" stroke-linecap="round"/>',lines:'<path class="wing" d="M-2-28l-4 6M-9-27l-4 6M-15-24l-4 5M-6-20l-4 3" stroke="#2f1e10" stroke-width="2.200" stroke-linecap="round"/>',face:'<path d="M0-52Q12-58 23-49Q12-52 0-48Z" fill="#c9bda8"/>'}
+},{
+  id:'toutouwai', seeds:60, sci:['Petroica longipes','Petroica australis'], name:'Robin', maori:'Toutouwai', size:[0,1],
+  colours:['grey','white','black'], where:['bush'], doing:['ground','perch','flit'],
+  tell:'Dark grey with a pale belly and long thin legs. Comes right up to you.',
+  fact:'Toutouwai get so used to people that young ones sometimes stand on a boot.',
+  scale:1.15, flutter:6, flap:.09, spots:['tree','fence','ground'], sign:'bounce', box:'-56 -80 104 88', lift:7,
+  art:{back:'#4b5157',belly:'#e9e6dc',head:'#4b5157',wing:'#363b41',beak:'M24-47l8 3-8 2.500Z',beakCol:'#222',ring:'#767d84',
+    bellyD:'M22-24C22-12 14-5 2-5C-7-5-12-10-13-13C0-12 12-16 22-24Z',
+    tail:{at:[-17,-22],tilt:18,n:1,d:'M0-3Q-14-6-25-5Q-28 0-25 5Q-12 6 0 3Z',col:()=>'#363b41'},marks:'<path d="M15-32v5M9-30v5M20-29v4" stroke="#8b9299" stroke-width="1.600" stroke-linecap="round"/>',face:'<circle cx="23" cy="-51" r="2" fill="#fff"/>'}
+},{
+  id:'miromiro', seeds:60, sci:'Petroica macrocephala', name:'Tomtit', maori:'Miromiro', size:[0],
+  colours:['black','white','yellow','brown'], where:['bush'], doing:['flit','perch'],
+  tell:'Tiny with a big head. The male is black and white, the female brown.',
+  fact:'While the female sits on her eggs, the male brings her food two or three times an hour.',
+  scale:.98, flutter:8, flap:.08, spots:['tree','fence'], sign:'bob',
+  art:{back:'#1f2126',belly:'#fdf3cf',head:'#1f2126',wing:'#15161a',beak:'M25-47l6 2.500-6 2Z',beakCol:'#111',ring:'#4b4e57',r:16.5,
+    bellyD:'M24-28C25-14 15-5 2-5C-7-5-13-10-14-14C0-14 14-18 24-28Z',
+    tail:{at:[-16,-21],tilt:22,n:1,d:'M0-3Q-11-6-20-4Q-23 0-20 4Q-10 5 0 3Z',col:i=>i?'#fff':'#1f2126'},marks:'<path d="M23-27Q14-16 4-15Q16-12 23-21Z" fill="#f6c945"/>',wingMark:'<path class="wing" d="M-2-28L-12-18L-16-21L-7-30Z" fill="#fff"/>',face:'<circle cx="24" cy="-51.500" r="2.300" fill="#fff"/>'}
+},{
+  id:'tieke', seeds:80, sci:['Philesturnus rufusater','Philesturnus carunculatus'], name:'Saddleback', maori:'Tīeke', size:[1],
+  colours:['black','orange','brown','yellow'], where:['bush'], doing:['ground','flit','flower'],
+  tell:'Glossy black with a chestnut saddle and orange wattles by its beak.',
+  fact:'More than 200 different tīeke songs have been recorded.',
+  scale:1.35, flutter:4, flap:.12, spots:['tree','fence','ground'], sign:'sing', call:['♪','♪'],
+  art:{back:'#17181c',belly:'#212228',head:'#17181c',wing:'#a14a24',beak:'M23-49L39-44L23-40Z',beakCol:'#2a2c31',ring:'#5a4038',
+    tail:{at:[-17,-20],tilt:10,n:1,d:'M0-4Q-17-7-31-6Q-34 0-31 5Q-15 6 0 4Z',col:()=>'#17181c',extra:'<path d="M2 2Q-8 9-14 6L-4-2Z" fill="#a14a24"/>'},marks:'<path d="M-20-30C-14-43-4-46 4-45Q2-34-14-26Z" fill="#a14a24"/><path d="M5-45Q4-36-1-31" stroke="#f0d27a" stroke-width="2.500" fill="none" stroke-linecap="round"/>',face:'<ellipse cx="23" cy="-36.500" rx="3.600" ry="5.200" fill="#ef5f2a"/>'}
+},{
+  id:'hihi', seeds:100, sci:'Notiomystis cincta', name:'Stitchbird', maori:'Hihi', size:[0],
+  colours:['black','yellow','white','brown'], where:['bush'], doing:['flower','flit'],
+  tell:'The male has a black head, white ear tufts and a yellow band. Tail often up.',
+  fact:'Hihi have a whole bird family to themselves.',
+  scale:1.15, flutter:7, flap:.09, spots:['tree','flax'], sign:'wag',
+  art:{back:'#8a8071',belly:'#d9d2c4',head:'#17181b',wing:'#4b4640',beak:'M24-48Q32-47 35-42Q29-43 24-42Z',beakCol:'#17181b',ring:'#4d4f55',
+    tail:{at:[-16,-25],tilt:48,n:1,d:'M0-3Q-14-6-26-5Q-29 0-26 5Q-12 6 0 3Z',col:()=>'#4b4640'},marks:'<path d="M-9-40Q6-22 27-34L22-25Q8-15-12-32Z" fill="#f4c52c"/>',wingMark:'<path class="wing" d="M0-30L-10-20L-14-23L-5-32Z" fill="#fff"/>',face:'<path d="M4-50Q-3-58-9-57Q-5-49 3-46Z" fill="#fff"/>'}
+},{
+  id:'kokako', seeds:100, sci:['Callaeas wilsoni'], maori:'Kōkako', size:[2],
+  colours:['grey','blue','black'], where:['bush'], doing:['perch','flit','flower'],
+  tell:'Blue-grey with a black mask and bright blue wattles.',
+  fact:'Kōkako pairs sing the longest known duet of any songbird.',
+  scale:1.5, flutter:2, flap:.18, spots:['tree'], sign:'sing', call:['♫','♩'], box:'-64 -82 112 92', lift:6,
+  art:{back:'#8394a3',belly:'#9babb7',head:'#8394a3',wing:'#66798a',beak:'M22-51Q36-50 34-39Q28-41 22-40Z',beakCol:'#1c1e22',leg:'#2a2d33',r:15,
+    tail:{at:[-17,-22],tilt:8,n:1,d:'M0-4Q-22-8-40-7Q-44 0-40 6Q-20 8 0 4Z',col:i=>i?'#4c5c6b':'#5d6f7f'},marks:'',face:'<path d="M5-47Q14-55 25-51L25-41Q14-38 5-47Z" fill="#17181c"/><ellipse cx="22" cy="-33.500" rx="4.200" ry="5" fill="#2f63d6"/>',ring:'#17181c'}
+},{
+  id:'titipounamu', seeds:80, sci:'Acanthisitta chloris', name:'Rifleman', maori:'Tītitipounamu', size:[0],
+  colours:['green','white','brown','grey'], where:['bush'], doing:['flit'],
+  tell:'The tiniest of all, with hardly any tail. Creeps up tree trunks.',
+  fact:'Some tītitipounamu calls are too high for people to hear.',
+  scale:.85, flutter:9, flap:.07, spots:['tree'], sign:'dust',
+  art:{back:'#7cab3f',belly:'#eeece2',head:'#84b447',wing:'#5f7f35',beak:'M24-47L35-45L24-42Z',beakCol:'#2b2b2b',
+    tail:{at:[-18,-18],tilt:8,n:0,d:'M0-4Q-5-6-9-4Q-11 0-9 4Q-4 5 0 4Z',col:()=>'#3a4028'},marks:'',wingMark:'<path class="wing" d="M-3-28L-13-19L-16-21L-7-30Z" fill="#f0d878"/>',face:'<path d="M7-53Q15-57 24-50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+},{
+  id:'takahe', seeds:100, sci:'Porphyrio hochstetteri', maori:'Takahē', size:[3],
+  colours:['blue','green','orange','white'], where:['open'], doing:['ground'],
+  tell:'Like a huge, chunky pūkeko with a green back. It cannot fly.',
+  fact:'People thought takahē were extinct, until they were found again in 1948.',
+  scale:1.85, flutter:1, flap:.2, spots:['ground'], sign:'peck', box:'-56 -90 112 98', lift:9,
+  art:{back:'#5d8a4a',belly:'#2f55b0',head:'#2a4aa6',wing:'#4a7d55',beak:'M18-56Q40-52 41-39Q30-36 18-37Z',beakCol:'#dc3a30',ring:'#dc3a30',iris:'#dc3a30',leg:'#d9493a',toe:8,r:13.5,
+    body:'M-27-24C-27-45-8-51 8-46C27-42 32-26 27-15C22-3 4-3-8-4C-21-6-27-14-27-24Z',bellyD:'M27-31C33-16 23-3 4-3C-6-3-14-7-16-12C-6-18-4-34 4-46Q20-45 27-31Z',
+    tail:{at:[-22,-24],tilt:20,n:0,d:'M0-7Q-9-10-17-7Q-13 0-8 4Q-3 7 2 7Z',col:()=>'#4a7d55',extra:'<path d="M-15-3Q-12 9 1 11L4 4Q-8 2-15-3Z" fill="#fff"/>'},marks:'',neck:'<path d="M0-30Q0-48 10-52L24-46Q27-36 26-28Q12-22 0-30Z" fill="#2a4aa6"/>',face:'<path d="M8-60Q21-62 24-50L18-47Q17-56 8-60Z" fill="#dc3a30"/>'}
+},{
+  id:'kiwi', seeds:120, sci:['Apteryx mantelli','Apteryx australis','Apteryx rowi','Apteryx haastii','Apteryx owenii'], maori:'Kiwi', size:[3,2], night:true,
+  colours:['brown','grey','black'], where:['bush','open'], doing:['ground'],
+  tell:'Round, shaggy and brown, with a very long beak. Out after dark.',
+  fact:'With North Island brown kiwi, it is the dad who sits on the enormous egg.',
+  scale:1.6, flutter:1, flap:.2, spots:['ground'], sign:'peck', box:'-50 -80 118 88', lift:7,
+  art:{back:'#6f4b31',belly:'#80593b',head:'#7d5a3f',wing:'#6f4b31',beak:'M18-46Q42-42 52-24Q36-36 17-38Z',beakCol:'#ead9bb',leg:'#5a4636',r:11.5,toe:8,at:[4,2],
+    body:'M-34-22C-34-46-14-54 4-50C24-45 28-28 22-15C17-3 2-2-10-3C-26-5-34-12-34-22Z',bellyD:'M21-28C26-14 14-3 0-3C-12-3-20-6-24-11C-6-8 10-14 21-28Z',wingD:'M0 0Z',
+    tail:{at:[0,-10],tilt:0,n:0,d:'M0 0Z',col:()=>'none'},marks:'<path d="M-22-38l-5 7M-12-43l-5 8M-2-43l-4 8M-24-24l-4 7M-14-29l-5 8M-3-31l-4 8M6-34l-4 7M-12-16l-4 6M-1-19l-4 7M9-22l-4 7M15-29l-3 6" stroke="#4a2f1c" stroke-width="2.400" stroke-linecap="round"/>',lines:' ',face:'<path d="M21-40l7 4M20-38l5 5" stroke="#4a2f1c" stroke-width="1" stroke-linecap="round"/>'}
+},{
+  id:'karearea', seeds:100, sci:'Falco novaeseelandiae', name:'New Zealand falcon', maori:'Kārearea', size:[2],
+  colours:['brown','white','orange','yellow'], where:['air','bush','open'], doing:['fly','perch'],
+  tell:'A fast brown falcon with a streaked cream chest and yellow legs.',
+  fact:'Kārearea sometimes swallow small stones, which may help them digest.',
+  scale:1.5, flutter:1, flap:.08, spots:['fence','tree'], sign:'swoop',
+  art:{back:'#5d412c',belly:'#f3e3c4',head:'#54392a',wing:'#4a3222',beak:'M22-51Q34-50 32-38Q27-42 22-41Z',beakCol:'#3c4450',ring:'#f2c230',leg:'#f2c230',
+    tail:{at:[-17,-20],tilt:4,n:1,d:'M0-4Q-18-8-34-6Q-37 0-34 5Q-16 7 0 4Z',col:()=>'#4a3222',over:'<path d="M-12-6V6M-21-7V6M-29-6V5" stroke="#b59a7a" stroke-width="1.800"/>'},marks:'<path d="M13-32v6M19-29v6M8-25v6M14-21v6M20-19v4" stroke="#6b4630" stroke-width="2.400" stroke-linecap="round"/><path d="M-6-9Q4-14 13-10Q8-4-1-5Z" fill="#b45c30"/>',face:'<path d="M20-51Q26-51 27-48L22-47Z" fill="#f2c230"/><path d="M17-39Q14-33 17-30Q11-33 12-40Z" fill="#2f1f15"/><path d="M6-52Q14-57 22-53" stroke="#f3e3c4" stroke-width="2.200" fill="none" stroke-linecap="round"/>'}
+},{
+  id:'kahu', seeds:40, sci:'Circus approximans', name:'Harrier hawk', maori:'Kāhu', size:[3],
+  colours:['brown','white','yellow'], where:['air','open'], doing:['fly','perch'],
+  tell:'A big brown hawk gliding low over paddocks with its wings in a V.',
+  fact:'Kāhu are the largest of the world\'s 16 kinds of harrier.',
+  scale:1.8, flutter:1, flap:.32, spots:['fence','tree'], sign:'swoop',
+  art:{back:'#8a5c38',belly:'#eed9b4',head:'#95683f',wing:'#6b4527',beak:'M21-51Q35-50 33-37Q27-41 21-40Z',beakCol:'#33373d',ring:'#f5cf3a',iris:'#f5cf3a',leg:'#e9bd3c',r:14.5,
+    tail:{at:[-18,-20],tilt:4,n:1,d:'M0-5Q-17-9-33-7Q-36 0-33 6Q-15 8 0 5Z',col:()=>'#a5794d',over:'<path d="M2-6L-8-7Q-10 0-8 6L2 6Z" fill="#fbf3e0"/>'},marks:'<path d="M14-31v6M20-28v5M9-23v6M16-19v5" stroke="#9a6b42" stroke-width="2.200" stroke-linecap="round"/>',face:'<path d="M1-43Q8-35 17-36" stroke="#6b4527" stroke-width="2.200" fill="none" stroke-linecap="round"/>'}
+},{
+  id:'korora', seeds:80, sci:['Eudyptula minor','Eudyptula novaehollandiae'], name:'Little penguin', maori:'Kororā', size:[2,1], night:true,
+  colours:['blue','white','black','grey'], where:['water'], doing:['swim','ground'],
+  tell:'A small blue and white penguin. Comes ashore after dark.',
+  fact:'Kororā are the smallest penguins in the world. Their scientific name is said to mean "good little diver".',
+  scale:1.5, flutter:1, flap:.2, spots:['ground'], sign:'wobble', box:'-50 -76 96 84',
+  art:{back:'#3f6aa5',belly:'#fff',head:'#355c94',wing:'#2c4d80',beak:'M13-50L28-45L13-41Z',beakCol:'#3a3f48',leg:'#e8dccb',r:14,at:[-5,-6],ring:'#b8c7d6',
+    body:'M-17-26C-18-48 17-50 19-28C21-10 12-3 2-3C-9-3-16-10-17-26Z',bellyD:'M6-42C22-40 22-12 10-4C2-3-4-4-6-8C0-18-2-34 6-42Z',wingD:'M-6-36C-16-34-21-20-19-11C-12-13-5-22-6-36Z',lines:' ',
+    tail:{at:[-12,-7],tilt:-8,n:0,d:'M0-4L-8-1L0 4Z',col:()=>'#2c4d80'},marks:'',face:'<path d="M5-36Q14-33 22-39Q18-31 8-32Z" fill="#fff"/>'}
+},{
+  id:'matuku', seeds:40, sci:'Egretta novaehollandiae', name:'White-faced heron', maori:'Matuku moana', size:[3],
+  colours:['grey','blue','white','yellow'], where:['water','open'], doing:['ground','perch','fly'],
+  tell:'Tall and blue-grey with a white face, stalking slowly on long legs.',
+  fact:'Matuku moana flew here by themselves in the 1940s, and are now our most common heron.',
+  scale:1.3, flutter:1, flap:.26, spots:['ground'], sign:'stalk', box:'-72 -124 142 134', lift:26,
+  art:{back:'#8296a8',belly:'#a89c98',head:'#8296a8',wing:'#6c8296',beak:'M20-48L48-42L20-39Z',beakCol:'#3c4148',ring:'#e8d27a',leg:'#d8c04f',r:11.5,toe:8,at:[8,-26],
+    tail:{at:[-19,-20],tilt:-4,n:0,d:'M0-5Q-10-7-18-4Q-20 0-17 4Q-8 6 0 5Z',col:()=>'#5b7083'},marks:'',neck:'<path d="M6-30Q22-40 13-56Q10-64 12-70L24-68Q22-60 25-52Q29-36 21-24Z" fill="#8296a8"/><path d="M22-66Q21-60 24-52Q28-38 21-28Q22-42 18-52Q16-60 22-66Z" fill="#fff"/>',face:'<path d="M11-53Q22-55 22-46Q20-37 12-37Q15-44 11-53Z" fill="#fff"/>'}
+},{
+  id:'torea', seeds:40, sci:['Haematopus unicolor','Haematopus finschi'], name:'Oystercatcher', maori:'Tōrea', size:[3,2],
+  colours:['black','orange','white'], where:['water','open'], doing:['ground','fly'],
+  tell:'Black, or black and white, with a long bright orange beak and pink legs.',
+  fact:'Tōrea open shellfish by twisting their beak between the shells, or by hammering.',
+  scale:1.45, flutter:2, flap:.14, spots:['ground'], sign:'peck', box:'-56 -84 124 94', lift:9,
+  art:{back:'#1d1e23',belly:'#26272d',head:'#1d1e23',wing:'#131418',beak:'M20-48L54-42L20-39Z',beakCol:'#f2702a',ring:'#f2702a',leg:'#ec8f8a',r:13.5,toe:6,
+    tail:{at:[-18,-19],tilt:2,n:0,d:'M0-5Q-9-6-16-4Q-18 0-16 4Q-8 5 0 5Z',col:()=>'#131418'},marks:'',face:''}
+},{
+  id:'putangi', seeds:20, sci:'Tadorna variegata', name:'Paradise shelduck', maori:'Pūtangitangi', size:[3],
+  colours:['orange','white','brown','black','green'], where:['open','water'], doing:['ground','swim','fly'],
+  tell:'A big duck in a pair: the female has a white head, the male a dark one.',
+  fact:'Newly hatched pūtangitangi are striped brown and white, like little humbugs.',
+  scale:1.65, flutter:1, flap:.15, spots:['ground'], sign:'squawk', call:['zeek','!'], box:'-60 -78 108 86',
+  art:{back:'#a8582c',belly:'#b96533',head:'#fff',wing:'#f4f1ea',edge:'#b99',beak:'M20-49Q29-47 35-42Q36-38 31-38Q26-38 20-39Z',beakCol:'#2b2c30',leg:'#3a3a3e',r:14,
+    body:'M-32-25C-30-38-10-40 2-40C22-42 28-28 24-17C18-4 2-4-10-5C-24-7-32-14-32-25Z',bellyD:'M25-31C29-18 20-8 8-7C4-16 4-30 12-40Q22-40 25-31Z',
+    tail:{at:[-27,-24],tilt:18,n:0,d:'M4-6Q-10-9-19-5Q-12 3 2 6Z',col:()=>'#1f2023'},marks:'',neck:'<path d="M0-33Q1-44 8-50L23-44Q25-38 25-33Q12-26 0-33Z" fill="#fff"/>',wingMark:'<path class="wing" d="M-27-18Q-15-14-4-17L-7-22Q-16-20-21-25Z" fill="#2d7a4c"/><path class="wing" d="M-27-18Q-30-15-36-15Q-30-21-23-23Z" fill="#1f2023"/>',face:''}
+},{
+  id:'whio', seeds:100, sci:'Hymenolaimus malacorhynchos', name:'Blue duck', maori:'Whio', size:[3],
+  colours:['blue','grey','brown','white'], where:['water'], doing:['swim','perch'],
+  tell:'A blue-grey duck of fast mountain rivers, with a pale beak.',
+  fact:'Whio are named after the male\'s whistle, which sounds like "whi-o".',
+  scale:1.5, flutter:1, flap:.11, spots:['ground'], sign:'sing', call:['whi','o'], box:'-60 -76 108 84',
+  art:{back:'#75899b',belly:'#8296a6',head:'#6b8194',wing:'#5c7082',beak:'M20-49Q30-47 37-43Q39-38 33-37Q26-37 20-39Z',beakCol:'#ecdcd4',leg:'#4a4d52',ring:'#f0cf3f',iris:'#f0cf3f',r:14,
+    body:'M-32-25C-30-38-10-40 2-40C22-42 28-28 24-17C18-4 2-4-10-5C-24-7-32-14-32-25Z',bellyD:'M25-31C29-18 20-8 8-7C4-16 4-30 12-40Q22-40 25-31Z',
+    tail:{at:[-27,-24],tilt:18,n:0,d:'M4-6Q-10-9-19-5Q-12 3 2 6Z',col:()=>'#4f6274'},marks:'<path d="M14-31v.1M20-28v.1M11-25v.1M17-22v.1M22-20v.1M13-18v.1M18-15v.1M10-13v.1" stroke="#96502f" stroke-width="3.400" stroke-linecap="round"/>',face:'<path d="M34-41Q39-40 37-36L32-37Z" fill="#26282c"/>'}
+},{
+  id:'poaka', seeds:40, sci:['Himantopus himantopus','Himantopus leucocephalus'], name:'Pied stilt', maori:'Poaka', size:[2,1],
+  colours:['white','black','orange'], where:['water','open'], doing:['ground','fly'],
+  tell:'Dainty black and white, on very long pink legs, with a needle beak.',
+  fact:'Poaka pretend to have a broken wing to lead danger away from their nest.',
+  scale:1.2, flutter:2, flap:.13, spots:['ground'], sign:'stalk', box:'-64 -104 132 114', lift:30,
+  art:{back:'#fff',belly:'#fff',head:'#fff',wing:'#1d1f25',edge:'#a9b8c0',beak:'M21-46L50-41L21-41Z',beakCol:'#17181c',leg:'#ef7f8c',r:12.5,toe:6,
+    tail:{at:[-18,-19],tilt:0,n:0,d:'M0-4Q-7-5-12-3Q-14 0-12 3Q-6 4 0 4Z',col:()=>'#fff'},marks:'<path d="M-20-28Q-14-42 0-43Q-2-32-18-22Z" fill="#1d1f25"/>',wingMark:'<path class="wing" d="M-17-25Q-28-18-38-14Q-25-12-13-16Z" fill="#1d1f25"/>',face:'<path d="M-2-44Q-2-57 9-58Q2-50 4-38Z" fill="#1d1f25"/>'}
 }];
 
 /* ---------- 2. Clue matching. Scores every bird, never rules one out. ---------- */
@@ -434,7 +603,7 @@ function birdArt(b){
   <path d="${a.bellyD||'M23-34C27-20 18-5 2-5C-8-5-14-10-15-14C0-11 10-20 10-36Z'}" fill="${a.belly}"/>${a.marks}
   <path class="wing" d="${a.wingD||'M4-33C-6-38-20-32-27-18C-15-13 2-15 4-33Z'}" fill="${a.wing}"/>${a.lines||'<path class="wing" d="M-2-27Q-9-21-19-19M-1-23Q-6-18-13-17" stroke="#fff" stroke-opacity=".35" stroke-width="1.600" fill="none" stroke-linecap="round"/>'}${a.wingMark||''}
   <g class="head" ${a.origin?`style="transform-origin:${a.origin}"`:''}>${head}</g></g>
-  <path class="up" d="M8-32C4-52-12-66-30-66C-28-50-20-36-8-28Z" fill="${a.wing}"/></g>`;
+  <path class="up" d="M8-32C4-52-12-66-30-66C-28-50-20-36-8-28Z" fill="${a.upCol||a.wing}"/></g>`;
 }
 const portrait=b=>`<svg viewBox="${b.box||'-60 -74 108 82'}" aria-hidden="true"><g class="${b.sign==='fan'?'fan':''}">${birdArt(b)}</g></svg>`;
 const shape=h=>`<svg height="${h}" viewBox="0 0 60 46" aria-hidden="true"><path d="M2 30L18 24C20 12 30 10 34 12C36 2 50 1 51 11L58 14L51 16C52 30 42 38 30 37L29 46H27V37C20 36 16 33 14 31Z"/></svg>`;
@@ -703,6 +872,7 @@ class Visitor{
       if(!['tree','flax'].includes(this.spot?.k))return this.hold('peck',1500);
       await this.tween(380,k=>{this.rot=180*k;this.draw()});await this.hold('bob',1700);await this.tween(320,k=>{this.rot=180*(1-k);this.draw()});this.rot=0;return this.draw();
     }
+    if(m==='bounce'){this.pose('bounce');for(const k of[1,-1,-1,1]){const a=this.x;this.dir=k*d;await this.tween(300,t=>{this.x=a+k*9*t;this.draw(-17*Math.sin(Math.PI*t))})}this.pose('bounce',false);this.x=x0;this.dir=d;return this.draw()}
     if(m!=='fan')return this.hold(m,['peck','smash','bow','squawk','dust'].includes(m)?1700:2600);
     this.pose('fan');for(let i=0;i<4&&!this.dead;i++){await sleep(still?0:330);if(!still){this.dir*=-1;await this.tween(170,k=>this.draw(-7*Math.sin(Math.PI*k)))}}
     await sleep(700);this.pose('fan',false);
@@ -781,7 +951,7 @@ function drawLog(){
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
       (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${BIRDS.map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
       m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join(''))+
-      (m.length?'':'<p>None of the 20 birds in Birdr fits those clues well. Go back and change one, or look through them all.</p>')+
+      (m.length?'':'<p>None of the birds in Birdr fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
     if($('none'))$('none').onclick=()=>{ans.all=true;drawLog()};
@@ -812,7 +982,7 @@ const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(Math.min(2,t
 /* ---------- 6. Bird book ---------- */
 function drawBook(){
   const got=BIRDS.filter(b=>times(b.id));
-  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><p>${got.length===BIRDS.length?'You have seen all 20. Ka pai!':`You have seen ${got.length} of ${BIRDS.length} birds.`}</p>
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><p>${got.length===BIRDS.length?`You have seen all ${BIRDS.length}. Ka pai!`:`You have seen ${got.length} of ${BIRDS.length} birds.`}</p>
     <div class="tiles">${BIRDS.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
     <button class="go back" id="imp">Import from eBird or Merlin</button>`;
   $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
@@ -860,7 +1030,7 @@ function day(s){let m;s=(s||'').trim();
 function readBirds(t){
   const all=rows(t),head=(all[0]||[]).map(h=>h.trim().toLowerCase()),sc=head.indexOf('scientific name'),dt=head.indexOf('date'),cn=head.indexOf('common name');
   if(sc<0||dt<0)throw Error("That doesn't look like an eBird export. Choose the zip file from eBird's email, or the MyEBirdData.csv inside it.");
-  const known=new Map(BIRDS.map(b=>[b.sci.toLowerCase(),b.id])),found=new Map(),other=new Set();
+  const known=new Map(BIRDS.flatMap(b=>[b.sci].flat().map(n=>[n.toLowerCase(),b.id]))),found=new Map(),other=new Set();
   for(const row of all.slice(1)){
     const name=(row[sc]||'').trim(),two=name.toLowerCase().split(/\s+/).slice(0,2).join(' ');
     if(!name||/ x |\/| sp\.|hybrid/i.test(name))continue; // unsure or mixed birds
@@ -901,7 +1071,7 @@ function drawBring(msg){
 function review(r){
   const p=planImport(r),some=r.other.slice(0,4).join(', ');
   $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">${!r.found.size?'No matches yet':p.count?'Here they are':'All up to date'}</h2><button id="shutbring">Cancel</button></div>
-    <p>${!r.found.size?"Birdr read the file, but didn't find any of its 20 birds in it.":p.count?`Found <b>${r.found.size} of Birdr's 20 birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
+    <p>${!r.found.size?"Birdr read the file, but didn't find any birds it knows.":p.count?`Found <b>${r.found.size} of Birdr's ${BIRDS.length} birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
     ${r.found.size?`<div class="tiles">${BIRDS.filter(b=>r.found.has(b.id)).map(b=>{const n=r.found.get(b.id).size;return`<button class="tile" tabindex="-1" style="pointer-events:none">${portrait(b)}${b.maori}<small>${n} day${n>1?'s':''}</small></button>`}).join('')}</div>`:''}
     <p class="small" id="others"></p>
     ${p.count||p.first&&r.found.size?`<button class="go" id="doit">Bring them in${p.seeds?`, +${p.seeds} seeds`:''}</button>`:'<button class="go" id="again">Choose another file</button>'}`;
