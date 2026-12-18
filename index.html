@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Birdr garden</title>
-<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
+<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. Sightings earn seeds to spend in a garden shop on decorations that birds perch on. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -22,8 +22,11 @@ button:active{transform:scale(.97)}
 <body>
 
 <style>
-#stage{position:relative;height:100%;max-width:calc(100vh*.64);margin:auto;overflow:hidden;background:#9fdcf0}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{position:relative;height:100%;overflow:hidden;background:#9fdcf0}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-4px}
+.edge{position:absolute;top:44%;background:#12352fd9;color:#fff;min-height:52px;min-width:44px;padding:6px 10px;font-size:16px;display:flex;align-items:center;gap:6px}
+.edge svg{width:12px;height:20px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#goL{left:0;border-radius:0 18px 18px 0}#goR{right:0;border-radius:18px 0 0 18px}
 #top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;pointer-events:none}
 #top>*{pointer-events:auto}
 #top h1{font-size:32px;font-weight:600;color:#fff;text-shadow:0 2px 0 #12352f88,0 0 12px #12352f66}
@@ -108,7 +111,7 @@ button:active{transform:scale(.97)}
 </style>
 
 <main id="stage" data-t="day">
-  <svg id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-label="Your garden">
+  <svg id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-label="Your garden. Drag or use the arrow keys to look around, pinch or use plus and minus to zoom." tabindex="0">
     <defs>
       <linearGradient id="gdawn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8ec7e8"/><stop offset=".55" stop-color="#ffd3bd"/></linearGradient>
       <linearGradient id="gday" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#62bfe8"/><stop offset=".6" stop-color="#d3f3ee"/></linearGradient>
@@ -118,25 +121,29 @@ button:active{transform:scale(.97)}
       <radialGradient id="glow"><stop stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
     </defs>
     <g id="skies"></g>
-    <g id="sun"><circle cx="292" cy="212" r="46" fill="#fff3b8" opacity=".5"/><circle cx="292" cy="212" r="31" fill="#fff0a3"/></g>
-    <g class="cloud" fill="#fff" opacity=".85"><path d="M70 182a20 20 0 0 1 37-9 17 17 0 0 1 30 9q8 12-8 12H74q-16 0-4-12Z"/><path d="M236 268a14 14 0 0 1 26-7 13 13 0 0 1 22 7q6 9-6 9h-40q-12 0-2-9Z" opacity=".8"/></g>
-    <g class="nightonly"><g id="stars" fill="#fff"></g><path d="M300 180a32 32 0 1 0 22 46 27 27 0 0 1-22-46Z" fill="#fff6cf"/></g>
-    <path d="M0 430Q60 360 130 396T260 366T400 402V560H0Z" fill="#a9d8c6"/>
-    <path d="M0 470Q80 412 170 446T400 430V580H0Z" fill="#74bd9c"/>
+    <g id="far">
+      <g id="sun"><circle cx="292" cy="212" r="46" fill="#fff3b8" opacity=".5"/><circle cx="292" cy="212" r="31" fill="#fff0a3"/></g>
+      <g class="cloud" fill="#fff" opacity=".85"><path id="cl" d="M70 182a20 20 0 0 1 37-9 17 17 0 0 1 30 9q8 12-8 12H74q-16 0-4-12Z"/><path d="M236 268a14 14 0 0 1 26-7 13 13 0 0 1 22 7q6 9-6 9h-40q-12 0-2-9Z" opacity=".8"/><use href="#cl" x="380" y="-30"/><use href="#cl" x="640" y="60"/><use href="#cl" x="120" y="-250"/><use href="#cl" x="-30" y="-330"/><use href="#cl" x="900" y="-10"/></g>
+      <g class="nightonly"><g id="stars" fill="#fff"></g><path d="M300 180a32 32 0 1 0 22 46 27 27 0 0 1-22-46Z" fill="#fff6cf"/></g>
+    </g>
+    <path id="hillA" d="M-60 430Q60 360 130 396T260 366T400 402T560 350T720 398T900 356T1060 400T1260 360V620H-60Z" fill="#a9d8c6"/>
+    <path id="hillB" d="M-60 470Q80 412 170 446T400 430T600 452T800 416T1000 452T1260 424V620H-60Z" fill="#74bd9c"/>
     <g id="bush"></g>
-    <path d="M0 556Q200 528 400 552V800H0Z" fill="url(#lawn)"/>
-    <path d="M0 664Q150 620 400 680V800H0Z" fill="#4f9a50" opacity=".35"/>
+    <path d="M-60 556Q200 528 420 550T820 544T1260 556V1000H-60Z" fill="url(#lawn)"/>
+    <path d="M-60 674Q150 620 420 680T860 664T1260 680V1000H-60Z" fill="#4f9a50" opacity=".35"/>
     <g id="fence"></g>
     <g id="strung"></g>
     <g id="tree"></g>
     <g id="tufts"></g>
     <g id="decor"></g>
-    <rect id="shade" class="shade" width="400" height="800" fill="#fff" fill-opacity="0"/>
+    <rect id="shade" class="shade" x="-100" y="-400" width="1400" height="1500" fill="#fff" fill-opacity="0"/>
     <g class="nightonly" id="glows"></g>
     <g id="birds"></g>
-    <rect id="veil" class="shade" width="400" height="800" fill="#fff" fill-opacity="0"/>
-    <g class="nightonly"><circle cx="250" cy="372" r="74" fill="url(#glow)"/><rect x="240" y="358" width="20" height="26" rx="6" fill="#ffe08a"/></g>
+    <rect id="veil" class="shade" x="-100" y="-400" width="1400" height="1500" fill="#fff" fill-opacity="0"/>
+    <g class="nightonly"><g id="lan"><circle cx="250" cy="372" r="74" fill="url(#glow)"/><rect x="240" y="358" width="20" height="26" rx="6" fill="#ffe08a"/></g><use href="#lan" transform="translate(1200 0) scale(-1 1)"/></g>
   </svg>
+  <button class="edge" id="goL" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10L10 18"/></svg><span></span></button>
+  <button class="edge" id="goR" hidden><span></span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></button>
   <header id="top"><h1>Birdr</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
   <div id="toast" role="status"></div>
   <footer id="foot">
@@ -307,29 +314,38 @@ function ponga(x,y,h,s,col,trunk){
 const line=(p,t)=>{const u=1-t;return[u*u*p[0]+2*u*t*p[2]+t*t*p[4],u*u*p[1]+2*u*t*p[3]+t*t*p[5]]};
 const LOW=[30,364,160,328,316,338],HIGH=[34,262,130,236,214,206];
 function scenery(){
-  $('skies').innerHTML=['dawn','day','dusk','night'].map(t=>`<rect class="sky" id="s${t}" width="400" height="600" fill="url(#g${t})"/>`).join('');
-  $('stars').innerHTML=Array.from({length:34},(_,i)=>`<circle cx="${(i*97)%400}" cy="${60+(i*61)%290}" r="${1+i%3*.5}"/>`).join('');
-  $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+
-    `<path d="M0 540Q20 480 70 496Q100 470 140 500Q180 480 214 506Q260 480 300 510Q350 484 400 506V566H0Z" fill="#3c8c5c"/><path d="M0 556Q40 520 96 536Q150 516 210 538Q280 518 400 540V572H0Z" fill="#2f7a50"/>`;
-  let f='<path d="M0 534H400M0 562H400" stroke="#b98b62" stroke-width="10"/><path d="M0 538H400M0 566H400" stroke="#8d6444" stroke-width="3"/>';
-  for(let x=18;x<400;x+=52)f+=`<path d="M${x} 524q8-9 16 0v62h-16Z" fill="#d5a676"/><path d="M${x+11} 520q3 1 5 4v62h-5Z" fill="#a97a52"/>`;
+  $('skies').innerHTML=['dawn','day','dusk','night'].map(t=>`<g class="sky" id="s${t}"><rect x="-100" y="-400" width="1400" height="402" fill="${{dawn:'#8ec7e8',day:'#62bfe8',dusk:'#5b6db5',night:'#10204d'}[t]}"/><rect x="-100" width="1400" height="600" fill="url(#g${t})"/></g>`).join('');
+  $('stars').innerHTML=Array.from({length:130},(_,i)=>`<circle cx="${(i*197)%1200}" cy="${-280+(i*61)%630}" r="${1+i%3*.5}"/>`).join('');
+  let hedge='M-60 570V520',hedge2='M-60 572V552';
+  for(let x=-60,i=0;x<1260;x+=66,i++){hedge+=`Q${x+20} ${474+i*37%22} ${x+66} ${498+i*23%16}`;hedge2+=`Q${x+30} ${514+i*29%16} ${x+66} ${536+i*17%10}`}
+  $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+ponga(462,440,110,.85,'#57a777','#6b5a49')+ponga(836,420,130,1.05,'#3f9468','#5a4a3c')+ponga(930,466,90,.7,'#57a777','#6b5a49')+
+    `<path d="${hedge}V570Z" fill="#3c8c5c"/>`+
+    // a little bach behind the fence
+    `<path d="M574 566V456H726V566Z" fill="#f2e3c6"/><path d="M574 456H726V470H574Z" fill="#cdb88f"/><path d="M590 566V486H624V566Z" fill="#d8593f"/><circle cx="617" cy="528" r="2.500" fill="#fff3c4"/><path d="M648 482H706V524H648Z" fill="#fff"/><path d="M652 486H702V520H652Z" fill="#8fcbe0"/><path d="M677 484V522M650 503H704" stroke="#fff" stroke-width="3"/><path d="M556 460L586 408H714L744 460Z" fill="#b8473a"/><path d="M602 408L580 460M626 408L612 460M650 408L650 460M674 408L688 460M698 408L720 460" stroke="#8f3329" stroke-width="3"/><path d="M556 460H744" stroke="#8f3329" stroke-width="5" stroke-linecap="round"/><path d="M583 408H717" stroke="#d66a5b" stroke-width="5" stroke-linecap="round"/>`+
+    `<path d="${hedge2}V572Z" fill="#2f7a50"/>`;
+  let f='<path d="M-60 534H1260M-60 562H1260" stroke="#b98b62" stroke-width="10"/><path d="M-60 538H1260M-60 566H1260" stroke="#8d6444" stroke-width="3"/>';
+  for(let x=-34;x<1250;x+=52)f+=`<path d="M${x} 524q8-9 16 0v62h-16Z" fill="#d5a676"/><path d="M${x+11} 520q3 1 5 4v62h-5Z" fill="#a97a52"/>`;
   $('fence').innerHTML=f;
-  // kowhai tree: trunk, two branches, leaves and hanging flowers
+  const grow=red=>{
   const path=p=>`M${p[0]} ${p[1]}Q${p[2]} ${p[3]} ${p[4]} ${p[5]}`;
   let k=`<path d="M-20 700C8 560-2 400 4 130H44C36 300 40 560 62 690Q20 706-20 700Z" fill="#7b573f"/><path d="M28 130H44C36 300 40 560 62 690Q50 696 40 696C22 560 26 300 28 130Z" fill="#5d402f"/>`;
   for(const p of[LOW,HIGH])k+=`<path d="${path(p)}" stroke="#5d402f" stroke-width="12" stroke-linecap="round" fill="none"/><path d="${path(p)}" transform="translate(0-3)" stroke="#8a644a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  k+=`<path d="M-20 110Q30 60 110 84Q190 92 204 140Q226 176 170 184Q150 216 92 204Q40 226-20 200Z" fill="#4c9a4f"/><path d="M-20 110Q30 60 110 84Q160 88 186 112Q120 108 92 140Q50 120-20 150Z" fill="#7cbf5c"/>`;
-  const bloom=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
+  const[g1,g2]=red?['#2f7350','#4f9a6a']:['#4c9a4f','#7cbf5c'];
+  k+=`<path d="M-20 110Q30 60 110 84Q190 92 204 140Q226 176 170 184Q150 216 92 204Q40 226-20 200Z" fill="${g1}"/><path d="M-20 110Q30 60 110 84Q160 88 186 112Q120 108 92 140Q50 120-20 150Z" fill="${g2}"/>`;
+  const bloom=(x,y,s)=>red?`<g transform="translate(${x} ${y}) scale(${s*1.15})"><path d="${Array.from({length:11},(_,i)=>{const a=i*Math.PI*2/11;return`M0 0L${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`}).join('')}" stroke="#d92f3c" stroke-width="2.600" stroke-linecap="round"/><circle r="3" fill="#ffd45e"/></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
   for(const [p,ts] of[[LOW,[.3,.47,.63,.79,.93]],[HIGH,[.42,.62,.86]]])for(const t of ts){const[x,y]=line(p,t);k+=`<path d="M${x} ${y+4}q-12 2-18 12q12 2 18-12q4 10 16 10q-4-10-16-10Z" fill="#5fa84f"/>`+bloom(x-5,y+9,.95)+bloom(x+6,y+11,.8)}
   for(const [x,y] of[[26,190],[62,198],[104,196],[146,186],[178,172],[84,120],[134,132],[30,134]])k+=bloom(x,y,1);
   k+='<path d="M250 336V360" stroke="#3b3029" stroke-width="2"/><rect x="238" y="356" width="24" height="30" rx="7" fill="#31524c"/><rect x="242" y="361" width="16" height="20" rx="4" fill="#f5e6a8"/><path d="M238 358q12-12 24 0Z" fill="#223b37"/>';
-  $('tree').innerHTML=k;
-  $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
+  return k};
+  $('tree').innerHTML=grow(false)+`<g transform="translate(1200 0) scale(-1 1)">${grow(true)}</g>`;
+  $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
 }
 
 /* ---------- 4. Garden behaviour ---------- */
-const SPOTS=[[LOW,.4],[LOW,.62],[LOW,.9],[HIGH,.55],[HIGH,.92]].map(([p,t])=>{const[x,y]=line(p,t);return{x,y:y-6,k:'tree'}}).concat(
-  [[100,521,'fence'],[200,521,'fence'],[292,521,'fence'],[214,600,'ground'],[290,632,'ground'],[222,676,'ground']].map(([x,y,k])=>({x,y,k})));
+const WIDE=1200, BR=[[LOW,.4],[LOW,.62],[LOW,.9],[HIGH,.55],[HIGH,.92]].map(([p,t])=>{const[x,y]=line(p,t);return{x,y:y-6,k:'tree'}});
+const SPOTS=BR.concat(BR.map(p=>({...p,x:WIDE-p.x})),
+  [100,200,292,404,508,610,716,820,920,1020,1110].map(x=>({x,y:521,k:'fence'})),[[612,406],[692,406]].map(([x,y])=>({x,y,k:'fence'})),
+  [[214,600],[290,632],[222,676],[420,610],[500,668],[600,630],[690,680],[790,616],[880,666],[970,620],[1060,680]].map(([x,y])=>({x,y,k:'ground'})));
 const near=(a,b)=>Math.hypot((a.x-b.x)/95,(a.y-b.y)/100);
 
 /* ---------- Shop. Each item is drawn standing on 0,0. perch = where birds can land: [dx,dy,kind] ---------- */
@@ -367,8 +383,8 @@ const tOn=x=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;line(LOW,m)[0]<x
 function settle(it){ // keep each item where it can sensibly stand or hang
   const g=good(it.i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   if(g.fixed){it.x=it.y=0}
-  else if(g.hang){it.x=clamp(it.x,92,300);it.y=line(LOW,tOn(it.x))[1]+4}
-  else{it.x=clamp(it.x,46+g.w*.2,384-g.w/2);it.y=clamp(it.y,588,700)}
+  else if(g.hang){const far=it.x>WIDE/2,x=clamp(far?WIDE-it.x:it.x,92,300);it.x=far?WIDE-x:x;it.y=line(LOW,tOn(x))[1]+4}
+  else{it.x=clamp(it.x,46+g.w*.2,WIDE-46-g.w*.2);it.y=clamp(it.y,588,700)}
   it.spots??=(g.perch||[]).map(([,,k])=>({k,it}));
   it.spots.forEach((p,i)=>{p.x=it.x+g.perch[i][0];p.y=it.y+g.perch[i][1]});
   return it;
@@ -388,10 +404,10 @@ function drawDecor(){
     it.el.setAttribute('class','item'+(it===sel?' sel':''));it.el.setAttribute('tabindex',arranging?0:-1);
     it.el.setAttribute('transform',`translate(${it.x} ${it.y})`);return it.el;
   }));
-  const str=on.some(it=>it.i==='lights'),cols=['#ff8f5a','#ffe27a','#7fd0e8','#f58aa5'];let wire='M26 528',bulbs=[];
-  for(let x=26,n=0;x<400;x+=52){wire+=`q26 34 52 0`;for(const t of[.25,.5,.75])bulbs.push([x+52*t,528+34*2*t*(1-t)+4,cols[n++%4]])}
+  const str=on.some(it=>it.i==='lights'),cols=['#ff8f5a','#ffe27a','#7fd0e8','#f58aa5'];let wire='M-26 528',bulbs=[];
+  for(let x=-26,n=0;x<1240;x+=52){wire+=`q26 34 52 0`;for(const t of[.25,.5,.75])bulbs.push([x+52*t,528+34*2*t*(1-t)+4,cols[n++%4]])}
   $('strung').innerHTML=str?`<path d="${wire}" stroke="#31524c" stroke-width="2" fill="none"/>`+bulbs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`).join(''):'';
-  $('glows').innerHTML=(str?bulbs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`).join(''):'')+
+  $('glows').innerHTML='<circle cx="677" cy="503" r="62" fill="url(#glow)"/><path d="M652 486H702V520H652Z" fill="#ffe08a"/><path d="M677 484V522M650 503H704" stroke="#f2e3c6" stroke-width="3"/>'+(str?bulbs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`).join(''):'')+
     on.filter(it=>good(it.i).glow).map(it=>{const g=good(it.i);return`<g transform="translate(${it.x} ${it.y})"><circle cx="${g.glow[0]}" cy="${g.glow[1]}" r="${g.glow[2]}" fill="url(#glow)"/>${g.lit}</g>`}).join('');
 }
 function shift(it,x,y){ // a bird sitting on it comes along for the ride
@@ -404,7 +420,11 @@ function grab(e,it){
   if(!arranging)return;e.preventDefault();choose(it);
   const p=pt(e),dx=it.x-p.x,dy=it.y-p.y,move=m=>{if(m.pointerId!==e.pointerId)return;const q=pt(m);shift(it,q.x+dx,q.y+dy)};
   const end=m=>{if(m.pointerId!==e.pointerId)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);save()};
-  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  let last=e,live=true;const follow=m=>{if(m.pointerId===e.pointerId)last=m};
+  addEventListener('pointermove',move);addEventListener('pointermove',follow);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  holding=true;const stop=()=>{live=false;holding=false;removeEventListener('pointermove',follow);removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop)};addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+  const creep=()=>{if(!live)return;const R=$('scene').getBoundingClientRect(),l=last.clientX-R.left,d=l<44?-5:l>R.width-44?5:0; // near the edge, the garden scrolls along
+    if(d&&last!==e){const x=cam.x;cam.x+=d;look();if(cam.x!==x)move(last)}requestAnimationFrame(creep)};requestAnimationFrame(creep);
 }
 function choose(it){sel=it;for(const o of items)o.el?.classList.toggle('sel',o===it);$('away').disabled=!it;$('away').style.opacity=it?1:.45;$('hint').textContent=it?`${good(it.i).name}: drag it where you like.`:'Tap something in the garden, then drag it.'}
 function arrange(on,it=null){arranging=on;$('stage').classList.toggle('arrange',on);$('acts').hidden=on;$('tools').hidden=!on;choose(on?it:null);drawDecor();quiet()}
@@ -424,13 +444,69 @@ function drawShop(){
   const on=(q,f)=>$('shopin').querySelectorAll(q).forEach(x=>x.onclick=()=>f(x));
   $('shutshop').onclick=()=>$('shop').close();
   if($('arr'))$('arr').onclick=()=>{$('shop').close();arrange(true)};
-  on('[data-buy]',x=>{const g=good(x.dataset.buy);if(balance()<g.cost)return;const n=items.filter(it=>it.i===g.id).length,it=settle({i:g.id,x:g.at[0]+n*34,y:g.at[1]-n*22,on:true});items.push(it);placed(it)});
+  on('[data-buy]',x=>{const g=good(x.dataset.buy);if(balance()<g.cost)return;const n=items.filter(it=>it.i===g.id).length,it=settle({i:g.id,x:g.hang?(cam.x+cam.vw/2>WIDE/2?1010:190):cam.x+cam.vw/2+g.at[0]-226+n*34,y:g.at[1]-n*22,on:true});items.push(it);placed(it)});
   on('[data-put]',x=>{const it=items.find(o=>o.i===x.dataset.put&&!o.on);it.on=true;placed(it)});
   on('[data-off]',x=>{items.find(o=>o.i===x.dataset.off).on=false;save();drawDecor();drawShop()});
 }
-function placed(it){save();purse();$('shop').close();if(good(it.i).fixed){drawDecor();toast('Fairy lights are up! They glow after dark')}else arrange(true,it)}
+function placed(it){save();purse();$('shop').close();if(good(it.i).fixed){drawDecor();toast('Fairy lights are up! They glow after dark')}else{arrange(true,it);reveal(it.x)}}
 $('shopb').onclick=$('seeds').onclick=()=>{drawShop();$('shop').showModal();$('shop').scrollTop=0};
 
+/* ---------- Camera: drag to look around, pinch to zoom ---------- */
+const cam={x:0,y:0,z:1,vw:400,vh:800};let holding=false,moved=false,run=0;
+const inView=(x,m=0)=>x>cam.x+m&&x<cam.x+cam.vw-m;
+function look(){
+  const R=$('scene').getBoundingClientRect(),asp=R.width/R.height||.5,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  cam.z=lim(cam.z,Math.max(.67,asp*800/WIDE),2.6);cam.vh=800/cam.z;cam.vw=cam.vh*asp;
+  cam.x=lim(cam.x,0,WIDE-cam.vw);
+  const base=800-cam.vh;cam.y=base<0?base*.7:lim(cam.y,0,base+Math.min(70,base));
+  $('scene').setAttribute('viewBox',`${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.vw.toFixed(2)} ${cam.vh.toFixed(2)}`);
+  $('far').setAttribute('transform',`translate(${(cam.x*.85).toFixed(1)} 0)`);$('hillA').setAttribute('transform',`translate(${(cam.x*.45).toFixed(1)} 0)`);$('hillB').setAttribute('transform',`translate(${(cam.x*.25).toFixed(1)} 0)`);
+  edges();
+}
+function edges(){
+  for(const[id,more,n]of[['goL',cam.x>4,birds.filter(v=>v.x<cam.x).length],['goR',cam.x<WIDE-cam.vw-4,birds.filter(v=>v.x>cam.x+cam.vw).length]]){
+    const b=$(id);b.hidden=!more;const t=n?String(n):'';if(b.querySelector('span').textContent!==t)b.querySelector('span').textContent=t;
+    b.setAttribute('aria-label',`Look ${id==='goL'?'left':'right'}${n?`, ${n} bird${n>1?'s':''} that way`:''}`)}
+}
+function zoom(z,cx,cy){
+  const R=$('scene').getBoundingClientRect(),fx=(cx-R.left)/R.width,fy=(cy-R.top)/R.height,x=cam.x+fx*cam.vw,y=cam.y+fy*cam.vh;
+  cam.z=z;look();cam.x=x-fx*cam.vw;cam.y=y-fy*cam.vh;look();
+}
+function glide(to){const id=++run,from=cam.x;to=Math.max(0,Math.min(WIDE-cam.vw,to));if(still){cam.x=to;return look()}
+  let t0;const f=t=>{if(id!==run)return;t0??=t;const k=Math.min(1,(t-t0)/550),e=1-(1-k)**3;cam.x=from+(to-from)*e;look();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const reveal=x=>{if(!inView(x,60))glide(x-cam.vw/2)};
+$('goL').onclick=()=>glide(cam.x-cam.vw*.85);$('goR').onclick=()=>glide(cam.x+cam.vw*.85);
+{
+  const sc=$('scene'),ps=new Map();let vx=0,start,lastT=0,tapT=0;
+  sc.addEventListener('pointerdown',e=>{run++;if(e.isPrimary){ps.clear();moved=false}if(holding||e.button)return;ps.set(e.pointerId,{x:e.clientX,y:e.clientY});start={x:e.clientX,y:e.clientY};vx=0;if(ps.size>1)moved=true});
+  addEventListener('pointermove',e=>{
+    const p=ps.get(e.pointerId);if(!p||holding)return;
+    const R=sc.getBoundingClientRect(),k=cam.vw/R.width;
+    if(ps.size===1){
+      if(!moved){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<7)return;moved=true;p.x=e.clientX;p.y=e.clientY;lastT=e.timeStamp;return}
+      const dx=(p.x-e.clientX)*k,dt=Math.max(1,e.timeStamp-lastT);lastT=e.timeStamp;vx=.7*dx/dt+.3*vx;
+      cam.x+=dx;cam.y+=(p.y-e.clientY)*k;p.x=e.clientX;p.y=e.clientY;look();
+    }else{
+      const two=()=>{const[a,b]=[...ps.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}},a=two();p.x=e.clientX;p.y=e.clientY;const b=two();
+      cam.x-=(b.x-a.x)*k;cam.y-=(b.y-a.y)*k;zoom(cam.z*b.d/a.d,b.x,b.y);
+    }
+  });
+  const up=e=>{
+    if(!ps.delete(e.pointerId))return;
+    if(ps.size||e.type==='pointercancel')return;
+    if(moved&&!still&&Math.abs(vx)>.08&&e.timeStamp-lastT<80){const id=++run;let t0;const f=t=>{if(id!==run)return;const dt=t0?t-t0:16;t0=t;const x=cam.x;cam.x+=vx*dt;vx*=.95**(dt/16);look();if(Math.abs(vx)>.02&&cam.x!==x)requestAnimationFrame(f)};requestAnimationFrame(f)}
+    if(!moved&&!e.target.closest?.('.bird,.item')){if(e.timeStamp-tapT<320){tapT=0;zoom(cam.z>1.2?1:1.9,e.clientX,e.clientY)}else tapT=e.timeStamp}
+  };
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  sc.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true); // a drag that ends on a bird isn't a tap
+  sc.addEventListener('wheel',e=>{e.preventDefault();run++;if(e.ctrlKey||e.metaKey)zoom(cam.z*Math.exp(-e.deltaY*.008),e.clientX,e.clientY);else{cam.x+=(e.deltaX+(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:0))*cam.vw/sc.clientWidth;look()}},{passive:false});
+  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
+  sc.addEventListener('keydown',e=>{if(e.target!==sc)return;const R=sc.getBoundingClientRect(),mid=[R.left+R.width/2,R.top+R.height/2];
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();glide(cam.x+(e.key==='ArrowLeft'?-.4:.4)*cam.vw)}else if(e.key==='+'||e.key==='=')zoom(cam.z*1.25,...mid);else if(e.key==='-')zoom(cam.z/1.25,...mid)});
+  const sizeWatch=new ResizeObserver(()=>look());sizeWatch.observe(sc);
+}
+
+const MOST=8;
 let preview=null, birds=[];
 const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'dawn':h<18?'day':'dusk'};
 const tod=()=>preview||clock();
@@ -441,8 +517,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sightings:log,items
 const seen=id=>log.filter(s=>s.id===id);
 
 class Visitor{
-  constructor(b){
-    this.b=b;this.spot=null;this.gone=false;this.walks=b.spots[0]==='ground';this.x=-60;this.y=this.walks?640:rnd(230,420);this.dir=1;
+  constructor(b,close){
+    this.b=b;this.close=close;this.spot=null;this.gone=false;this.walks=b.spots[0]==='ground';const side=close?pick([cam.x-60,cam.x+cam.vw+60]):pick([-60,WIDE+60]);this.x=side;this.y=this.walks?640:rnd(230,420);this.dir=1;
     const g=this.g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.setAttribute('class','bird');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.style.setProperty('--f',b.flap+'s');g.setAttribute('aria-label',b.maori+', tap to say hello');
     g.innerHTML=`<circle class="halo" cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/>${birdArt(b)}<g class="txt"><g class="notes" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${b.night?12:20}">${(b.call||[]).map((c,i)=>`<text x="${22+i*12}" y="${-66-i*9}">${c}</text>`).join('')}</g><g class="zz" fill="#fff" font-family="Fredoka,sans-serif" font-weight="600" font-size="14"><text x="22" y="-58">z</text><text x="30" y="-64">z</text></g></g>`;
@@ -470,7 +546,9 @@ class Visitor{
     const all=allSpots().filter(p=>(this.b.spots.includes(p.k)||p.k==='gnome'&&this.b.id==='fantail')&&p!==this.spot),free=all.filter(p=>room(p)>=1);
     if(!free.length&&this.spot&&!this.shoo)return;
     this.shoo=false;this.flying=true;
-    this.spot=free.length?pick(free):all.sort((p,q)=>room(q)-room(p))[0];
+    const mid=cam.x+cam.vw/2,by=x=>(p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x);
+    const local=this.close?free.filter(p=>inView(p.x,45)):free.filter(p=>Math.abs(p.x-this.x)<(this.spot?330:640)); // new arrivals come into view, others potter about nearby
+    this.spot=local.length?pick(local):free.length?free.sort(by(this.close?mid:this.x))[0]:all.sort((p,q)=>room(q)-room(p))[0];this.close=false;
     await this.go(this.spot.x,this.spot.y);this.flying=false;
     if(this.x!==this.spot.x||this.y!==this.spot.y){this.x=this.spot.x;this.y=this.spot.y;this.draw()}
   }
@@ -503,20 +581,20 @@ class Visitor{
       else await this.moveSpot();
       for(let i=0,n=rnd(1,5);i<n&&!this.greet&&!this.gone;i++)await sleep(300);
     }
-    this.pose('nap',false);this.spot=null;this.flying=true;await this.go(pick([-70,470]),this.walks?this.y:rnd(180,330));this.remove();
+    this.pose('nap',false);this.spot=null;this.flying=true;await this.go(inView(this.x)?(this.x-cam.x<cam.vw/2?cam.x-80:cam.x+cam.vw+80):(this.x<WIDE/2?-70:WIDE+70),this.walks?this.y:rnd(180,330));this.remove();
   }
   remove(){this.dead=true;this.g.remove();birds=birds.filter(v=>v!==this)}
 }
-function visit(b){const v=new Visitor(b);birds.push(v);v.live(rnd(60,110)*1000);return v}
-// one of each species, plus a second once you've logged it again; five at most
+function visit(b,close=birds.filter(v=>inView(v.x)).length<2){const v=new Visitor(b,close);birds.push(v);v.live(rnd(60,110)*1000);return v}
+// one of each species, plus a second once you've logged it again; eight at most
 let nextAt=0;
 function tend(){
   const dark=tod()==='night',want=BIRDS.filter(b=>dark||!b.night).flatMap(b=>Array(Math.min(2,seen(b.id).length)).fill(b));
   for(const v of birds)want.splice(want.findIndex(b=>b===v.b)>>>0,1);
   if(!want.length)return;
   const fresh=want.filter(b=>!birds.some(v=>v.b===b)),owl=dark&&fresh.find(b=>b.night);
-  if(birds.length>=5){if(owl&&!birds.some(v=>v.gone))birds[0].gone=true;return}
-  if(Date.now()>nextAt||owl){visit(owl||pick(fresh.length?fresh:want));nextAt=Date.now()+(birds.length<3?rnd(2,5):rnd(5,12))*1000}
+  if(birds.length>=MOST){if(owl&&!birds.some(v=>v.gone))birds[0].gone=true;return}
+  if(Date.now()>nextAt||owl){visit(owl||pick(fresh.length?fresh:want));nextAt=Date.now()+(birds.length<4?rnd(2,5):rnd(5,12))*1000}
 }
 function light(){
   const t=tod(),names={dawn:'early morning',day:'daytime',dusk:'evening',night:'night'};
@@ -566,8 +644,8 @@ function record(id){
   const b=BIRDS.find(x=>x.id===id),first=!seen(id).length;
   log.push({id,at:Date.now()});const won=worth(log,log.length-1);purse(true);const kept=save();$('log').close();quiet();
   const same=birds.filter(v=>v.b===b);
-  const others=birds.filter(v=>v.b!==b);if(birds.length>=5&&same.length<2&&others.length)others[0].gone=true;
-  if(same.length<2)visit(b);else same[0].greet=true;
+  const others=birds.filter(v=>v.b!==b);if(birds.length>=MOST&&same.length<2&&others.length)others[0].gone=true;
+  if(same.length<2)visit(b,true);else{same[0].greet=true;reveal(same[0].x)}
   nextAt=Date.now()+15000;
   toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`Nau mai, ${b.maori}! Sleepy now, back after dark. +${won} seeds`:first?`Nau mai, ${b.maori}! It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
 }
@@ -584,7 +662,9 @@ for(const d of[$('log'),$('card'),$('shop')])d.addEventListener('click',e=>{if(e
 
 for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
 scenery();light();quiet();drawDecor();purse();
-setInterval(()=>{tend();light()},1000);tend();
+look();if(cam.vh<800){cam.y=800-cam.vh;look()}
+setInterval(()=>{tend();light();edges()},1000);tend();
+try{if(!localStorage.getItem('birdr.tip')){localStorage.setItem('birdr.tip','1');toast('Drag to look around, pinch to zoom')}}catch{}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({open:$('log').open,step,ans,preview}));
 const resume=d=>{if(!d)return;preview=d.preview??null;light();if(d.open){step=d.step;ans=d.ans;drawLog();$('log').showModal()}};
