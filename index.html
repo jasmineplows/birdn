@@ -2,7 +2,7 @@
 <html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<title>Birdr garden</title>
+<title>Birdn garden</title>
 <meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 40 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on, and on unlocking a beach. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
@@ -164,7 +164,7 @@ button:active{transform:scale(.97)}
   </svg>
   <button class="edge" id="goL" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10L10 18"/></svg><span></span></button>
   <button class="edge" id="goR" hidden><span></span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></button>
-  <header id="top"><h1>Birdr</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
+  <header id="top"><h1>Birdn</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
@@ -996,7 +996,7 @@ function drawLog(){
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
       (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${BIRDS.map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
       m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join(''))+
-      (m.length?'':'<p>None of the birds in Birdr fits those clues well. Go back and change one, or look through them all.</p>')+
+      (m.length?'':'<p>None of the birds in Birdn fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
     if($('none'))$('none').onclick=()=>{ans.all=true;drawLog()};
@@ -1102,25 +1102,25 @@ function planImport({found}){ // works out what would change, without changing a
 function drawBring(msg){
   $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">Bring your birds</h2><button id="shutbring">Close</button></div>
     ${msg?'<p class="oops" role="alert" id="oops"></p>':''}
-    <p>${since?'Import again whenever you like. Birdr skips anything it already has, and new sightings earn seeds bird by bird.':`Already use eBird or Merlin? Your first import earns <b>${GIFT} seeds</b>.`}</p>
+    <p>${since?'Import again whenever you like. Birdn skips anything it already has, and new sightings earn seeds bird by bird.':`Already use eBird or Merlin? Your first import earns <b>${GIFT} seeds</b>.`}</p>
     <ol class="steps"><li>Open <a href="https://ebird.org/downloadMyData" target="_blank" rel="noopener">eBird's download page</a>, sign in and ask for your data.</li><li>Wait for eBird's email, then download the zip file it links to.</li><li>Choose that file here.</li></ol>
     <label class="pickfile">Choose the file<input type="file" id="file"></label>
-    <p class="small">Merlin uses the same account, so birds you saved in Merlin should be in the file too. It is read on this device and never uploaded. Birdr isn't connected with eBird, Merlin or the Cornell Lab.</p>
+    <p class="small">Merlin uses the same account, so birds you saved in Merlin should be in the file too. It is read on this device and never uploaded. Birdn isn't connected with eBird, Merlin or the Cornell Lab.</p>
     ${since?'<button class="plain small" id="unbring">Remove everything I imported</button>':''}`;
   if(msg)$('oops').textContent=msg;
   $('shutbring').onclick=()=>$('bring').close();
-  $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=readBirds(await unpack(f));review(r)}catch(x){drawBring(x instanceof Error&&/[.]$/.test(x.message)?x.message:"Birdr couldn't read that file. Try downloading it again.")}};
+  $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=readBirds(await unpack(f));review(r)}catch(x){drawBring(x instanceof Error&&/[.]$/.test(x.message)?x.message:"Birdn couldn't read that file. Try downloading it again.")}};
   if($('unbring'))$('unbring').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove them and their seeds';return}
     past={};since=0;log=log.filter(s=>!s.e);save();purse();quiet();thin();drawBring();toast('Imported birds removed')};
 }
 function review(r){
   const p=planImport(r),some=r.other.slice(0,4).join(', ');
   $('bringin').innerHTML=`<div class="bar"><h2 id="bringh">${!r.found.size?'No matches yet':p.count?'Here they are':'All up to date'}</h2><button id="shutbring">Cancel</button></div>
-    <p>${!r.found.size?"Birdr read the file, but didn't find any birds it knows.":p.count?`Found <b>${r.found.size} of Birdr's ${BIRDS.length} birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
+    <p>${!r.found.size?"Birdn read the file, but didn't find any birds it knows.":p.count?`Found <b>${r.found.size} of Birdn's ${BIRDS.length} birds</b>${p.fresh.length&&p.fresh.length<r.found.size?`, ${p.fresh.length} of them new to your garden`:''}.`:'There are no new sightings in this file.'}</p>
     ${r.found.size?`<div class="tiles">${BIRDS.filter(b=>r.found.has(b.id)).map(b=>{const n=r.found.get(b.id).size;return`<button class="tile" tabindex="-1" style="pointer-events:none">${portrait(b)}${b.maori}<small>${n} day${n>1?'s':''}</small></button>`}).join('')}</div>`:''}
     <p class="small" id="others"></p>
     ${p.count||p.first&&r.found.size?`<button class="go" id="doit">Bring them in${p.seeds?`, +${p.seeds} seeds`:''}</button>`:'<button class="go" id="again">Choose another file</button>'}`;
-  $('others').textContent=r.other.length?`${r.other.length} other species in the file ${r.other.length>1?"aren't":"isn't"} in Birdr yet${some?`, such as ${some}`:''}.`:'';
+  $('others').textContent=r.other.length?`${r.other.length} other species in the file ${r.other.length>1?"aren't":"isn't"} in Birdn yet${some?`, such as ${some}`:''}.`:'';
   $('shutbring').onclick=()=>$('bring').close();$('bring').scrollTop=0;
   if($('again'))$('again').onclick=()=>drawBring();
   if($('doit'))$('doit').onclick=()=>{

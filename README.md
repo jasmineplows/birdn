@@ -1,4 +1,4 @@
-# Birdr
+# Birdn
 
 A cosy bird-watching game. See a bird in real life, log it with a few clues, and a little animated version starts visiting your virtual garden.
 
@@ -16,7 +16,7 @@ Open `index.html` in a browser. There is nothing to install or build. It's desig
 - **Bird book:** every species, with silhouettes for the ones not seen yet.
 - **Import:** reads the zip or CSV from eBird's "Download my data". The file is read in the browser and never uploaded.
 
-Progress is saved in the browser's local storage under `birdr.v1`. It doesn't move between devices.
+Progress is saved in the browser's local storage under `birdr.v1`, a key kept from the game's first name so existing gardens still load. It doesn't move between devices.
 
 ## Seed rules
 
@@ -53,4 +53,4 @@ Each file in `tests/` runs on its own and prints its results.
 
 ## Credits
 
-Bird facts were checked against New Zealand Birds Online, the Department of Conservation and Te Ara. Birdr isn't connected with eBird, Merlin or the Cornell Lab.
+Bird facts were checked against New Zealand Birds Online, the Department of Conservation and Te Ara. Birdn isn't connected with eBird, Merlin or the Cornell Lab.
