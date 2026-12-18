@@ -237,6 +237,114 @@ async def main():
                         missed.append(f"{x['maori']} -> {res}")
                 check(f'{reg} all {len(reg_birds)} birds found in top 3 by canonical clues', len(reg_birds) >= 18 and not missed, '; '.join(missed[:5]))
 
+
+        # ---------- Follow-up: regional garden scenery ----------
+        SCENERY_JS = """() => ['skies','far','hillA','hillB','bush','stream','fence','beach','strung','tree','tufts'].map(id => {
+            const e = document.getElementById(id); if (!e) return '';
+            const html = e.innerHTML.replace(/ style="opacity: [01];"/g, ''); return e.tagName.toLowerCase() + (e.getAttribute('d') || '') + (e.getAttribute('fill') || '') + html; }).join('|')"""
+        async def pick_region(g, reg):
+            if reg == 'nz':
+                await g.locator('#countrySelect').select_option('nz')
+            else:
+                await g.locator('#countrySelect').select_option('us')
+                await g.wait_for_timeout(100)
+                await g.locator('#usRegionSelect').select_option(reg)
+            await g.wait_for_timeout(200)
+
+        REGS = ('nz',) + US_REGIONS
+        gs = await page(1280, 800)
+        scenery = {}
+        for reg in REGS:
+            await pick_region(gs, reg)
+            scenery[reg] = await gs.evaluate(SCENERY_JS)
+        check('scenery: NZ garden is not empty', len(scenery['nz']) > 500, str(len(scenery['nz'])))
+        for reg in US_REGIONS:
+            check(f'scenery: {reg} garden differs from NZ', scenery[reg] != scenery['nz'])
+        for i, r1 in enumerate(US_REGIONS):
+            for r2 in US_REGIONS[i + 1:]:
+                check(f'scenery: {r1} and {r2} gardens differ', scenery[r1] != scenery[r2])
+        await pick_region(gs, 'nz')
+        await gs.click('#bookb')
+        await gs.wait_for_timeout(150)
+        await gs.locator('#bookCountrySelect').select_option('us')
+        await gs.wait_for_timeout(150)
+        await gs.locator('#bookUsRegionSelect').select_option('us-south')
+        await gs.wait_for_timeout(200)
+        check('scenery: switching to South in the Book updates the garden live', await gs.evaluate(SCENERY_JS) == scenery['us-south'] and scenery['us-south'] != scenery['nz'])
+        await gs.locator('#bookCountrySelect').select_option('nz')
+        await gs.wait_for_timeout(200)
+        check('scenery: switching back to NZ in the Book restores the NZ garden', await gs.evaluate(SCENERY_JS) == scenery['nz'])
+        await gs.click('#shutbook')
+        await pick_region(gs, 'us-midwest')
+        await gs.reload(wait_until='domcontentloaded')
+        await gs.wait_for_timeout(400)
+        check('scenery: Midwest garden shown after reload', await gs.evaluate(SCENERY_JS) == scenery['us-midwest'] and scenery['us-midwest'] != scenery['nz'])
+        t0 = await gs.locator('#time').inner_text()
+        await gs.click('#time')
+        await gs.wait_for_timeout(200)
+        check('scenery: time-of-day preview still works in a US region', await gs.locator('#time').inner_text() != t0)
+        await gs.click('#saw')
+        for _ in range(4):
+            await gs.evaluate("document.getElementById('unsure').click()")
+        await gs.evaluate("document.getElementById('none').click()")
+        await gs.locator('#login .tiles .tile').first.click()
+        await gs.wait_for_timeout(1500)
+        check('scenery: logged bird still visits the US garden', await gs.locator('#birds > g').count() >= 1)
+
+        # ---------- Follow-up: "In a tree" clue option ----------
+        async def find_tree_option(g, max_steps=4):
+            await g.click('#saw')
+            await g.wait_for_timeout(80)
+            for _ in range(max_steps):
+                opts = g.locator('#login .opts button')
+                for i in range(await opts.count()):
+                    o = opts.nth(i)
+                    if 'in a tree' in (await o.inner_text()).lower() and await o.is_visible():
+                        return i
+                if await g.locator('#next').count() and await g.locator('#next').is_visible():
+                    await opts.first.click()
+                    await g.evaluate("document.getElementById('next').click()")
+                elif await g.locator('#unsure').count():
+                    await g.evaluate("document.getElementById('unsure').click()")
+                else:
+                    break
+                await g.wait_for_timeout(60)
+            return None
+
+        for reg, tree_birds in (('nz', {'Tūī', 'Kererū', 'Pīwakawaka', 'Tauhou', 'Ruru', 'Korimako', 'Kākā', 'Kōkako'}),
+                                ('us-northeast', None), ('us-west', None)):
+            gt = await page(390, 844)
+            if reg != 'nz':
+                await pick_region(gt, reg)
+            idx = await find_tree_option(gt)
+            check(f'{reg}: an "In a tree" option is visible in the I saw a bird flow', idx is not None, 'not found')
+            if idx is None:
+                continue
+            btn = gt.locator('#login .opts button').nth(idx)
+            box = await btn.bounding_box()
+            check(f'{reg}: "In a tree" option is at least 44px tall', box and box['height'] >= 44, str(box))
+            await btn.click()
+            await gt.wait_for_timeout(80)
+            for _ in range(3):
+                if await gt.locator('.match').count():
+                    break
+                if await gt.locator('#next').count() and await gt.locator('#next').is_visible():
+                    await gt.locator('#login .opts button').first.click()
+                    await gt.evaluate("document.getElementById('next').click()")
+                elif await gt.locator('#unsure').count():
+                    await gt.evaluate("document.getElementById('unsure').click()")
+                await gt.wait_for_timeout(60)
+            names = await gt.locator('.match .name').all_inner_texts()
+            check(f'{reg}: "In a tree" returns matches', len(names) >= 1, str(names))
+            if tree_birds is not None:
+                check(f'{reg}: "In a tree" matches include a tree bird', bool(tree_birds & set(names)), str(names))
+            else:
+                here = {x['maori'] for x in extract_birds() if reg in x['regions']}
+                check(f'{reg}: "In a tree" matches are birds from this region', set(names) <= here and len(names) >= 1, str(names))
+                ground = {'Mallard', 'Brown Pelican', 'Great Egret', 'Great Blue Heron', 'Herring Gull', 'Sandhill Crane'}
+                check(f'{reg}: "In a tree" does not suggest water-only birds', not (ground & set(names)), str(names))
+            await gt.evaluate("document.getElementById('log').close()")
+
         check('no page errors', not errs, str(errs))
         await b.close()
 

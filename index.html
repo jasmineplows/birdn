@@ -770,7 +770,7 @@ for(const b of BIRDS)b.regions=[...new Set(b.regions)];
 const CLUES=[
  {key:'size',q:'How big was it?',opts:[[0,'Sparrow'],[1,'Blackbird'],[2,'Pigeon'],[3,'Bigger']],w:3},
  {key:'colours',q:'What colours stood out?',opts:[['black','Black','#222'],['white','White','#fff'],['grey','Grey','#8d949b'],['brown','Brown','#80583f'],['green','Green','#5d8a3c'],['blue','Blue','#2f6fc0'],['orange','Orange or red','#e8793f'],['yellow','Yellow','#f5ce3e']],w:40},
- {key:'where',q:'Where was it?',opts:[['garden','Garden'],['bush','Bush'],['open','Open grass'],['water','Water or coast'],['air','In the air']],w:2},
+ {key:'where',q:'Where was it?',opts:[['garden','Garden'],['bush','Bush'],['open','Open grass'],['water','Water or coast'],['air','In the air'],['tree','In a tree']],w:2},
  {key:'doing',q:'What was it doing?',opts:[['ground','Walking or hopping on the ground'],['flit','Flitting about'],['flower','Feeding on flowers'],['perch','Perched still'],['swim','Swimming or wading'],['fly','Flying']],w:2}];
 function score(b,a){
   let got=0,max=0;
@@ -779,6 +779,7 @@ function score(b,a){
     max+=w;
     if(key==='size')got+=w*Math.max(...b.size.map((z,i)=>[i?.85:1,.4][Math.abs(v-z)]||0));
     else if(key==='colours')got+=w*v.reduce((n,c)=>n+[1,1,.75,.75,.6][b.colours.indexOf(c)]||n,0)/v.length;
+    else if(key==='where'&&v==='tree'){const t=b.spots.includes('tree'),l=b.where.includes('bush')||b.where.includes('garden');got+=w*(t&&l?1:t?.7:l?.3:0)}
     else got+=w*([1,.9,.8][b[key].indexOf(v)]||0);
   }
   return max?got/max:.5;
@@ -822,12 +823,65 @@ function ponga(x,y,h,s,col,trunk){
 }
 const line=(p,t)=>{const u=1-t;return[u*u*p[0]+2*u*t*p[2]+t*t*p[4],u*u*p[1]+2*u*t*p[3]+t*t*p[5]]};
 const LOW=[30,364,160,328,316,338],HIGH=[34,262,130,236,214,206];
+const blob=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const rot=(n,a0,a1)=>Array.from({length:n},(_,i)=>a0+(a1-a0)*i/(n-1));
+const agave=(x,y,k,c1='#6f9f8a',c2='#8dbba0')=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(9,-75,75).map((a,i)=>`<path transform="rotate(${a})" d="M0 0Q-9-26 0-52Q9-26 0 0Z" fill="${i%2?c1:c2}"/>`).join('')}</g>`;
+const sage=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-10" rx="26" ry="14" fill="#8e9f7a"/><ellipse cx="-8" cy="-14" rx="16" ry="9" fill="#a9b893"/><path d="M-20 0Q-24-8-18-10M0 0V-8M18 0Q22-8 16-10" stroke="#6f7f5e" stroke-width="2" fill="none"/></g>`;
+const palm=(x,y,h,s,c1,c2)=>`<path d="M${x-5*s} ${y+h}L${x-3*s} ${y}h${6*s}L${x+5*s} ${y+h}Z" fill="#8a6a4a"/><g transform="translate(${x} ${y}) scale(${s})">${rot(9,-84,84).map((a,i)=>`<path transform="rotate(${a})" d="M0 0Q-13-34 0-66Q13-34 0 0Z" fill="${i%2?c1:c2}"/>`).join('')}</g>`;
+const pine=(x,y,h,s,c1,c2)=>`<path d="M${x-3*s} ${y+h}V${y+h*.7}h${6*s}V${y+h}Z" fill="#6b4a36"/>`+[0,1,2,3].map(i=>`<path d="M${x} ${y+h*i*.17}L${x-(22+i*9)*s} ${y+h*(.34+i*.17)}H${x+(22+i*9)*s}Z" fill="${i%2?c1:c2}"/>`).join('');
+const birch=(x,y,h,s)=>`<path d="M${x-4*s} ${y+h}L${x-3*s} ${y}h${6*s}L${x+4*s} ${y+h}Z" fill="#f4f1e8"/><path d="${[.2,.45,.7].map(t=>`M${x-3*s} ${y+h*t}h${5*s}`).join('')}" stroke="#2a2a2a" stroke-width="2"/>${blob(x,y-8*s,26*s,'#8bc060')}${blob(x-14*s,y+6*s,18*s,'#6fae52')}${blob(x+15*s,y+4*s,17*s,'#a2cf6f')}`;
+const sunflower=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0V40" stroke="#4f8a35" stroke-width="3"/><path d="M0 28Q-14 20-18 26Q-8 34 0 28Z" fill="#5b9a3c"/>${rot(12,0,330).map(a=>`<ellipse transform="rotate(${a})" cy="-9" rx="3.5" ry="8" fill="#f6c52a"/>`).join('')}<circle r="7" fill="#6b4a2a"/></g>`;
+const prairie=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 0Q-8-40-26-60Q-6-48 2-10Q-2-50-2-74Q10-48 8-6Q16-40 36-56Q18-32 14 0Z" fill="#cdb14e"/><path transform="translate(${x} ${y}) scale(${k})" d="M-2 0Q-4-30-12-46Q2-30 4-2Z" fill="#a89a3c"/>`;
+const poppy=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(4,0,270).map(a=>`<ellipse transform="rotate(${a})" cy="-4.5" rx="4.5" ry="5.5" fill="#f68a1c"/>`).join('')}<circle r="2.2" fill="#ffd34a"/></g>`;
+const wild=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})">${rot(5,0,288).map(a=>`<ellipse transform="rotate(${a})" cy="-4" rx="2.8" ry="4.2" fill="${c}"/>`).join('')}<circle r="2.2" fill="#ffe27a"/></g>`;
+const fernTuft=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${[-60,-30,0,30,60].map(a=>{const r=(a-90)*Math.PI/180,ex=Math.cos(r)*26,ey=Math.sin(r)*26;return`M0 0Q${(ex*.4-Math.sign(a||1)*4).toFixed(1)} ${(ey*.8).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}).join('')}" stroke="#3f8a4e" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+const azalea=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-4" rx="28" ry="16" fill="#3f7f55"/>${[[-16,-12],[-2,-18],[14,-13],[0,-6],[-20,-2],[22,-3]].map(([a,b])=>blob(a,b,6.5,c)).join('')}</g>`;
+const hydrangea=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-4" rx="30" ry="18" fill="#3f7f55"/>${[[-16,-16],[0,-22],[16,-16],[-6,-10],[10,-8],[-22,-6],[24,-4]].map(([a,b],i)=>blob(a,b,9,i%2?'#7fa8e8':'#b995e0')).join('')}</g>`;
+const mossy=pts=>pts.map(([x,y,l])=>`<path d="M${x} ${y}q-5 ${l*.3} 0 ${l*.5}t0 ${l*.5}" stroke="#b9c0a2" stroke-width="4" stroke-linecap="round" fill="none"/>`).join('');
+const leafy=(c,c2)=>(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q-9-4-8-14L-3-9L0-17L3-9L8-14Q9-4 0 0Z" fill="${c}"/><path d="M0 0V6" stroke="${c2}" stroke-width="1.5"/></g>`;
+const cone=(x,y,s)=>`<ellipse cx="${x}" cy="${y+8}" rx="${4*s}" ry="${7*s}" fill="#8a5a3a"/><path d="M${x-3*s} ${y+4}h${6*s}M${x-3*s} ${y+9}h${6*s}" stroke="#5d3b24" stroke-width="1.2"/>`;
+const fruit=c=>(x,y,s)=>blob(x,y+6,5*s,c)+blob(x-1.5*s,y+4.5,1.5*s,'#fff6');
+const magn=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s*1.1})">${rot(6,0,300).map(a=>`<ellipse transform="rotate(${a})" cy="-5" rx="3.8" ry="6.5" fill="#fffaf0"/>`).join('')}<circle r="2.6" fill="#e8c35a"/></g>`;
+const noBloom=()=>'';
+/* region looks. nz is drawn by scenery() itself so it stays exactly as it was. */
+const THEMES={
+'us-west':{hill:['M-60 430L120 332L200 384L330 300L470 392L600 344L760 410L900 322L1040 396L1260 340L1400 402L1600 330L1760 402L1900 352L2200 402V620H-60Z','#d9b48f','M-60 482Q150 430 300 462T620 440T900 472T1260 438Q1500 422 1700 462T2200 450V620H-60Z','#a9a468'],
+ lawn:['#d7c97c','#a8b05e'],hedge:['#9aa56a','#7b8a4f'],
+ plants:agave(300,430,1.6)+sage(196,470,1)+agave(462,444,1.2,'#7a9f86','#9bc0a2')+agave(836,426,1.7)+sage(930,472,1.1),
+ house:'<path d="M574 566V462H726V566Z" fill="#f4e2c4"/><path d="M548 464Q648 414 752 464Z" fill="#c4623a"/><path d="M552 462Q648 418 748 462" stroke="#9c4528" stroke-width="4" fill="none"/><path d="M566 454L572 464M590 442L594 462M614 432L616 460M638 426L638 458M662 426L662 458M686 432L684 460M710 442L706 462M734 454L728 464" stroke="#a84e2c" stroke-width="3" opacity=".7"/><path d="M548 464H752" stroke="#8a3f26" stroke-width="5" stroke-linecap="round"/><path d="M584 566V496Q584 480 600 480T616 496V566Z" fill="#7a4a2c"/><path d="M640 484H700V528H640Z" fill="#8fcbe0"/><path d="M670 484V528M640 506H700" stroke="#fff" stroke-width="3"/><path d="M636 482H704" stroke="#7a4a2c" stroke-width="5"/><path d="M570 532H734" stroke="#7a4a2c" stroke-width="6"/><path d="M574 532V566M648 532V566M726 532V566" stroke="#7a4a2c" stroke-width="7"/>'+blob(738,556,12,'#d9506a')+blob(560,554,10,'#e9a23a'),
+ grass:(x,y)=>sage(x,y,.55),flower:poppy,
+ trees:[{g:['#4f8a45','#7aab55'],leaf:'#5f9a4a',bloom:fruit('#f58a1f')},{g:['#2f6a4a','#4b8a5e'],leaf:'#3e7c58',bloom:cone}]},
+'us-midwest':{hill:['M-60 440Q300 426 700 440T1500 434T2200 440V620H-60Z','#d3e2a2','M-60 482Q400 462 800 480T1600 472T2200 480V620H-60Z','#a9c86f'],
+ lawn:['#b9d85e','#6fae3c'],hedge:['#6ea23f','#4f8a35'],
+ plants:prairie(300,452,1.5)+prairie(196,478,1)+sunflower(462,420,1.2)+prairie(836,450,1.6)+sunflower(930,440,1),
+ house:'<path d="M576 566V470H724V566Z" fill="#c63d34"/><path d="M576 470Q576 424 650 410Q724 424 724 470Z" fill="#c63d34"/><path d="M552 476Q560 418 650 396Q740 418 748 476L724 476Q720 440 650 424Q580 440 576 476Z" fill="#5d6770"/><path d="M576 566V470M724 566V470M576 470H724" stroke="#fff" stroke-width="5" fill="none"/><path d="M606 566V500H694V566Z" fill="#a82f29"/><path d="M606 500L694 566M694 500L606 566M606 500H694M650 500V566" stroke="#fff" stroke-width="4"/><path d="M634 450H666V472H634Z" fill="#f5e6a8" stroke="#fff" stroke-width="3"/><path d="M730 566V450Q730 432 748 432T766 450V566Z" fill="#d9d5cc"/><path d="M728 450Q748 424 768 450Z" fill="#7a838b"/><path d="M730 480H766M730 510H766M730 540H766" stroke="#b8b3a8" stroke-width="3"/>',
+ grass:(x,y)=>prairie(x,y,.5),flower:(x,y)=>sunflower(x,y,.45),
+ trees:[{g:['#5b9a3c','#8dc24e'],leaf:'#6ea83e',bloom:leafy('#4f8a2a','#3a6b1f')},{g:['#c9632b','#eba03a'],leaf:'#d87a2e',bloom:leafy('#d94a2a','#8f3320')}]},
+'us-south':{hill:['M-60 430Q60 360 130 396T260 366T400 402T560 350T720 398T900 356T1060 400T1260 360Q1290 290 1350 330Q1440 390 1560 400Q1700 410 1860 396Q2000 420 2200 390V620H-60Z','#c7dcd4','M-60 470Q80 412 170 446T400 430T600 452T800 416T1000 452T1260 424Q1310 381 1380 400Q1450 419 1540 440Q1700 470 1860 436Q2040 410 2200 440V620H-60Z','#8cb9a0'],
+ lawn:['#9fcf78','#4f9a58'],hedge:['#3f7f55','#2f6a46'],mist:1,
+ plants:palm(300,430,124,1,'#3f8a52','#5ba46a')+palm(196,466,84,.7,'#5ba46a','#3f8a52')+palm(462,446,100,.85,'#5ba46a','#3f8a52')+palm(836,426,124,1.05,'#3f8a52','#5ba46a')+palm(930,468,84,.7,'#5ba46a','#3f8a52'),
+ house:'<path d="M586 566V466H714V566Z" fill="#f7e7a8"/><path d="M570 468L650 412L730 468Z" fill="#6f7f8a"/><path d="M570 468H730" stroke="#4f5d68" stroke-width="5" stroke-linecap="round"/><path d="M552 536H748V546H552Z" fill="#fff"/><path d="M552 546H748V550H552Z" fill="#d6d2c8"/><path d="M562 536V566M600 536V566M700 536V566M738 536V566" stroke="#fff" stroke-width="7"/><path d="M552 566H748" stroke="#c9c3b4" stroke-width="5"/><path d="M630 566V500H670V566Z" fill="#4f8f7e"/><path d="M596 486H622V520H596ZM678 486H704V520H678Z" fill="#8fcbe0"/><path d="M590 486V520M628 486V520M672 486V520M710 486V520" stroke="#3f6f60" stroke-width="5"/><path d="M642 440H658V456H642Z" fill="#fff3c4"/>',
+ grass:(x,y)=>azalea(x,y,.5,'#e8508a'),flower:(x,y)=>hydrangea(x,y,.4),
+ trees:[{g:['#3c6f48','#5f9468'],leaf:'#4a7f56',bloom:noBloom,extra:mossy([[80,230,40],[130,246,52],[176,262,38],[110,316,46],[190,330,50],[60,356,40],[150,280,44],[60,170,34],[110,190,44],[150,200,36]])},{g:['#2f6b4a','#4f8f62'],leaf:'#3d7c52',bloom:magn}]},
+'us-northeast':{hill:['M-60 420Q100 340 260 400T520 360T800 410T1100 350T1400 405T1800 360T2200 400V620H-60Z','#86b6b4','M-60 470Q80 412 170 446T400 430T600 452T800 416T1000 452T1260 424Q1310 381 1380 400Q1450 419 1540 440Q1700 470 1860 436Q2040 410 2200 440V620H-60Z','#4f8f7e'],
+ lawn:['#8ccd78','#4a9a5c'],hedge:['#3f7c58','#2f684a'],
+ plants:pine(300,396,160,1.3,'#2d6b55','#3f8a6a')+birch(196,470,86,.9)+pine(462,420,130,1,'#3f8a6a','#2d6b55')+pine(836,392,164,1.35,'#2d6b55','#3f8a6a')+birch(930,468,90,.9),
+ house:'<path d="M576 566V470H724V566Z" fill="#f6f2ea"/><path d="M576 484H724M576 498H724M576 512H724M576 526H724M576 540H724M576 554H724" stroke="#ddd6c8" stroke-width="2"/><path d="M552 472L650 404L748 472Z" fill="#53697b"/><path d="M552 472H748" stroke="#3a4b5a" stroke-width="5" stroke-linecap="round"/><path d="M696 424V404H716V438Z" fill="#a8483a"/><path d="M692 402H720" stroke="#6f2f25" stroke-width="5" stroke-linecap="round"/><path d="M630 566V508H670V566Z" fill="#b5352f"/><circle cx="662" cy="540" r="2.5" fill="#f2d86a"/><path d="M592 488H620V524H592ZM680 488H708V524H680Z" fill="#8fcbe0"/><path d="M606 488V524M594 506H618M694 488V524M682 506H706" stroke="#fff" stroke-width="2.5"/><path d="M586 488V524H592V488ZM620 488V524H626V488ZM674 488V524H680V488ZM708 488V524H714V488Z" fill="#2f3a44"/><path d="M638 446H662V464H638Z" fill="#fff3c4"/>',
+ grass:(x,y)=>fernTuft(x,y,1.1),flower:(x,y)=>wild(x,y,1,'#9a6fcf'),
+ trees:[{g:['#d4602a','#f0a03a'],leaf:'#dc7a2c',bloom:leafy('#c8321f','#8f3320')},{g:['#2d6b55','#4a8f70'],leaf:'#3a7d62',bloom:cone}]}
+};
+let nzLook=null;
 function scenery(){
+  const T=THEMES[region],H=$('hillA'),Hb=$('hillB'),ls=document.querySelectorAll('#lawn stop');
+  nzLook||=[H.getAttribute('d'),H.getAttribute('fill'),Hb.getAttribute('d'),Hb.getAttribute('fill'),[...ls].map(x=>x.getAttribute('stop-color'))];
+  const [ha,hac,hb,hbc,lw]=T?[...T.hill,T.lawn]:nzLook;
+  H.setAttribute('d',ha);H.setAttribute('fill',hac);Hb.setAttribute('d',hb);Hb.setAttribute('fill',hbc);ls.forEach((x,i)=>x.setAttribute('stop-color',lw[i]));
   $('skies').innerHTML=['dawn','day','dusk','night'].map(t=>`<g class="sky" id="s${t}"><rect x="-100" y="-400" width="2400" height="402" fill="${{dawn:'#8ec7e8',day:'#62bfe8',dusk:'#5b6db5',night:'#10204d'}[t]}"/><rect x="-100" width="2400" height="600" fill="url(#g${t})"/></g>`).join('');
   $('stars').innerHTML=Array.from({length:130},(_,i)=>`<circle cx="${(i*197)%1200}" cy="${-280+(i*61)%630}" r="${1+i%3*.5}"/>`).join('');
   let hedge='M-60 570V520',hedge2='M-60 572V552';
   for(let x=-60,i=0;x<1260;x+=66,i++){hedge+=`Q${x+20} ${474+i*37%22} ${x+66} ${498+i*23%16}`;hedge2+=`Q${x+30} ${514+i*29%16} ${x+66} ${536+i*17%10}`}
-  $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+ponga(462,440,110,.85,'#57a777','#6b5a49')+ponga(836,420,130,1.05,'#3f9468','#5a4a3c')+ponga(930,466,90,.7,'#57a777','#6b5a49')+
+  if(T)$('bush').innerHTML=(T.mist?'<rect x="-60" y="462" width="2400" height="80" fill="#fff" opacity=".24"/>':'')+T.plants+`<path d="${hedge}V570Z" fill="${T.hedge[0]}"/>`+T.house+`<path d="${hedge2}V572Z" fill="${T.hedge[1]}"/>`;
+  else $('bush').innerHTML=ponga(300,424,130,1,'#3f9468','#5a4a3c')+ponga(196,462,90,.7,'#57a777','#6b5a49')+ponga(462,440,110,.85,'#57a777','#6b5a49')+ponga(836,420,130,1.05,'#3f9468','#5a4a3c')+ponga(930,466,90,.7,'#57a777','#6b5a49')+
     `<path d="${hedge}V570Z" fill="#3c8c5c"/>`+
     // a little bach behind the fence
     `<path d="M574 566V456H726V566Z" fill="#f2e3c6"/><path d="M574 456H726V470H574Z" fill="#cdb88f"/><path d="M590 566V486H624V566Z" fill="#d8593f"/><circle cx="617" cy="528" r="2.500" fill="#fff3c4"/><path d="M648 482H706V524H648Z" fill="#fff"/><path d="M652 486H702V520H652Z" fill="#8fcbe0"/><path d="M677 484V522M650 503H704" stroke="#fff" stroke-width="3"/><path d="M556 460L586 408H714L744 460Z" fill="#b8473a"/><path d="M602 408L580 460M626 408L612 460M650 408L650 460M674 408L688 460M698 408L720 460" stroke="#8f3329" stroke-width="3"/><path d="M556 460H744" stroke="#8f3329" stroke-width="5" stroke-linecap="round"/><path d="M583 408H717" stroke="#d66a5b" stroke-width="5" stroke-linecap="round"/>`+
@@ -835,18 +889,19 @@ function scenery(){
   let f='<path d="M-60 534H1260M-60 562H1260" stroke="#b98b62" stroke-width="10"/><path d="M-60 538H1260M-60 566H1260" stroke="#8d6444" stroke-width="3"/>';
   for(let x=-34;x<1250;x+=52)f+=`<path d="M${x} 524q8-9 16 0v62h-16Z" fill="#d5a676"/><path d="M${x+11} 520q3 1 5 4v62h-5Z" fill="#a97a52"/>`;
   $('fence').innerHTML=f;
-  const grow=red=>{
+  const grow=(red,V)=>{
   const path=p=>`M${p[0]} ${p[1]}Q${p[2]} ${p[3]} ${p[4]} ${p[5]}`;
   let k=`<path d="M-20 700C8 560-2 400 4 130H44C36 300 40 560 62 690Q20 706-20 700Z" fill="#7b573f"/><path d="M28 130H44C36 300 40 560 62 690Q50 696 40 696C22 560 26 300 28 130Z" fill="#5d402f"/>`;
   for(const p of[LOW,HIGH])k+=`<path d="${path(p)}" stroke="#5d402f" stroke-width="12" stroke-linecap="round" fill="none"/><path d="${path(p)}" transform="translate(0-3)" stroke="#8a644a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  const[g1,g2]=red?['#2f7350','#4f9a6a']:['#4c9a4f','#7cbf5c'];
+  const[g1,g2]=V?V.g:red?['#2f7350','#4f9a6a']:['#4c9a4f','#7cbf5c'];
   k+=`<path d="M-20 110Q30 60 110 84Q190 92 204 140Q226 176 170 184Q150 216 92 204Q40 226-20 200Z" fill="${g1}"/><path d="M-20 110Q30 60 110 84Q160 88 186 112Q120 108 92 140Q50 120-20 150Z" fill="${g2}"/>`;
-  const bloom=(x,y,s)=>red?`<g transform="translate(${x} ${y}) scale(${s*1.15})"><path d="${Array.from({length:11},(_,i)=>{const a=i*Math.PI*2/11;return`M0 0L${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`}).join('')}" stroke="#d92f3c" stroke-width="2.600" stroke-linecap="round"/><circle r="3" fill="#ffd45e"/></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
-  for(const [p,ts] of[[LOW,[.3,.47,.63,.79,.93]],[HIGH,[.42,.62,.86]]])for(const t of ts){const[x,y]=line(p,t);k+=`<path d="M${x} ${y+4}q-12 2-18 12q12 2 18-12q4 10 16 10q-4-10-16-10Z" fill="#5fa84f"/>`+bloom(x-5,y+9,.95)+bloom(x+6,y+11,.8)}
+  const bloom=V?V.bloom:(x,y,s)=>red?`<g transform="translate(${x} ${y}) scale(${s*1.15})"><path d="${Array.from({length:11},(_,i)=>{const a=i*Math.PI*2/11;return`M0 0L${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`}).join('')}" stroke="#d92f3c" stroke-width="2.600" stroke-linecap="round"/><circle r="3" fill="#ffd45e"/></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-9 5-6 16q3 5 6 6q3-1 6-6q3-11-6-16Z" fill="#ffcb2e"/><path d="M0 3q-3 7 0 19q3-9 0-19Z" fill="#ef9f16"/><path d="M-4 1q4-5 8 0Z" fill="#6f7a2d"/></g>`;
+  for(const [p,ts] of[[LOW,[.3,.47,.63,.79,.93]],[HIGH,[.42,.62,.86]]])for(const t of ts){const[x,y]=line(p,t);k+=`<path d="M${x} ${y+4}q-12 2-18 12q12 2 18-12q4 10 16 10q-4-10-16-10Z" fill="${V?V.leaf:'#5fa84f'}"/>`+bloom(x-5,y+9,.95)+bloom(x+6,y+11,.8)}
   for(const [x,y] of[[26,190],[62,198],[104,196],[146,186],[178,172],[84,120],[134,132],[30,134]])k+=bloom(x,y,1);
+  if(V?.extra)k+=V.extra;
   k+='<path d="M250 336V360" stroke="#3b3029" stroke-width="2"/><rect x="238" y="356" width="24" height="30" rx="7" fill="#31524c"/><rect x="242" y="361" width="16" height="20" rx="4" fill="#f5e6a8"/><path d="M238 358q12-12 24 0Z" fill="#223b37"/>';
   return k};
-  $('tree').innerHTML=grow(false)+`<g transform="translate(1200 0) scale(-1 1)">${grow(true)}</g>`;
+  $('tree').innerHTML=grow(false,T?.trees[0])+`<g transform="translate(1200 0) scale(-1 1)">${grow(true,T?.trees[1])}</g>`;
   $('stream').innerHTML=`<path d="M560 540Q600 580 520 620T560 720T500 860T540 1000H660Q610 880 650 800T640 690T600 610T610 540Z" fill="#d9c493"/><path d="M568 540Q610 580 530 622T572 720T514 860T556 1000H644Q596 880 636 800T628 692T588 612T602 540Z" fill="#4fb0cf"/><path d="M584 548Q606 590 558 622T600 712T572 840T600 990" stroke="#c8f0f8" stroke-width="5" fill="none" stroke-linecap="round" class="flow"/><path d="M574 630Q572 650 590 680T612 760" stroke="#8fd5e8" stroke-width="4" fill="none" stroke-linecap="round" class="flow"/>
     <g fill="#9aa5a3"><ellipse cx="524" cy="606" rx="12" ry="8"/><ellipse cx="640" cy="690" rx="14" ry="9"/><ellipse cx="556" cy="746" rx="13" ry="9"/><ellipse cx="612" cy="604" rx="10" ry="7"/></g>
     <path d="M446 674Q530 630 644 664L648 682Q534 650 450 692Z" fill="#b9794a"/><path d="M470 664L474 682M500 655L503 672M530 650L532 667M562 649L563 667M594 652L593 670M622 658L620 676" stroke="#8d5a35" stroke-width="3"/><path d="M452 676V636M508 655V622M564 649V618M640 664V630M452 640Q530 602 640 634" stroke="#8d5a35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
@@ -860,7 +915,9 @@ function scenery(){
     <path d="M1222 1000Q1178 850 1206 720Q1216 620 1176 566Q1206 520 1256 548Q1316 584 1350 650Q1290 640 1262 700T1236 1000Z" fill="#ead096"/>${grass(1232,556)}${grass(1270,580,.9)}${grass(1204,570,1.100)}${grass(1306,622,.8)}${grass(1246,640)}
     <path d="M1330 690Q1370 660 1424 668L1446 650L1440 672L1462 678Q1400 694 1334 700Z" fill="#b59c7c"/><path d="M1346 690Q1390 674 1440 677" stroke="#8d7658" stroke-width="3" fill="none"/>
     <path d="M1620 726l4 10 11 1-8 7 3 11-10-6-9 6 2-11-8-7 11-1Z" fill="#f08a5a"/><path d="M1500 740q10-16 20 0q-10 6-20 0ZM1830 742q9-14 18 0q-9 5-18 0ZM1724 712q8-12 16 0q-8 5-16 0Z" fill="#fff" stroke="#e2b8a0" stroke-width="2"/>`;
-  $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
+  const P1=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]],P2=[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]];
+  if(T)$('tufts').innerHTML=P1.map(([x,y])=>T.grass(x,y)).join('')+P2.map(([x,y])=>T.flower(x,y)).join('');
+  else $('tufts').innerHTML=[[40,742],[226,700],[262,752],[372,768],[206,610],[438,640],[520,724],[604,618],[700,700],[780,640],[850,748],[930,690],[1010,612],[1100,730],[60,860],[300,880],[560,850],[820,870],[1080,860]].map(([x,y])=>`<path d="M${x} ${y}q-2-12-9-16q9 2 11 12q0-14 5-20q0 12 0 20q4-9 10-10q-7 5-9 14Z" fill="#3f8a4e"/>`).join('')+[[60,690],[220,744],[288,722],[240,644],[410,700],[480,620],[560,676],[664,744],[742,610],[812,704],[900,636],[980,740],[1060,664],[1140,700],[180,850],[430,870],[700,840],[960,880]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-3.500" r="3"/><circle cx="3.500" r="3"/><circle cy="-3.500" r="3"/><circle cy="3.500" r="3"/><circle r="2.400" fill="#ffcb2e"/></g>`).join('');
 }
 
 /* ---------- 4. Garden behaviour ---------- */
@@ -872,7 +929,15 @@ const near=(a,b)=>Math.hypot((a.x-b.x)/95,(a.y-b.y)/100);
 
 /* ---------- Shop. Each item is drawn standing on 0,0. perch = where birds can land: [dx,dy,kind] ---------- */
 const petal=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.800" ry="5" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffe27a"/></g>`;
+const stem=(x,y)=>`<path d="M${x} ${y+60}V704" stroke="#4f8a35" stroke-width="3"/>`;
+const FLAX={
+ 'us-west':()=>agave(338,704,2.3)+sage(290,704,1.2)+sage(392,704,1.1)+poppy(300,676,1.4)+poppy(376,668,1.3)+poppy(338,650,1.2),
+ 'us-midwest':()=>prairie(338,704,2.2)+prairie(296,704,1.4)+stem(306,610)+sunflower(306,610,1.5)+stem(374,590)+sunflower(374,590,1.7),
+ 'us-south':()=>palm(338,600,104,1.5,'#3f8a52','#5ba46a')+azalea(290,704,.9,'#e8508a')+hydrangea(388,704,.8),
+ 'us-northeast':()=>fernTuft(338,704,3.4)+fernTuft(292,704,2.2)+fernTuft(386,704,2.4)+wild(300,662,1.5,'#9a6fcf')+wild(376,654,1.5,'#fff')+wild(338,640,1.4,'#f0a03a')
+};
 const harakeke=()=>{
+  if(FLAX[region])return `<g class="sway" style="transform-origin:338px 700px">${FLAX[region]()}</g>`;
   let h='<g class="sway" style="transform-origin:338px 700px">';
   h+='<path d="M340 700Q330 560 338 462" stroke="#6b3a35" stroke-width="5" fill="none"/>'+[[338,464,16],[336,490,-30],[335,516,28],[335,540,-26]].map(([x,y,a])=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q-7-10 0-24Q7-10 0 0Z" fill="#c8453b"/>`).join('');
   [[-74,-92,0],[70,-96,0],[-50,-138,1],[48,-146,1],[-24,-166,0],[26,-172,0],[0,-128,1],[-86,-44,1],[60,-50,1]].forEach(([x,y,c])=>h+=`<path d="M${330+x*.1} 704Q${334+x*.3} ${704+y*.8} ${338+x} ${704+y}Q${346+x*.4} ${704+y*.6} ${346+x*.1} 704Z" fill="${c?'#7fb85a':'#3f8a4e'}"/>`);
@@ -880,7 +945,7 @@ const harakeke=()=>{
 };
 const SHOP=[
  {id:'bath',name:'Birdbath',cost:0,max:1,own:true,w:108,h:102,at:[132,700],perch:[[-34,-97,'bath']],art:'<g transform="translate(-132 -713)"><path d="M122 640h22l7 66q-18 10-36 0Z" fill="#b9c4c1"/><path d="M136 640h8l7 66q-6 4-13 5Z" fill="#8f9e9c"/><path d="M78 622q54 14 108 0-6 30-54 30t-54-30Z" fill="#ccd6d2"/><path d="M132 652q48 0 54-30-20 6-40 7-2 15-14 23Z" fill="#9dacaa"/><ellipse cx="132" cy="622" rx="54" ry="11" fill="#e4ebe6"/><ellipse cx="132" cy="623" rx="45" ry="7.5" fill="#6cc4da"/><path d="M104 622q14-5 30-3" stroke="#d9f6fb" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'},
- {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],art:`<g transform="translate(-338 -704)">${harakeke()}</g>`},
+ {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],get art(){return `<g transform="translate(-338 -704)">${harakeke()}</g>`}},
  {id:'stones',name:'Stepping stones',cost:20,max:3,flat:true,w:74,h:26,at:[240,690],art:'<path d="M-34-4q2-9 14-8t11 9-13 7-12-8ZM-4-12q4-7 14-5t8 9-13 5-9-9ZM14 1q5-8 15-5t6 9-14 5-7-9Z" fill="#7d8c86"/><path d="M-34-6q2-9 14-8t11 9-13 6-12-7ZM-4-14q4-7 14-5t8 9-13 4-9-8ZM14-1q5-8 15-5t6 9-14 4-7-8Z" fill="#c9d2cb"/>'},
  {id:'flowers',name:'Flower patch',cost:30,max:3,w:62,h:40,at:[222,628],art:'<path d="M-28 0Q-24-18-18-24M-14 0Q-12-20-8-32M0 0Q2-16 4-22M12 0Q16-20 16-34M26 0Q26-12 27-22M-28 0q-4-9-8-11 7 1 10 8M20 0q5-10 12-11-7 4-8 11M-8 0q-3-10-8-13" stroke="#3f8a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'+petal(-18,-25,'#f0607a')+petal(-8,-34,'#fff')+petal(4,-23,'#9a6bd6')+petal(16,-36,'#ff8f5a')+petal(27,-23,'#f0607a',.9)},
  {id:'table',name:'Seed table',cost:50,max:1,w:66,h:72,at:[262,646],perch:[[0,-62,'fence']],art:'<path d="M-4 0V-54H4V0Z" fill="#a9774f"/><path d="M0 0V-54H4V0Z" fill="#82573a"/><path d="M-30-62H30L26-52H-26Z" fill="#c99462"/><path d="M-30-62H30V-58H-29Z" fill="#e2b37f"/><path d="M-19-63q4-5 9 0ZM-5-63q6-7 12 0ZM11-63q4-5 9 0Z" fill="#5b4a2e"/>'},
@@ -936,10 +1001,11 @@ function drawDecor(){
     if(!it.el){
       it.el=document.createElementNS('http://www.w3.org/2000/svg','g');it.el.setAttribute('role','button');it.el.setAttribute('aria-label',g.name+', arrow keys move it');
       const top=g.hang?0:-g.h;
-      it.el.innerHTML=`<ellipse class="ring" cy="${g.hang?30:g.flat?-g.h*.4:0}" rx="${g.w*.5+8}" ry="${g.hang?38:g.flat?g.h*.5+8:12}"/><rect x="${-g.w/2-6}" y="${top-6}" width="${g.w+12}" height="${g.h+14}" fill="transparent"/>${g.flat||g.hang?'':`<ellipse rx="${g.w*.42}" ry="5" fill="#2f6f43" opacity=".4"/>`}${g.art}`;
+      it.el.innerHTML=`<ellipse class="ring" cy="${g.hang?30:g.flat?-g.h*.4:0}" rx="${g.w*.5+8}" ry="${g.hang?38:g.flat?g.h*.5+8:12}"/><rect x="${-g.w/2-6}" y="${top-6}" width="${g.w+12}" height="${g.h+14}" fill="transparent"/>${g.flat||g.hang?'':`<ellipse rx="${g.w*.42}" ry="5" fill="#2f6f43" opacity=".4"/>`}${g.id==='flax'?'<g class="art"></g>':g.art}`;
       it.el.onpointerdown=e=>grab(e,it);it.el.onfocus=()=>arranging&&choose(it);
       it.el.onkeydown=e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(d&&arranging){e.preventDefault();shift(it,it.x+d[0],it.y+d[1]);save()}};
     }
+    if(g.id==='flax'&&it.artR!==region){it.el.querySelector('.art').innerHTML=g.art;it.artR=region}
     it.el.setAttribute('class','item'+(it===sel?' sel':''));it.el.setAttribute('tabindex',arranging?0:-1);
     it.el.setAttribute('transform',`translate(${it.x} ${it.y})`);return it.el;
   }));
@@ -1227,7 +1293,7 @@ function syncRegion(){
 function setRegion(r){
   if(!REGIONS.includes(r)||r===region)return;
   region=r;if(isUS())lastUs=r;
-  save();syncRegion();thin();if($('book').open)drawBook();
+  save();syncRegion();scenery();light();drawDecor();thin();if($('book').open)drawBook();
   if($('welcome').hidden)toast(isUS()?`Now showing ${RNAME[r]} birds`:'Now showing New Zealand birds');
 }
 $('countrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
