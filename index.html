@@ -32,6 +32,7 @@ button:active{transform:scale(.97)}
 #top>*{pointer-events:auto}
 #top h1{font-size:32px;font-weight:600;color:#fff;text-shadow:0 2px 0 #12352f88,0 0 12px #12352f66}
 #time{background:#12352fd9;color:#fff;font-size:14px;min-height:44px;border-radius:22px}
+#btnFeedback{position:absolute;top:60px;left:16px;background:var(--paper);color:var(--fern);font-size:14px;min-height:44px;border-radius:22px;padding:6px 16px}
 #foot{position:absolute;inset:auto 0 0;padding:0 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
 #quiet{background:var(--paper);border-radius:20px;padding:12px 18px;max-width:320px}
 #quiet b{font:600 19px/1.2 Fredoka,sans-serif;display:block}
@@ -164,7 +165,7 @@ button:active{transform:scale(.97)}
   </svg>
   <button class="edge" id="goL" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10L10 18"/></svg><span></span></button>
   <button class="edge" id="goR" hidden><span></span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></button>
-  <header id="top"><h1>Birdn</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
+  <header id="top"><h1>Birdn</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button><button id="btnFeedback">Feedback</button></header>
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
@@ -215,6 +216,8 @@ div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a8
 .price{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--gold)}
 .price:disabled{background:#c5dcbd;cursor:default}
 .back{background:#b5dfa8}
+#fbform{display:grid;gap:8px}#fbform label{font-weight:700;margin-top:8px}
+#fb :is(select,textarea,input){font:inherit;color:inherit;background:#fff;border:2px solid #bcd9b6;border-radius:14px;padding:10px 12px;min-height:48px}
 </style>
 
 <dialog id="log" aria-labelledby="logh"><div class="in" id="login"></div></dialog>
@@ -222,6 +225,8 @@ div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a8
 <dialog id="book" aria-labelledby="bookh"><div class="in" id="bookin"></div></dialog>
 <dialog id="bring" aria-labelledby="bringh"><div class="in" id="bringin"></div></dialog>
 <dialog id="card" aria-labelledby="cardh"><div class="in" id="cardin"></div></dialog>
+<dialog id="fb" role="dialog" aria-modal="true" aria-labelledby="fbh"><div class="in" id="fbin"></div></dialog>
+<form name="feedback" data-netlify="true" hidden><input name="type"><textarea name="description"></textarea><textarea name="steps"></textarea><input name="name"><input name="email"></form>
 
 <script>
 {
@@ -1130,7 +1135,31 @@ function review(r){
     toast(!kept?"Your birds are here, but this browser won't save them":`${p.fresh.length?`${p.fresh.length} new ${p.fresh.length>1?'birds are':'bird is'} on the way`:`${p.count} sighting${p.count>1?'s':''} added`}. +${p.seeds} seeds`);
   };
 }
-for(const d of[$('log'),$('card'),$('shop'),$('book'),$('bring')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+for(const d of[$('log'),$('card'),$('shop'),$('book'),$('bring'),$('fb')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+
+function drawFeedback(){
+  $('fbin').innerHTML=`<h2 id="fbh">Feedback</h2>
+    <form name="feedback" data-netlify="true" id="fbform">
+    <input type="hidden" name="form-name" value="feedback">
+    <label for="fbtype">Type</label><select id="fbtype" name="type"><option>Bug</option><option>Feature idea</option></select>
+    <label for="fbdesc">What happened, or what would you like?</label><textarea id="fbdesc" name="description" rows="4" required></textarea>
+    <label for="fbsteps">Steps to reproduce</label><textarea id="fbsteps" name="steps" rows="3"></textarea>
+    <label for="fbname">Your name</label><input id="fbname" name="name">
+    <label for="fbemail">Your email (optional — we'll email you when it's live)</label><input id="fbemail" name="email" type="email">
+    <p class="oops" id="fberr" role="alert" hidden>Sorry, that did not send. Please try again in a moment.</p>
+    <button class="go" type="submit">Send</button><button class="plain" type="button" id="fbclose">Close</button></form>`;
+  $('fbclose').onclick=()=>$('fb').close();
+  $('fbform').onsubmit=async e=>{
+    e.preventDefault();const form=e.target;
+    try{
+      const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+      if(!res.ok)throw 0;
+      $('fbin').innerHTML='<h2 id="fbh">Thank you!</h2><p>Your feedback was sent.</p><button class="go" id="fbdone">Close</button>';
+      $('fbdone').onclick=()=>$('fb').close();
+    }catch{$('fberr').hidden=false}
+  };
+}
+$('btnFeedback').onclick=()=>{drawFeedback();$('fb').showModal()};
 
 for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
 scenery();light();quiet();drawDecor();purse();
