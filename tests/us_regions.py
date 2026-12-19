@@ -139,8 +139,8 @@ async def main():
             await g.wait_for_timeout(150)
             check('selecting New Zealand hides US region dropdown', not await us_region.is_visible())
             nz_book = await get_book_tiles(g)
-            check('New Zealand Book has 40 birds', nz_book['count'] == 40, str(nz_book['count']))
-            check('New Zealand Book has valid SVGs for all 40 birds', nz_book['svgsOk'])
+            check('New Zealand Book has 49 birds', nz_book['count'] == 49, str(nz_book['count']))
+            check('New Zealand Book has valid SVGs for all 49 birds', nz_book['svgsOk'])
             nz_names = set(await get_all_bird_names_in_log(g))
             check('New Zealand includes Tūī and Kiwi', 'Tūī' in nz_names and 'Kiwi' in nz_names, str(len(nz_names)))
 
@@ -220,7 +220,7 @@ async def main():
             await g_legacy.reload(wait_until='domcontentloaded')
             await g_legacy.wait_for_timeout(400)
             bk_legacy = await get_book_tiles(g_legacy)
-            check('legacy save without region defaults to NZ (40 birds)', bk_legacy['count'] == 40, str(bk_legacy['count']))
+            check('legacy save without region defaults to NZ (49 birds)', bk_legacy['count'] == 49, str(bk_legacy['count']))
 
             # 7. Every bird in every US region is found in top 3 by its canonical clues in that region
             all_birds = extract_birds()

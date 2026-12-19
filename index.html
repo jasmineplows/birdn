@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Birdn garden</title>
-<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 40 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on, and on unlocking a beach. Similar to a virtual pet garden or bird collecting game.">
+<meta name="claude:search" content="A cosy bird-watching game prototype. The player logs a real bird by answering a few clues, and a small animated version visits an illustrated New Zealand garden. The garden is wider than the screen: drag to look around and pinch to zoom. A bird book tracks 49 species, and an eBird export can be imported. Sightings earn seeds to spend in a garden shop on decorations that birds perch on, and on unlocking a beach. Similar to a virtual pet garden or bird collecting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -182,7 +182,7 @@ button:active{transform:scale(.97)}
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
-    <div id="welcome" hidden><p><b>Welcome to Birdn</b><button id="welcomex">Got it</button></p><div class="reg"><select id="countrySelect" aria-label="Country"><option value="nz">New Zealand</option><option value="us">United States</option></select><select id="usRegionSelect" aria-label="US Region" hidden><option value="us-west">West</option><option value="us-midwest">Midwest</option><option value="us-south">South</option><option value="us-northeast">Northeast</option></select></div><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">40 NZ</span> birds in the Book.</li></ol></div>
+    <div id="welcome" hidden><p><b>Welcome to Birdn</b><button id="welcomex">Got it</button></p><div class="reg"><select id="countrySelect" aria-label="Country"><option value="nz">New Zealand</option><option value="us">United States</option></select><select id="usRegionSelect" aria-label="US Region" hidden><option value="us-west">West</option><option value="us-midwest">Midwest</option><option value="us-south">South</option><option value="us-northeast">Northeast</option></select></div><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">49 NZ</span> birds in the Book.</li></ol></div>
     <div class="acts" id="acts"><button id="saw">I saw a bird</button><button id="bookb">Book</button><button id="shopb">Shop</button></div>
     <div id="more"><button id="btnFeedback">Feedback</button><button id="btnHow">How to play</button></div>
     <div id="tools" hidden><p id="hint"></p><div><button id="away">Put away</button><button id="done">Done</button></div></div>
@@ -245,7 +245,7 @@ div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a8
 <dialog id="book" aria-labelledby="bookh"><div class="in" id="bookin"></div></dialog>
 <dialog id="bring" aria-labelledby="bringh"><div class="in" id="bringin"></div></dialog>
 <dialog id="card" aria-labelledby="cardh"><div class="in" id="cardin"></div></dialog>
-<dialog id="how" aria-labelledby="howh"><div class="in"><h2 id="howh">How to play</h2><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">40 NZ</span> birds in the Book.</li></ol><button class="go" id="howx">Got it</button></div></dialog>
+<dialog id="how" aria-labelledby="howh"><div class="in"><h2 id="howh">How to play</h2><ol><li>Spot a real bird outside and tap "I saw a bird".</li><li>Logged birds start visiting your garden and earn seeds.</li><li>Spend seeds in the Shop to decorate your garden, and browse all <span class="rn">49 NZ</span> birds in the Book.</li></ol><button class="go" id="howx">Got it</button></div></dialog>
 <dialog id="fb" role="dialog" aria-modal="true" aria-labelledby="fbh"><div class="in" id="fbin"></div></dialog>
 <form name="feedback" data-netlify="true" hidden><input name="type"><textarea name="description"></textarea><textarea name="steps"></textarea><input name="name"><input name="email"></form>
 
@@ -604,6 +604,83 @@ const BIRDS=[{
   scale:1.2, flutter:2, flap:.13, spots:['ground'], sign:'stalk', box:'-64 -104 132 114', lift:30,
   art:{back:'#fff',belly:'#fff',head:'#fff',wing:'#1d1f25',edge:'#a9b8c0',beak:'M21-46L50-41L21-41Z',beakCol:'#17181c',leg:'#ef7f8c',r:12.5,toe:6,
     tail:{at:[-18,-19],tilt:0,n:0,d:'M0-4Q-7-5-12-3Q-14 0-12 3Q-6 4 0 4Z',col:()=>'#fff'},marks:'<path d="M-20-28Q-14-42 0-43Q-2-32-18-22Z" fill="#1d1f25"/>',wingMark:'<path class="wing" d="M-17-25Q-28-18-38-14Q-25-12-13-16Z" fill="#1d1f25"/>',face:'<path d="M-2-44Q-2-57 9-58Q2-50 4-38Z" fill="#1d1f25"/>'}
+},{
+  id:'wanamangu', seeds:40, sci:'Cygnus atratus', name:'Black swan', maori:'Wāna Mangu', size:[3],
+  colours:['black','white','orange'], where:['water'], doing:['swim'],
+  tell:'A big black swan with a curved neck, white wing tips and a red beak with a pale band.',
+  fact:'Black swans came from Australia in the 1860s. Their babies are called cygnets and often ride on a parent\'s back.',
+  scale:1.4, flutter:1, flap:.14, spots:['ground'], sign:'bow', box:'-60 -96 112 104',
+  art:{back:'#26262c',belly:'#2f3036',head:'#26262c',wing:'#1b1b20',beak:'M20-48Q33-47 40-42Q38-38 20-39Z',beakCol:'#d8392c',leg:'#3a3a3e',ring:'#d8392c',iris:'#111',r:10,at:[6,-22],
+    body:'M-34-24C-34-40-12-42 4-38C20-36 24-26 20-17C14-5 0-4-12-5C-26-7-34-13-34-24Z',bellyD:'M20-30C24-20 16-8 4-7C0-16 0-28 8-36Q18-37 20-30Z',
+    tail:{at:[-30,-24],tilt:20,n:0,d:'M4-6Q-10-9-17-5Q-11 2 2 6Z',col:()=>'#1b1b20'},marks:'<path d="M-34-26Q-26-34-14-33" stroke="#3a3b42" stroke-width="3" fill="none" stroke-linecap="round"/>',neck:'<path d="M8-32Q-6-46 6-56Q18-62 16-68" stroke="#26262c" stroke-width="9" fill="none" stroke-linecap="round"/>',wingMark:'<path class="wing" d="M-27-26Q-35-22-42-16Q-31-13-21-18Z" fill="#fff"/>',face:'<path d="M32-46.500L35-45L34.500-40.500L31.500-40Z" fill="#fff"/>'}
+},{
+  id:'parera', seeds:60, sci:'Anas superciliosa', name:'Grey duck', maori:'Pārera', size:[3,2],
+  colours:['brown','grey','green','white'], where:['water'], doing:['swim','ground'],
+  tell:'A brown duck with a dark cap and two dark stripes across a pale face.',
+  fact:'Pure pārera are getting rare because they breed with mallards, and their chicks look like mallards.',
+  scale:1.5, flutter:1, flap:.1, spots:['ground'], sign:'wag', box:'-60 -76 108 84',
+  art:{back:'#7d6a55',belly:'#a39173',head:'#e0d2ae',wing:'#6a5846',beak:'M20-49Q30-47 38-43Q40-38 34-37Q27-37 20-39Z',beakCol:'#8d9a8f',leg:'#e09a3a',ring:'#fff',r:14,
+    body:'M-32-25C-30-38-10-40 2-40C22-42 28-28 24-17C18-4 2-4-10-5C-24-7-32-14-32-25Z',bellyD:'M25-31C29-18 20-8 8-7C4-16 4-30 12-40Q22-40 25-31Z',
+    tail:{at:[-27,-24],tilt:22,n:0,d:'M4-6Q-10-9-18-5Q-12 2 2 6Z',col:()=>'#4a3d31'},marks:'',wingMark:'<path class="wing" d="M-18-18Q-9-15-2-21L-4-25Q-11-20-18-22Z" fill="#2d8a64" stroke="#fff" stroke-width="1.200"/>',face:'<path d="M-3-52Q10-64 24-52Q12-55-3-52Z" fill="#3b2f25"/><path d="M3-47Q14-48 24-46L24-42Q14-43 3-42Z" fill="#3b2f25"/>'}
+},{
+  id:'papango', seeds:60, sci:'Aythya novaeseelandiae', name:'New Zealand scaup', maori:'Pāpango', size:[2],
+  colours:['black','brown','yellow','blue'], where:['water'], doing:['swim'],
+  tell:'A small, plump dark duck with a bright yellow eye and a blue-grey bill.',
+  fact:'Pāpango dive to the bottom of lakes for food, then pop up again far from where they went in.',
+  scale:1.4, flutter:1, flap:.1, spots:['ground'], sign:'wobble', box:'-56 -76 104 84',
+  art:{back:'#3a2f2a',belly:'#4f4036',head:'#2c2522',wing:'#2a211d',beak:'M21-49Q30-48 36-44Q37-40 32-39Q26-39 21-40Z',beakCol:'#7391ad',leg:'#4a4d52',ring:'#f2d23a',iris:'#111',r:13.500,
+    body:'M-28-24C-28-38-8-40 3-40C20-40 26-28 23-18C18-5 2-4-9-5C-21-7-28-14-28-24Z',bellyD:'M23-30C27-18 19-8 7-7C3-16 3-30 11-40Q21-40 23-30Z',
+    tail:{at:[-24,-23],tilt:26,n:0,d:'M4-5Q-6-8-13-4Q-8 2 2 5Z',col:()=>'#2a211d'},marks:'',face:''}
+},{
+  id:'kaipo', seeds:30, sci:'Fulica atra', name:'Australasian coot', maori:'Kaipo Ahitereiria', size:[2],
+  colours:['black','white','grey','orange'], where:['water'], doing:['swim'],
+  tell:'A plump charcoal-black water bird with a white beak and a white shield on its forehead.',
+  fact:'Australasian coots flew over from Australia by themselves and began nesting here in the 1950s.',
+  scale:1.4, flutter:1, flap:.1, spots:['ground'], sign:'wobble', box:'-56 -76 104 84',
+  art:{back:'#2e343b',belly:'#3b424a',head:'#1d2126',wing:'#262b32',beak:'M21-49Q31-48 37-44Q36-39 21-40Z',beakCol:'#fbfaf5',leg:'#9fb08e',ring:'#c8352d',iris:'#111',r:13.500,
+    body:'M-30-24C-30-38-8-40 3-40C20-40 26-28 23-18C18-5 2-4-9-5C-22-7-30-14-30-24Z',bellyD:'M23-30C27-18 19-8 7-7C3-16 3-30 11-40Q21-40 23-30Z',
+    tail:{at:[-25,-23],tilt:26,n:0,d:'M4-5Q-6-8-14-4Q-8 2 2 5Z',col:()=>'#1d2126'},marks:'',face:'<path d="M17-58Q27-60 28-49L20-48Z" fill="#fbfaf5"/>'}
+},{
+  id:'weweia', seeds:80, sci:'Poliocephalus rufopectus', name:'New Zealand dabchick', maori:'Weweia', size:[1],
+  colours:['brown','black','orange','grey'], where:['water'], doing:['swim'],
+  tell:'A tiny fluffy dark diving bird with a chestnut breast and a stubby, tail-less rump.',
+  fact:'Weweia build floating nests of weed, and their stripy chicks often ride on a parent\'s back.',
+  scale:1.3, flutter:1, flap:.1, spots:['ground'], sign:'bob', box:'-50 -72 96 80',
+  art:{back:'#4a3a31',belly:'#a85a3a',head:'#3a2f2a',wing:'#3e3028',beak:'M22-46L33-45L22-42Z',beakCol:'#2c2a2a',leg:'#5d5d52',ring:'#e8c53a',iris:'#111',r:11.500,at:[0,2],
+    body:'M-24-21C-24-36-6-40 7-38C21-36 26-25 22-15C17-4 2-2-8-3C-19-5-24-11-24-21Z',bellyD:'M22-24C25-14 17-5 5-5C1-14 2-28 10-36Q20-34 22-24Z',
+    tail:{at:[-22,-18],tilt:10,n:0,d:'M2-3Q-4-4-7-2Q-7 2-4 3Q-1 4 2 3Z',col:()=>'#3e3028'},marks:'<path d="M-22-14Q-28-17-24-22M-20-8Q-26-10-23-14" stroke="#4a3a31" stroke-width="3" fill="none" stroke-linecap="round"/>',face:'<path d="M-1-48l9-3M0-44l8-2M1-40l7-1" stroke="#d5d8d8" stroke-width="1.600" stroke-linecap="round"/>'}
+},{
+  id:'karuhiruhi', seeds:40, sci:'Phalacrocorax varius', name:'Pied shag', maori:'Kāruhiruhi', size:[3],
+  colours:['black','white','yellow'], where:['water'], doing:['perch','swim'],
+  tell:'A big black and white shag with a hooked bill and a yellow patch in front of its green eye.',
+  fact:'Kāruhiruhi hold their wings open to dry in the sun, because their feathers soak up water.',
+  scale:1.7, flutter:2, flap:.18, spots:['fence','ground'], sign:'swivel', box:'-60 -76 112 84',
+  art:{back:'#1f2328',belly:'#fff',head:'#1f2328',wing:'#31373e',beak:'M21-49Q35-50 41-41Q34-43 21-42Z',beakCol:'#b9ae94',leg:'#26262a',ring:'#3f9a5a',iris:'#111',r:13.500,
+    tail:{at:[-17,-20],tilt:6,n:0,d:'M0-3Q-14-6-28-4Q-31 0-28 4Q-14 6 0 3Z',col:()=>'#1f2328'},marks:'',face:'<path d="M12-40Q22-46 27-46Q27-38 17-32Q11-34 12-40Z" fill="#fff"/><circle cx="25" cy="-44" r="3" fill="#f2c53a"/>'}
+},{
+  id:'kawaupaka', seeds:30, sci:'Phalacrocorax melanoleucos', name:'Little shag', maori:'Kawaupaka', size:[2],
+  colours:['white','black','yellow'], where:['water'], doing:['perch','swim'],
+  tell:'A small shag with a long tail, a short yellow bill, a dark cap and back and a white face and throat.',
+  fact:'Kawaupaka come in a white-throated form and a rarer all-black form, and both look after the same nests.',
+  scale:1.35, flutter:2, flap:.18, spots:['fence','ground'], sign:'wag', box:'-60 -76 112 84',
+  art:{back:'#2a2e33',belly:'#f4f2ec',head:'#2a2e33',wing:'#3a4046',beak:'M23-48L33-45L23-41Z',beakCol:'#f0c22e',leg:'#26262a',ring:'#7a5a2c',iris:'#111',r:12.500,
+    tail:{at:[-17,-20],tilt:8,n:1,d:'M0-3Q-18-6-36-4Q-39 0-36 4Q-18 6 0 3Z',col:()=>'#2a2e33'},marks:'',face:'<path d="M5-40Q8-52 20-52Q25-46 25-40Q18-32 8-33Z" fill="#fff"/>'}
+},{
+  id:'kawautui', seeds:30, sci:'Phalacrocorax sulcirostris', name:'Little black shag', maori:'Kawau tūī', size:[2],
+  colours:['black','green'], where:['water'], doing:['perch','swim'],
+  tell:'A sleek, all-black shag with a slim hooked bill and a bright emerald-green eye.',
+  fact:'Kawau tūī hunt in flocks, herding fish into the shallows so everyone gets a catch.',
+  scale:1.4, flutter:2, flap:.18, spots:['fence','ground'], sign:'peck', box:'-60 -76 112 84',
+  art:{back:'#1d2024',belly:'#262a2f',head:'#1d2024',wing:'#2c3137',beak:'M21-49Q36-50 41-41Q36-43 33-42L21-43Z',beakCol:'#3c4147',leg:'#1d1d20',ring:'#2fae6a',iris:'#111',r:12.500,
+    tail:{at:[-17,-20],tilt:6,n:0,d:'M0-3Q-15-6-30-4Q-33 0-30 4Q-15 6 0 3Z',col:()=>'#1d2024'},marks:'',face:''}
+},{
+  id:'kotukungutupapa', seeds:80, sci:'Platalea regia', name:'Royal spoonbill', maori:'Kōtuku ngutupapa', size:[3],
+  colours:['white','yellow','black'], where:['water'], doing:['ground','swim'],
+  tell:'A tall white wading bird with long black legs and a long black bill shaped like a spoon.',
+  fact:'Kōtuku ngutupapa sweep their bill from side to side in shallow water and snap it shut on anything they touch.',
+  scale:1.4, flutter:1, flap:.26, spots:['ground'], sign:'stalk', box:'-72 -124 142 134', lift:26,
+  art:{back:'#fdfdf8',belly:'#f4f4ee',head:'#fdfdf8',wing:'#eeeeea',edge:'#c7cdd1',beak:'M20-48L44-47Q56-50 58-43Q55-38 46-42L20-40Z',beakCol:'#26262a',ring:'#e8d27a',leg:'#26262a',r:11.500,toe:8,at:[8,-26],
+    tail:{at:[-19,-20],tilt:-4,n:0,d:'M0-5Q-10-7-18-4Q-20 0-17 4Q-8 6 0 5Z',col:()=>'#fdfdf8'},marks:'',neck:'<path d="M6-30Q22-40 13-56Q10-64 12-70L24-68Q22-60 25-52Q29-36 21-24Z" fill="#fdfdf8" stroke="#c7cdd1" stroke-width="1.400"/>',face:'<path d="M14-52Q24-54 25-46Q22-39 13-41Z" fill="#26262a"/>'}
 }];
 
 /* ---------- 1b. Regions. NZ birds are tagged 'nz'; the US birds below are built from small art helpers. ---------- */
@@ -787,7 +864,8 @@ function score(b,a){
     else if(key==='where'&&v==='tree'){const t=b.spots.includes('tree'),l=b.where.includes('bush')||b.where.includes('garden');got+=w*(t&&l?1:t?.7:l?.3:0)}
     else got+=w*([1,.9,.8][b[key].indexOf(v)]||0);
   }
-  return max?got/max:.5;
+  const land=['garden','bush'],stray=land.includes(a.where)&&!b.where.some(w=>land.includes(w));
+  return max?got/max-(stray?.08:0):.5;
 }
 const REGIONS=['nz',...US_ALL], RNAME={nz:'NZ','us-west':'Western US','us-midwest':'Midwestern US','us-south':'Southern US','us-northeast':'Northeastern US'};
 let region='nz', lastUs='us-west';
