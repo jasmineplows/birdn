@@ -196,6 +196,11 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1)}
 dialog::backdrop{background:#0c2a2599}
 #card::backdrop{background:#0000}
 .in{padding:20px 20px 28px;display:grid;gap:16px}
+#stepbody{display:grid;gap:16px}
+.find{position:relative}
+.find input{width:100%;min-height:52px;padding:8px 48px 8px 18px;border:2px solid var(--fern);border-radius:26px;font:600 17px Nunito,sans-serif;background:#fff;color:inherit}
+.find input::-webkit-search-cancel-button{display:none}
+.find button{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;background:none}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bar button,.plain{background:none;text-decoration:underline;text-underline-offset:4px;font-size:16px;padding:8px}
 .dots{display:flex;gap:8px}.dots i{width:26px;height:8px;border-radius:4px;background:#bcd9b6}.dots i.on{background:var(--fern)}
@@ -1233,15 +1238,29 @@ let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on')
 
 /* ---------- 5. Logging and the bird card ---------- */
 let step=0,ans={};
+const matchCard=(b,i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
+const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function drawSearch(){
+  const q=$('birdSearch').value,key=plain(q.trim());
+  $('clearSearch').hidden=!q;
+  if(!key){drawLog();$('birdSearch').focus();return}
+  const found=activeBirds().filter(b=>[b.name,b.maori,...[].concat(b.sci)].some(t=>t&&plain(t).includes(key)));
+  $('stepbody').innerHTML=found.length?found.map(matchCard).join(''):`<p>No matching birds in ${RNAME[region]} — try the clues or switch region in the Book.</p>`;
+  $('stepbody').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
+}
 function drawLog(){
   const c=CLUES[step],box=$('login');
   const bar=`<div class="bar"><button id="back">${step?'Back':'Cancel'}</button><span class="dots" aria-label="${c?`Clue ${step+1} of 4`:'Match'}">${CLUES.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</span></div>`;
   if(c){
     const kind=c.key==='size'?'size':c.key==='colours'?'cols':'';
-    box.innerHTML=bar+`<h2 id="logh">${c.q}</h2>${kind==='cols'?'<p>Pick up to two.</p>':''}<div class="opts ${kind}">${c.opts.map(([v,l,col],i)=>{
+    box.innerHTML=bar+(step?'':`<div class="find"><input id="birdSearch" type="search" placeholder="Know the bird? Search by name…" aria-label="Search birds by name" autocomplete="off"><button id="clearSearch" aria-label="Clear search" hidden>×</button></div>`)+`<div id="stepbody"><h2 id="logh">${c.q}</h2>${kind==='cols'?'<p>Pick up to two.</p>':''}<div class="opts ${kind}">${c.opts.map(([v,l,col],i)=>{
       const on=kind==='cols'?ans.colours?.includes(v):ans[c.key]===v;
       return `<button id="o${i}" data-i="${i}" aria-pressed="${!!on}">${kind==='size'?shape([24,36,52,74][i]):col?`<i style="background:${col}"></i>`:''}${l}</button>`}).join('')}</div>
-      ${kind==='cols'?`<button class="go" id="next" ${ans.colours?.length?'':'disabled'}>Next</button>`:''}<button class="plain" id="unsure">Not sure</button>`;
+      ${kind==='cols'?`<button class="go" id="next" ${ans.colours?.length?'':'disabled'}>Next</button>`:''}<button class="plain" id="unsure">Not sure</button></div>`;
+    if(!step){
+      $('birdSearch').oninput=drawSearch;
+      $('clearSearch').onclick=()=>{$('birdSearch').value='';drawSearch()};
+    }
     box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
       const v=c.opts[b.dataset.i][0];
       if(kind==='cols'){let a=ans.colours||[];a=a.includes(v)?a.filter(x=>x!==v):[...a,v].slice(-2);ans.colours=a;drawLog();$(b.id).focus()}
@@ -1253,7 +1272,7 @@ function drawLog(){
     const m=ans.all?activeBirds().map(b=>({b})):matches(ans);
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
       (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${activeBirds().map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
-      m.map(({b},i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`).join(''))+
+      m.map(({b},i)=>matchCard(b,i)).join(''))+
       (m.length?'':'<p>None of the birds in Birdn fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
