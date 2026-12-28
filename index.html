@@ -49,7 +49,7 @@ button:active{transform:scale(.97)}
 #quiet{background:var(--paper);border-radius:20px;padding:12px 18px;max-width:320px}
 #quiet b{font:600 19px/1.2 Fredoka,sans-serif;display:block}
 #saw{background:var(--gold);width:100%;max-width:360px;font-size:21px;min-height:60px;border-radius:30px;box-shadow:0 5px 0 #b97a00}
-#toast{position:absolute;top:76px;left:16px;right:16px;margin:auto;width:fit-content;background:var(--paper);border-radius:22px;padding:10px 20px;font:600 19px/1.25 Fredoka,sans-serif;text-align:center;opacity:0;transform:translateY(-12px);transition:.35s;pointer-events:none}
+#toast{position:absolute;top:76px;left:16px;right:16px;margin:auto;width:fit-content;background:var(--paper);border-radius:22px;padding:10px 20px;font:600 19px/1.25 Fredoka,sans-serif;text-align:center;white-space:pre-line;opacity:0;transform:translateY(-12px);transition:.35s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 [hidden]{display:none!important}
 
@@ -1204,9 +1204,9 @@ let preview=null, birds=[];
 const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'dawn':h<18?'day':'dusk'};
 const tod=()=>preview||clock();
 const KEY='birdr.v1';
-let log=[];
-try{const j=JSON.parse(localStorage.getItem(KEY));if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,past,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+let log=[],last=0,days=1,back=null;
+try{const j=JSON.parse(localStorage.getItem(KEY));last=j?.last>0?j.last:0;days=j?.days>0?Math.floor(j.days):0;if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}{const today=dayKey(Date.now()),ds=new Set(log.map(s=>dayKey(s.at))),prev=last||Math.max(0,...ds);if((log.length||since>0)&&prev&&prev<today){days=(days||ds.size)+1;back=[...new Map(log.slice().reverse().map(s=>[s.id,s])).keys()].slice(0,3)}else days=days||ds.size||1;last=today}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,last,days,past,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
 const seen=id=>log.filter(s=>s.id===id);
 
 class Visitor{
@@ -1312,7 +1312,7 @@ $('time').onclick=()=>{const o=[null,'dawn','day','dusk','night'];preview=o[(o.i
 let welcomed=true;
 try{welcomed=!!localStorage.getItem('birdr.welcome')}catch{}
 const quiet=()=>{const fresh=log.length===0&&!(since>0);$('welcome').hidden=!fresh||welcomed||arranging;$('quiet').hidden=!fresh||arranging||!$('welcome').hidden};
-let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
+let tt;function toast(s,ms=4200){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms)}
 
 /* ---------- 5. Logging and the bird card ---------- */
 let step=0,ans={};
@@ -1538,6 +1538,7 @@ scenery();light();quiet();drawDecor();purse();
 centre();if(cam.vh<800){cam.y=800-cam.vh;look()}
 setInterval(()=>{tend();light();edges()},1000);tend();
 try{if(!localStorage.getItem('birdr.tip')){localStorage.setItem('birdr.tip','1');toast('Drag to look around, pinch to zoom')}}catch{}
+if(back){save();toast(`Welcome back! Your birds missed you. See one again today for bonus seeds.\n${back.map(id=>{const b=BIRDS.find(x=>x.id===id);return `${b.maori} is worth +${value(b,1,false)} today`}).join('\n')}\nDay ${days} in the garden`,9000)}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({open:$('log').open,step,ans,preview}));
 const resume=d=>{if(!d)return;preview=d.preview??null;light();if(d.open){step=d.step;ans=d.ans;drawLog();$('log').showModal()}};
