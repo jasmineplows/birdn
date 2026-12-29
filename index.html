@@ -220,6 +220,11 @@ h2{font-size:30px;font-weight:600}
 .match svg{width:112px;height:100px;background:#bfe6ee;border-radius:16px}
 .name{font-size:23px;font-weight:600}
 .small{font-size:14px}
+.jtabs{display:flex;gap:8px;margin:8px 0}.jtabs button,.jnav button{min-height:40px;border-radius:20px;background:var(--leaf);padding:0 16px;font:600 15px Fredoka,sans-serif}.jtabs button[aria-selected=true]{background:var(--fern);color:#fff}
+.jnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.jnav button{width:44px;padding:0;font-size:22px}.jnav button:disabled{opacity:.35}
+.jgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}.jday{position:relative;min-height:52px;border-radius:12px;padding:2px;font:600 12px/1.1 Nunito,sans-serif;display:grid;align-content:start;justify-items:center}
+button.jday{background:var(--leaf)}button.jday[aria-pressed=true]{outline:3px solid var(--fern)}.jday svg{width:100%;height:30px;background:#bfe6ee;border-radius:8px}.jday b{position:absolute;right:2px;bottom:2px;background:var(--fern);color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+.jlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.jlist li{display:flex;align-items:center;gap:10px;background:var(--leaf);border-radius:14px;padding:6px 10px}.jlist svg{width:56px;height:40px;background:#bfe6ee;border-radius:8px;flex:none}.jlist button{font:600 16px Fredoka,sans-serif;background:none;text-align:left;padding:0}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--leaf);border-radius:18px;padding:8px 6px 10px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;font:600 15px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
 .tile svg{width:100%;height:76px;background:#bfe6ee;border-radius:12px}.tile small{font:500 13px/1.2 Nunito,sans-serif}
@@ -1396,18 +1401,40 @@ function setRegion(r){
 $('countrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
 $('usRegionSelect').onchange=e=>setRegion(e.target.value);
 syncRegion();
+let jOn=false,jMon=0,jDay=0; // Journal tab showing? month shown (year*12+month)? day picked (YYYYMMDD)?
+const jDays=()=>{const m={};for(const s of log)(m[dayKey(s.at)]??=[]).push({b:BIRDS.find(b=>b.id===s.id),s});for(const[id,a]of Object.entries(past))for(const k of a)(m[k]??=[]).push({b:BIRDS.find(b=>b.id===id)});return m};
+function drawJournal(){
+  const days=jDays(),keys=Object.keys(days),loc=isUS()?'en-US':'en-NZ',now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  if(!jMon)jMon=cur;
+  const spp=k=>new Set(days[k].map(e=>e.b.id)).size,best=keys.reduce((a,k)=>!a||spp(k)>spp(a)?k:a,0);
+  const first=new Date(Math.floor(jMon/12),jMon%12,1),pad=(first.getDay()+6)%7,len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const cell=d=>{const k=first.getFullYear()*1e4+(first.getMonth()+1)*100+d,e=days[k];
+    return e?`<button class="jday" data-day="${k}" aria-pressed="${k===jDay}">${d}${portrait(e[0].b)}${e.length>1?`<b>+${e.length-1}</b>`:''}</button>`:`<div class="jday" data-day="${k}">${d}</div>`};
+  const list=days[jDay]||[];
+  return `<p>${keys.length?`${keys.length} birding day${keys.length>1?'s':''} · best day: ${spp(best)} species (${keyDate(best).toLocaleDateString(loc,{day:'numeric',month:'short'})})`:'No birding days yet — log a bird outside and your outings will appear here.'}</p>
+  <div class="jnav"><button id="jprev" aria-label="Previous month">‹</button><b>${first.toLocaleDateString(loc,{month:'long',year:'numeric'})}</b><button id="jnext" aria-label="Next month"${jMon>=cur?' disabled':''}>›</button></div>
+  <div class="jgrid">${['M','T','W','T','F','S','S'].map(d=>`<span aria-hidden="true">${d}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div>
+  ${list.length?`<ul class="jlist">${list.map(({b,s})=>`<li>${portrait(b)}<div><button data-c="${b.id}">${b.maori}</button><br><small>${s?`${new Date(s.at).toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})} · +${s.v} seeds`:'Imported from eBird'}</small></div></li>`).join('')}</ul>`:''}`;
+}
 function drawBook(){
   const here=activeBirds(),got=here.filter(b=>times(b.id));
-  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}</p>
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="jtabs" role="tablist"><button role="tab" id="tbirds" aria-selected="${!jOn}">Birds</button><button role="tab" id="tjournal" aria-selected="${jOn}">Journal</button></div>${jOn?drawJournal():`<div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}</p>
     <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
-    <button class="go back" id="imp">Import from eBird or Merlin</button>`;
-  $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
-  $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
-  $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
-  $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+    <button class="go back" id="imp">Import from eBird or Merlin</button>`}`;
+  $('shutbook').onclick=()=>$('book').close();
+  $('tbirds').onclick=()=>{jOn=false;drawBook()};$('tjournal').onclick=()=>{jOn=true;drawBook()};
+  if(jOn){
+    $('jprev').onclick=()=>{jMon--;jDay=0;drawBook()};$('jnext').onclick=()=>{jMon++;jDay=0;drawBook()};
+    $('bookin').querySelectorAll('button[data-day]').forEach(x=>x.onclick=()=>{jDay=+x.dataset.day;drawBook()});
+  }else{
+    $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
+    $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
+    $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
+    $('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  }
   $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
 }
-$('bookb').onclick=()=>{drawBook();$('book').showModal();$('book').scrollTop=0};
+$('bookb').onclick=()=>{jOn=false;jMon=jDay=0;drawBook();$('book').showModal();$('book').scrollTop=0};
 
 /* ---------- 7. Import from an eBird export. The file is read here and never leaves the phone. ---------- */
 function rows(t){ // CSV with quoted fields, which may hold commas and line breaks
