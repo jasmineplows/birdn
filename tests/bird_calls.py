@@ -117,6 +117,10 @@ async def main():
                 await g.wait_for_timeout(350)
                 st_off = await audio_state(g)
                 check('with sound toggle OFF, tapping garden Tūī plays no audio', not st_off['anyPlaying'], str(st_off))
+                check('card opened by tapping a garden bird is modal',
+                      await g.evaluate("() => document.getElementById('card').matches(':modal')"))
+                await g.locator('#shut').click()
+                await g.wait_for_timeout(200)
 
                 # Turn sound toggle ON
                 await sound_btn.first.click()
@@ -130,6 +134,9 @@ async def main():
                 st_on = await audio_state(g)
                 check('with sound toggle ON, tapping garden Tūī plays its clip',
                       st_on['anyPlaying'] and 'tui' in st_on['src'].lower(), str(st_on))
+                hello_txt = (await g.locator('#cardin').inner_text()).lower()
+                check('garden hello shows the credit line while the clip plays',
+                      'tom ackroyd' in hello_txt and 'cc by' in hello_txt, hello_txt[:300])
 
         check('no console or page errors', not errs, str(errs))
         await ctx.close()

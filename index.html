@@ -194,7 +194,6 @@ button:active{transform:scale(.97)}
 dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:min(100%,480px);max-width:none;margin:auto auto 0;border-radius:28px 28px 0 0;max-height:94%;overflow:auto}
 dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1)}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
-#card:not(:modal){position:fixed;inset:auto 0 0;z-index:5}
 dialog::backdrop{background:#0c2a2599}
 #card::backdrop{background:#0000}
 .in{padding:20px 20px 28px;display:grid;gap:16px}
@@ -1297,7 +1296,7 @@ class Visitor{
   }
   async hold(c,ms){this.pose(c);await sleep(ms);this.pose(c,false)}
   async hello(){
-    showCard(this.b,true);
+    showCard(this.b);
     if(sound&&CALLS[this.b.id])callPlay(this.b.id,.45);
     this.pose('nap',false);this.greet=true;
   }
@@ -1404,14 +1403,13 @@ function record(id){
   nextAt=Date.now()+15000;
   toast(!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`${hi(b.maori)} Sleepy now, back after dark. +${won} seeds`:first?`${hi(b.maori)} It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
 }
-function showCard(b,live){
+function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
   const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString(isUS()?'en-US':'en-NZ',{day:'numeric',month:'long',year:'numeric'});
   $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${listen(b)}${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
   $('shut').onclick=()=>$('card').close();
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
-  if(!live&&$('card').open&&!$('card').matches(':modal'))$('card').close();
-  if(!$('card').open)live?$('card').show():$('card').showModal(); // from the garden the card stays non-modal so the sound toggle stays tappable
+  if(!$('card').open)$('card').showModal();
 }
 const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(b.regions.includes(region)?Math.min(2,times(b.id)):0).forEach(v=>v.gone=true)};
 
