@@ -1,0 +1,22 @@
+# Bird Call Audio Credits
+
+All bird call recordings bundled in audio/ are openly licensed (CC BY or CC BY-SA; no NC or ND licences) and verified from their Wikimedia Commons source pages. Clips are trimmed to <=8 seconds and compressed to mono 64 kbps MP3 for fast mobile loading.
+
+| Bird | File | Recordist | Licence | Source |
+| --- | --- | --- | --- | --- |
+| Tūī (tui) | audio/tui.mp3 (5.0s, 39 KB) | Tom Ackroyd | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:T%C5%AB%C4%AB_call_2026-12-20_8.flac) |
+| Pīwakawaka (fantail) | audio/fantail.mp3 (8.0s, 63 KB) | Department of Conservation (New Zealand) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:South-island-fantail.mp3) |
+| Korimako (korimako) | audio/korimako.mp3 (0.7s, 5 KB) | Tony Wills | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Male_bellbird_01_-_single_call.ogg) |
+| Kiwi (kiwi) | audio/kiwi.mp3 (8.0s, 63 KB) | Department of Conservation (New Zealand) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kiwi_Male_North_Island_brown_kiwi_song.ogg) |
+| House sparrow (sparrow) | audio/sparrow.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Passer_domesticus_-_House_Sparrow_-_XC86749.ogg) |
+| Blackbird (blackbird) | audio/blackbird.mp3 (8.0s, 63 KB) | Benoît Van Hecke | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC550669.mp3) |
+| Starling (starling) | audio/starling.mp3 (8.0s, 63 KB) | Alvaro Ortiz Troncoso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC401497.mp3) |
+| Mallard (mallard) | audio/mallard.mp3 (3.5s, 27 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg) |
+| American Robin (amrobin) | audio/amrobin.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Turdus_migratorius_-_American_Robin_XC112597.mp3) |
+| Mourning Dove (mourningdove) | audio/mourningdove.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Zenaida_macroura_-_Mourning_Dove_XC128006.ogg) |
+| Northern Cardinal (cardinal) | audio/cardinal.mp3 (5.5s, 43 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cardinalis_cardinalis_cardinalis_-_Northern_Cardinal_-_XC71726.ogg) |
+| Blue Jay (bluejay) | audio/bluejay.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cyanocitta_cristata_-_Blue_Jay_XC109601.mp3) |
+| Black-capped Chickadee (chickadee) | audio/chickadee.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Poecile_atricapillus_-_Black-capped_Chickadee_-_XC77884.ogg) |
+| Song Sparrow (songsparrow) | audio/songsparrow.mp3 (4.5s, 35 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Melospiza_melodia_-_Song_Sparrow_XC99569.mp3) |
+| Red-winged Blackbird (redwingedblackbird) | audio/redwingedblackbird.mp3 (8.0s, 63 KB) | Eric B | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Agelaius_phoeniceus_-_Red-winged_Blackbird_XC569293.mp3) |
+| American Goldfinch (amgoldfinch) | audio/amgoldfinch.mp3 (8.0s, 63 KB) | Jonathon Jongsma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spinus_tristis_-_American_Goldfinch_XC124312.ogg) |
