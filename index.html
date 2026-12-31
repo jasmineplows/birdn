@@ -1554,6 +1554,33 @@ function record(id){
   const up=level(id),friend=up>lv&&up>1?`\n${b.maori} is now your ${up>2?'best ':''}friend ${'♥'.repeat(up)}`:'';
   toast((bonus?`You found today's bird! ${won-30} seeds +30 bonus = ${won}`:!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`${hi(b.maori)} Sleepy now, back after dark. +${won} seeds`:first?`${hi(b.maori)} It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`)+friend);
 }
+// A passing stranger: once a day, an unlogged bird visits for a minute or so. Tapping it offers to log it.
+let stranger=null;
+function strangerStep(){
+  if(stranger){if(arranging||Date.now()>stranger.end||!!stranger.b.night!==(tod()==='night')||times(stranger.b.id)||!activeBirds().includes(stranger.b)){stranger.g.remove();stranger=null}return}
+  let shown=0;try{shown=+localStorage.getItem('birdr.stranger')||0}catch{}
+  const today=dayKey(Date.now());
+  if(arranging||shown===today||BIRDS.filter(b=>times(b.id)).length<3)return;
+  const night=tod()==='night',list=activeBirds().filter(b=>!times(b.id)&&!!b.night===night);
+  if(!list.length)return;
+  const R=$('scene').getBoundingClientRect(),py=y=>cam.y+(y-R.top)/R.height*cam.vh,lo=py($('top').getBoundingClientRect().bottom),hi=py($('foot').getBoundingClientRect().top);
+  const b=pick(list),up=Math.max(82,-(b.box?.split(' ')[1]||0))*b.scale+(b.lift||0),spots=allSpots().filter(p=>b.spots.includes(p.k)&&!p.sea&&inView(p.x,45)&&p.y-up>=lo&&p.y+8<=hi),p=spots.length?pick(spots):{x:cam.x+cam.vw/2,y:Math.max(lo+up,Math.min(b.spots[0]==='ground'?640:320,hi-8))};
+  try{localStorage.setItem('birdr.stranger',today)}catch{}
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g'),open=()=>{
+    $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">A stranger!</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>This looks like ${/^[aeiou]/i.test(b.maori.normalize('NFD'))?'an':'a'} ${b.maori}. Seen one outside? Log it and it will stay.</p><button class="go" id="sawit">I saw this bird</button>`;
+    $('shut').onclick=()=>$('card').close();
+    $('sawit').onclick=()=>{$('card').close();g.remove();if(stranger?.g===g)stranger=null;if(!times(b.id))record(b.id)};
+    $('card').showModal();
+  };
+  g.setAttribute('class','bird stranger');g.dataset.id=b.id;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','A stranger! Tap to see who');g.style.opacity='.5';
+  g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${b.scale})`);
+  g.innerHTML=`<circle class="halo" cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/>${birdArt(b)}<text x="22" y="-60" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28">?</text>`;
+  g.onclick=open;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+  $('birds').append(g);stranger={b,g,end:Date.now()+rnd(60,90)*1000};
+  // The estimate above can be off by a few px; nudge by the rendered rect so it sits fully between #top and #foot.
+  const r=g.getBoundingClientRect(),tb=$('top').getBoundingClientRect().bottom,ft=$('foot').getBoundingClientRect().top,dy=(r.top<tb?tb-r.top:Math.min(0,ft-r.bottom))*cam.vh/R.height;
+  if(dy)g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${(p.y+dy).toFixed(1)}) scale(${b.scale})`);
+}
 function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
   const lv=level(b.id),need=(lv<2?3:7)-friendDays(b.id);
@@ -1774,7 +1801,7 @@ $('btnFeedback').onclick=()=>{drawFeedback();$('fb').showModal()};
 for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
 claim(true);scenery();light();quiet();drawDecor();purse();
 centre();if(cam.vh<800){cam.y=800-cam.vh;look()}
-setInterval(()=>{tend();light();edges()},1000);tend();
+setInterval(()=>{tend();strangerStep();light();edges()},1000);tend();
 try{if(!localStorage.getItem('birdr.tip')){localStorage.setItem('birdr.tip','1');toast('Drag to look around, pinch to zoom')}}catch{}
 if(back){save();toast(`Welcome back! Your birds missed you. See one again today for bonus seeds.\n${back.map(id=>{const b=BIRDS.find(x=>x.id===id);return `${b.maori} is worth +${value(b,1,false)} today`}).join('\n')}\nDay ${days} in the garden`,9000)}
 const hot=window.claude?.hot;
