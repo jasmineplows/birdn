@@ -1604,12 +1604,33 @@ function drawJournal(){
   <div class="jgrid">${['M','T','W','T','F','S','S'].map(d=>`<span aria-hidden="true">${d}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div>
   ${list.length?`<ul class="jlist">${list.map(({b,s})=>`<li>${portrait(b)}<div><button data-c="${b.id}">${b.maori}</button><br><small>${s?`${new Date(s.at).toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})} · +${s.v} seeds`:'Imported from eBird'}</small></div></li>`).join('')}</ul>`:''}`;
 }
+async function postcard(total,seen){
+  const W=1080,H=1350,F=220,sc=$('scene').cloneNode(true);
+  sc.setAttribute('xmlns','http://www.w3.org/2000/svg');sc.setAttribute('width',W);sc.setAttribute('height',H-F);
+  sc.setAttribute('data-t',$('stage').dataset.t);
+  {const[vx,vy,vw,vh]=$('scene').getAttribute('viewBox').split(' ').map(Number),nw=vh*W/(H-F),nx=nw>=world?(world-nw)/2:Math.max(0,Math.min(world-nw,vx+vw/2-nw/2));
+   sc.setAttribute('viewBox',`${nx} ${vy} ${nw} ${vh}`);
+   for(const[id,k]of[['far',.85],['hillA',.45],['hillB',.25]])sc.querySelector('#'+id)?.setAttribute('transform',`translate(${(nx*k).toFixed(1)} 0)`)}
+  const st=document.createElementNS(sc.namespaceURI,'style');st.textContent=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');sc.prepend(st);
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sc));
+  await img.decode();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.drawImage(img,0,0,W,H-F);c.fillStyle='#fbf1dc';c.fillRect(0,H-F,W,F);c.fillStyle='#4a3a2c';c.textAlign='center';
+  const newest=log.reduce((a,x)=>!a||x.at>a.at?x:a,null),nb=newest&&BIRDS.find(b=>b.id===newest.id);
+  c.font='600 40px Fredoka,Nunito,sans-serif';
+  c.fillText(`My Birdn garden · ${seen} of ${total} ${RNAME[region]} birds · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`,W/2,H-F+85,W-120);
+  if(nb){c.font='700 34px Nunito,sans-serif';c.fillText(`Newest visitor: ${nb.maori}`,W/2,H-F+150,W-120)}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),file=new File([blob],'birdn-postcard.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
+}
 function drawBook(){
   const here=activeBirds(),got=here.filter(b=>times(b.id)),next=goals().find(m=>m.at>got.length);
-  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="jtabs" role="tablist"><button role="tab" id="tbirds" aria-selected="${!jOn}">Birds</button><button role="tab" id="tjournal" aria-selected="${jOn}">Journal</button></div>${jOn?drawJournal():`<div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}${next?` ${next.at-got.length} more species to unlock the ${next.g.name.toLowerCase()}.`:''}</p>
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><span><button id="postcard">Postcard</button><button id="shutbook">Close</button></span></div><div class="jtabs" role="tablist"><button role="tab" id="tbirds" aria-selected="${!jOn}">Birds</button><button role="tab" id="tjournal" aria-selected="${jOn}">Journal</button></div>${jOn?drawJournal():`<div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}${next?` ${next.at-got.length} more species to unlock the ${next.g.name.toLowerCase()}.`:''}</p>
     <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<button class="tile unseen" data-u="${b.id}">${portrait(b)}<small>Not seen yet</small></button>`}).join('')}</div>
     <button class="go back" id="imp">Import from eBird or Merlin</button>`}`;
   $('shutbook').onclick=()=>$('book').close();
+  $('postcard').onclick=()=>postcard(here.length,got.length);
   $('tbirds').onclick=()=>{jOn=false;drawBook()};$('tjournal').onclick=()=>{jOn=true;drawBook()};
   if(jOn){
     $('jprev').onclick=()=>{jMon--;jDay=0;drawBook()};$('jnext').onclick=()=>{jMon++;jDay=0;drawBook()};
