@@ -53,6 +53,8 @@ async def main():
         check('stranger appears within 30 s (day)', bool(f), f)
         if not f: return
         t0 = time.time()
+        r = await g.evaluate("()=>{const r=document.querySelector('#birds > .stranger').getBoundingClientRect();return[r.top,r.bottom,document.querySelector('#top').getBoundingClientRect().bottom,document.querySelector('#foot').getBoundingClientRect().top]}")
+        check('stranger is visible above #foot', r[0] >= r[2] and r[1] <= r[3], r)
         check('stranger is semi-transparent with ?', f[0]['op'] < 1 and f[0]['q'], f)
         check('day stranger is a non-nocturnal regional bird', f[0]['id'] in NZ_BIRDS and f[0]['id'] not in NOCTURNAL, f)
         check('day stranger was not logged before', f[0]['id'] not in LOGGED, f)

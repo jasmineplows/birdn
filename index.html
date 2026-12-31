@@ -1459,12 +1459,13 @@ function strangerStep(){
   if(arranging||shown===today||BIRDS.filter(b=>times(b.id)).length<3)return;
   const night=tod()==='night',list=activeBirds().filter(b=>!times(b.id)&&!!b.night===night);
   if(!list.length)return;
-  const b=pick(list),spots=allSpots().filter(p=>b.spots.includes(p.k)&&!p.sea&&inView(p.x,45)),p=spots.length?pick(spots):{x:cam.x+cam.vw/2,y:b.spots[0]==='ground'?640:320};
+  const R=$('scene').getBoundingClientRect(),py=y=>cam.y+(y-R.top)/R.height*cam.vh,lo=py($('top').getBoundingClientRect().bottom),hi=py($('foot').getBoundingClientRect().top);
+  const b=pick(list),up=Math.max(82,-(b.box?.split(' ')[1]||0))*b.scale+(b.lift||0),spots=allSpots().filter(p=>b.spots.includes(p.k)&&!p.sea&&inView(p.x,45)&&p.y-up>=lo&&p.y+8<=hi),p=spots.length?pick(spots):{x:cam.x+cam.vw/2,y:Math.max(lo+up,Math.min(b.spots[0]==='ground'?640:320,hi-8))};
   try{localStorage.setItem('birdr.stranger',today)}catch{}
   const g=document.createElementNS('http://www.w3.org/2000/svg','g'),open=()=>{
     $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">A stranger!</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>This looks like ${/^[aeiou]/i.test(b.maori.normalize('NFD'))?'an':'a'} ${b.maori}. Seen one outside? Log it and it will stay.</p><button class="go" id="sawit">I saw this bird</button>`;
     $('shut').onclick=()=>$('card').close();
-    $('sawit').onclick=()=>{$('card').close();if(stranger?.g!==g)return;g.remove();stranger=null;record(b.id)};
+    $('sawit').onclick=()=>{$('card').close();g.remove();if(stranger?.g===g)stranger=null;if(!times(b.id))record(b.id)};
     $('card').showModal();
   };
   g.setAttribute('class','bird stranger');g.dataset.id=b.id;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','A stranger! Tap to see who');g.style.opacity='.5';
