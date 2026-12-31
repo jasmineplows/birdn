@@ -55,7 +55,7 @@ button:active{transform:scale(.97)}
 
 #seeds{display:flex;align-items:center;gap:6px;background:var(--paper);min-height:44px;border-radius:22px;padding:6px 14px 6px 10px;font-size:18px;margin-left:auto;margin-right:8px}
 #seeds svg,.price svg{width:20px;height:24px;flex:none}
-#seeds.up{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
+#seeds.bump{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
 .acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1;padding:10px 8px}
 #shopb,#bookb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 16px;font-size:18px}
 #tools{background:var(--paper);border-radius:26px;padding:14px 16px;width:100%;max-width:440px;display:grid;gap:10px}
@@ -1121,7 +1121,7 @@ function arrange(on,it=null){arranging=on;$('stage').classList.toggle('arrange',
 const shoo=it=>birds.forEach(v=>{if(v.spot?.it===it)v.shoo=true});
 $('done').onclick=()=>arrange(false);
 $('away').onclick=()=>{if(!sel)return;sel.on=false;shoo(sel);save();choose(null);drawDecor()};
-function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('up');void $('seeds').offsetWidth;$('seeds').classList.add('up')}}
+function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('bump');void $('seeds').offsetWidth;$('seeds').classList.add('bump')}}
 function drawShop(){
   const bal=Math.max(0,balance());
   $('shopin').innerHTML=`<div class="bar"><h2 id="shoph">Garden shop</h2><button id="shutshop">Close</button></div>
