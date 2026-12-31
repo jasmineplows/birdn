@@ -25,7 +25,7 @@ async def main():
         c = await b.new_context(viewport={'width': 390, 'height': 780}, accept_downloads=True)
         if share:
             await c.add_init_script("""window.__shared=[];navigator.canShare=()=>true;navigator.share=async d=>{window.__shared.push((d.files||[]).map(f=>({type:f.type,size:f.size,name:f.name})));
-              window.__sharedBlob=(d.files||[])[0];};""")
+              const f=(d.files||[])[0];f.arrayBuffer().then(a=>{let s='';for(const x of new Uint8Array(a))s+=String.fromCharCode(x);window.__sharedB64=btoa(s)})};""")
         g = await c.new_page(); g.on('pageerror', lambda e: errs.append(str(e)))
         await g.goto(U, wait_until='domcontentloaded')
         await g.evaluate("s=>{localStorage.setItem('birdr.v1',s);localStorage.setItem('birdr.welcome','1')}", json.dumps(store))
@@ -41,23 +41,21 @@ async def main():
         if not await btn.count():
             return None, 'no Postcard button in the Book'
         path = OUT / f'{name}.png'
+        if share:
+            await btn.first.click(); await g.wait_for_function('window.__sharedB64', timeout=8000)
+            import base64; path.write_bytes(base64.b64decode(await g.evaluate('window.__sharedB64'))); return path, 'share'
         try:
             async with g.expect_download(timeout=8000) as dl:
                 await btn.first.click()
             await (await dl.value).save_as(path)
             return path, 'download'
         except Exception:
-            if share:
-                blob = await g.evaluate("""async()=>{const f=window.__sharedBlob; if(!f) return null; const u=new Uint8Array(await f.arrayBuffer()); let s=''; for(const x of u) s+=String.fromCharCode(x); return btoa(s)}""")
-                if blob:
-                    import base64; path.write_bytes(base64.b64decode(blob)); return path, 'share'
-            return None, 'no download or share'
+            return None, 'no download'
 
     garden = {'sightings': [{'id': 'fantail', 'at': now - D * 3}, {'id': 'tui', 'at': now - D * 2}, {'id': 'kereru', 'at': now - D}],
               'items': [{'i': 'flowers', 'x': 300, 'y': 600, 'on': True}, {'i': 'stones', 'x': 500, 'y': 640, 'on': True}]}
     g = await page(garden)
     await tod(g, 'daytime'); await g.wait_for_timeout(9000)
-    await g.screenshot(path=str(OUT / 'garden-day.png'))
     path, how = await postcard(g, 'day')
     check('Postcard button in Book gives a PNG', path is not None, how)
     today = datetime.date.today()
@@ -73,6 +71,10 @@ async def main():
         # garden content: compare colours of the postcard's upper part with a plain sky; birds/items add non-sky pixels
         rgb = im.convert('RGB'); w, h = im.size
         sky = rgb.getpixel((w // 2, int(h * 0.05)))
+        def is_sky(px): return px[2] > 180 and px[2] > px[0] + 30 and px[1] > px[0]
+        top = [rgb.getpixel((x, y)) for y in range(0, int(h * 0.25), 8) for x in range(0, w, 8)]
+        frac = sum(is_sky(px) for px in top) / len(top)
+        check('daytime postcard shows blue sky in its upper portion', frac > 0.4, round(frac, 2))
         diff = sum(1 for y in range(int(h * 0.3), int(h * 0.8), 6) for x in range(0, w, 6) if sum(abs(a - c) for a, c in zip(rgb.getpixel((x, y)), sky)) > 60)
         check('postcard shows the garden (ground, items, birds)', diff > 200, diff)
     await g.context.close()
@@ -101,10 +103,12 @@ async def main():
     g = await page(garden, share=True)
     await tod(g, 'daytime'); await g.wait_for_timeout(3000)
     path, how = await postcard(g, 'share', share=True)
-    check('uses navigator.share with an image/png file when available', how == 'share' or how == 'download', how)
+    check('uses navigator.share', how == 'share', how)
     if how == 'share':
         shared = await g.evaluate('window.__shared')
         check('shared file is image/png', shared and shared[0] and shared[0][0]['type'] == 'image/png', shared)
+        im = Image.open(path)
+        check('shared PNG is a valid 1080x1350 image', im.format == 'PNG' and im.size == (1080, 1350), (im.format, im.size))
     await g.context.close()
     check('no page errors', not errs, errs)
     await b.close()
