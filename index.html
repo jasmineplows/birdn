@@ -1453,7 +1453,7 @@ function record(id){
 // A passing stranger: once a day, an unlogged bird visits for a minute or so. Tapping it offers to log it.
 let stranger=null;
 function strangerStep(){
-  if(stranger){if(arranging||Date.now()>stranger.end||stranger.b.night!==(tod()==='night')){stranger.g.remove();stranger=null}return}
+  if(stranger){if(arranging||Date.now()>stranger.end||!!stranger.b.night!==(tod()==='night')||times(stranger.b.id)||!activeBirds().includes(stranger.b)){stranger.g.remove();stranger=null}return}
   let shown=0;try{shown=+localStorage.getItem('birdr.stranger')||0}catch{}
   const today=dayKey(Date.now());
   if(arranging||shown===today||BIRDS.filter(b=>times(b.id)).length<3)return;
@@ -1464,10 +1464,10 @@ function strangerStep(){
   const g=document.createElementNS('http://www.w3.org/2000/svg','g'),open=()=>{
     $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">A stranger!</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>This looks like ${/^[aeiou]/i.test(b.maori.normalize('NFD'))?'an':'a'} ${b.maori}. Seen one outside? Log it and it will stay.</p><button class="go" id="sawit">I saw this bird</button>`;
     $('shut').onclick=()=>$('card').close();
-    $('sawit').onclick=()=>{$('card').close();if(stranger?.g===g){g.remove();stranger=null}record(b.id)};
+    $('sawit').onclick=()=>{$('card').close();if(stranger?.g!==g)return;g.remove();stranger=null;record(b.id)};
     $('card').showModal();
   };
-  g.setAttribute('class','bird stranger');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','A stranger! Tap to see who');g.style.opacity='.5';
+  g.setAttribute('class','bird stranger');g.dataset.id=b.id;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','A stranger! Tap to see who');g.style.opacity='.5';
   g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${b.scale})`);
   g.innerHTML=`<circle cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/>${birdArt(b)}<text x="22" y="-60" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28">?</text>`;
   g.onclick=open;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
