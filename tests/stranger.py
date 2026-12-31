@@ -99,7 +99,9 @@ async def main():
         await g.context.close()
 
     async def region():
-        g = await page(LOGGED)
+        # mallard, sparrow and starling exist in NZ and every US region, so log them
+        # to guarantee the stranger is NZ-only and must go on switching to the US.
+        g = await page(LOGGED + ['mallard', 'sparrow', 'starling'])
         if not await wait_stranger(g):
             check('stranger removed on region switch', False, 'no stranger'); return
         await g.evaluate("e=>{e.value='us';e.dispatchEvent(new Event('change'))}", await g.query_selector('#countrySelect'))
