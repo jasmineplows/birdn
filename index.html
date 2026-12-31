@@ -1577,6 +1577,9 @@ function strangerStep(){
   g.innerHTML=`<circle class="halo" cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/>${birdArt(b)}<text x="22" y="-60" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28">?</text>`;
   g.onclick=open;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('birds').append(g);stranger={b,g,end:Date.now()+rnd(60,90)*1000};
+  // The estimate above can be off by a few px; nudge by the rendered rect so it sits fully between #top and #foot.
+  const r=g.getBoundingClientRect(),tb=$('top').getBoundingClientRect().bottom,ft=$('foot').getBoundingClientRect().top,dy=(r.top<tb?tb-r.top:Math.min(0,ft-r.bottom))*cam.vh/R.height;
+  if(dy)g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${(p.y+dy).toFixed(1)}) scale(${b.scale})`);
 }
 function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
