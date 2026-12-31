@@ -41,6 +41,16 @@ async def main():
             box = await g.locator(sel).bounding_box()
             check(f'{sel} is above the bottom inset ({BOTTOM}px)', box is not None and box['y'] + box['height'] <= H - BOTTOM, str(box))
 
+        header_bottom = max([(await g.locator(sel).bounding_box())['y'] + (await g.locator(sel).bounding_box())['height']
+                             for sel in ('#top h1', '#seeds', '#sound', '#time')])
+        await g.evaluate("""() => { document.getElementById('welcome').hidden = false;
+            const t = document.getElementById('toast'); t.textContent = 'Drag to look around, pinch to zoom'; t.classList.add('on'); }""")
+        await g.wait_for_timeout(500)
+        for sel in ('#welcome', '#toast'):
+            box = await g.locator(sel).bounding_box()
+            check(f'{sel} is below the header', box is not None and box['y'] >= header_bottom, f'{box}, header bottom {header_bottom}')
+        await g.evaluate("() => { document.getElementById('welcome').hidden = true; }")
+
         link = g.locator('a[href="https://birdn.netlify.app/privacy.html"]')
         n = await link.count()
         check('Privacy link to https://birdn.netlify.app/privacy.html exists', n >= 1, str(n))
@@ -50,6 +60,9 @@ async def main():
                 await g.wait_for_timeout(300)
             check('Privacy link is reachable (visible, or visible in How to play)', await link.first.is_visible())
             check('Privacy link text says Privacy', 'privacy' in (await link.first.inner_text()).lower(), await link.first.inner_text())
+        if n and await link.first.is_visible():
+            box = await link.first.bounding_box()
+            check(f'Privacy link is above the bottom inset ({BOTTOM}px)', box is not None and box['y'] + box['height'] <= H - BOTTOM, str(box))
         check('no page errors', not errs, str(errs))
         await b.close()
     print(f'{len(passed)} passed, {len(failed)} failed')
