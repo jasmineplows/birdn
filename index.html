@@ -49,13 +49,13 @@ button:active{transform:scale(.97)}
 #quiet{background:var(--paper);border-radius:20px;padding:12px 18px;max-width:320px}
 #quiet b{font:600 19px/1.2 Fredoka,sans-serif;display:block}
 #saw{background:var(--gold);width:100%;max-width:360px;font-size:21px;min-height:60px;border-radius:30px;box-shadow:0 5px 0 #b97a00}
-#toast{position:absolute;top:76px;left:16px;right:16px;margin:auto;width:fit-content;background:var(--paper);border-radius:22px;padding:10px 20px;font:600 19px/1.25 Fredoka,sans-serif;text-align:center;opacity:0;transform:translateY(-12px);transition:.35s;pointer-events:none}
+#toast{position:absolute;top:76px;left:16px;right:16px;margin:auto;width:fit-content;background:var(--paper);border-radius:22px;padding:10px 20px;font:600 19px/1.25 Fredoka,sans-serif;text-align:center;white-space:pre-line;opacity:0;transform:translateY(-12px);transition:.35s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 [hidden]{display:none!important}
 
 #seeds{display:flex;align-items:center;gap:6px;background:var(--paper);min-height:44px;border-radius:22px;padding:6px 14px 6px 10px;font-size:18px;margin-left:auto;margin-right:8px}
 #seeds svg,.price svg{width:20px;height:24px;flex:none}
-#seeds.up{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
+#seeds.bump{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
 .acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1;padding:10px 8px}
 #shopb,#bookb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 16px;font-size:18px}
 #tools{background:var(--paper);border-radius:26px;padding:14px 16px;width:100%;max-width:440px;display:grid;gap:10px}
@@ -224,10 +224,15 @@ h2{font-size:30px;font-weight:600}
 .match svg{width:112px;height:100px;background:#bfe6ee;border-radius:16px}
 .name{font-size:23px;font-weight:600}
 .small{font-size:14px}
+.jtabs{display:flex;gap:8px;margin:8px 0}.jtabs button,.jnav button{min-height:40px;border-radius:20px;background:var(--leaf);padding:0 16px;font:600 15px Fredoka,sans-serif}.jtabs button[aria-selected=true]{background:var(--fern);color:#fff}
+.jnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.jnav button{width:44px;padding:0;font-size:22px}.jnav button:disabled{opacity:.35}
+.jgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}.jday{position:relative;min-height:52px;border-radius:12px;padding:2px;font:600 12px/1.1 Nunito,sans-serif;display:grid;align-content:start;justify-items:center}
+button.jday{background:var(--leaf)}button.jday[aria-pressed=true]{outline:3px solid var(--fern)}.jday svg{width:100%;height:30px;background:#bfe6ee;border-radius:8px}.jday b{position:absolute;right:2px;bottom:2px;background:var(--fern);color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+.jlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.jlist li{display:flex;align-items:center;gap:10px;background:var(--leaf);border-radius:14px;padding:6px 10px}.jlist svg{width:56px;height:40px;background:#bfe6ee;border-radius:8px;flex:none}.jlist button{font:600 16px Fredoka,sans-serif;background:none;text-align:left;padding:0}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--leaf);border-radius:18px;padding:8px 6px 10px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;font:600 15px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
 .tile svg{width:100%;height:76px;background:#bfe6ee;border-radius:12px}.tile small{font:500 13px/1.2 Nunito,sans-serif}
-div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a892!important;stroke:#86a892!important}div.tile svg .up,div.tile svg .lid,div.tile svg .gl,div.tile svg [fill=none]:not(.legs):not(.legs *){display:none}div.tile svg .legs,div.tile svg .legs *{fill:none!important}
+.unseen{color:#45655c}.unseen svg{background:#c3dcc0}.unseen svg *{fill:#86a892!important;stroke:#86a892!important}.unseen svg .up,.unseen svg .lid,.unseen svg .gl,.unseen svg [fill=none]:not(.legs):not(.legs *){display:none}.unseen svg .legs,.unseen svg .legs *{fill:none!important}.hint .tile{width:150px;margin:0 auto}
 .steps{margin:0;padding-left:22px;display:grid;gap:10px}a{color:#0a5c8f;font-weight:700}
 .pickfile{display:grid;place-items:center;background:var(--gold);border-radius:18px;min-height:56px;font:600 19px Fredoka,sans-serif;cursor:pointer;position:relative}
 .pickfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.pickfile:focus-within{outline:3px solid #0b6bcb;outline-offset:3px}
@@ -411,7 +416,7 @@ const BIRDS=[{
     tail:{at:[-17,-21],tilt:10,n:1,d:'M0-4Q-16-7-29-6Q-32 0-29 5Q-14 6 0 4Z',col:()=>'#7a6147'},marks:'<path d="M13-32l2 3 2-3M20-29l2 3 2-3M8-24l2 3 2-3M15-22l2 3 2-3M2-16l2 3 2-3M10-14l2 3 2-3M19-16l2 3 1-3" stroke="#6b4a2d" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',face:'<ellipse cx="12" cy="-37" rx="8" ry="4.500" fill="#f2e3c6"/>'}
 },{
   id:'starling', seeds:20, sci:'Sturnus vulgaris', maori:'Starling', size:[1,0],
-  colours:['black','green','white','yellow'], where:['open','garden','air'], doing:['ground','fly','flower'],
+  colours:['black','white','green','yellow'], where:['open','garden','air'], doing:['ground','fly'],
   tell:'Glossy black with a green and purple shine and tiny pale spots.',
   fact:'Starlings can copy telephones, sirens and even human voices.',
   scale:1.2, flutter:3, flap:.09, spots:['fence','ground','bath'], sign:'sing', call:['ring','♪'],
@@ -1034,10 +1039,10 @@ const SHOP=[
  {id:'bath',name:'Birdbath',cost:0,max:1,own:true,w:108,h:102,at:[132,700],perch:[[-34,-97,'bath']],art:'<g transform="translate(-132 -713)"><path d="M122 640h22l7 66q-18 10-36 0Z" fill="#b9c4c1"/><path d="M136 640h8l7 66q-6 4-13 5Z" fill="#8f9e9c"/><path d="M78 622q54 14 108 0-6 30-54 30t-54-30Z" fill="#ccd6d2"/><path d="M132 652q48 0 54-30-20 6-40 7-2 15-14 23Z" fill="#9dacaa"/><ellipse cx="132" cy="622" rx="54" ry="11" fill="#e4ebe6"/><ellipse cx="132" cy="623" rx="45" ry="7.5" fill="#6cc4da"/><path d="M104 622q14-5 30-3" stroke="#d9f6fb" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'},
  {id:'flax',name:'Harakeke',cost:0,max:1,own:true,w:110,h:178,at:[326,700],perch:[[0,-258,'flax']],get art(){return `<g transform="translate(-338 -704)">${harakeke()}</g>`}},
  {id:'stones',name:'Stepping stones',cost:20,max:3,flat:true,w:74,h:26,at:[240,690],art:'<path d="M-34-4q2-9 14-8t11 9-13 7-12-8ZM-4-12q4-7 14-5t8 9-13 5-9-9ZM14 1q5-8 15-5t6 9-14 5-7-9Z" fill="#7d8c86"/><path d="M-34-6q2-9 14-8t11 9-13 6-12-7ZM-4-14q4-7 14-5t8 9-13 4-9-8ZM14-1q5-8 15-5t6 9-14 4-7-8Z" fill="#c9d2cb"/>'},
- {id:'flowers',name:'Flower patch',cost:30,max:3,w:62,h:40,at:[222,628],art:'<path d="M-28 0Q-24-18-18-24M-14 0Q-12-20-8-32M0 0Q2-16 4-22M12 0Q16-20 16-34M26 0Q26-12 27-22M-28 0q-4-9-8-11 7 1 10 8M20 0q5-10 12-11-7 4-8 11M-8 0q-3-10-8-13" stroke="#3f8a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'+petal(-18,-25,'#f0607a')+petal(-8,-34,'#fff')+petal(4,-23,'#9a6bd6')+petal(16,-36,'#ff8f5a')+petal(27,-23,'#f0607a',.9)},
- {id:'table',name:'Seed table',cost:50,max:1,w:66,h:72,at:[262,646],perch:[[0,-62,'fence']],art:'<path d="M-4 0V-54H4V0Z" fill="#a9774f"/><path d="M0 0V-54H4V0Z" fill="#82573a"/><path d="M-30-62H30L26-52H-26Z" fill="#c99462"/><path d="M-30-62H30V-58H-29Z" fill="#e2b37f"/><path d="M-19-63q4-5 9 0ZM-5-63q6-7 12 0ZM11-63q4-5 9 0Z" fill="#5b4a2e"/>'},
+ {id:'flowers',name:'Flower patch',cost:30,max:3,w:62,h:40,at:[222,628],lure:'nectar',perch:[[0,-34,'flax']],art:'<path d="M-28 0Q-24-18-18-24M-14 0Q-12-20-8-32M0 0Q2-16 4-22M12 0Q16-20 16-34M26 0Q26-12 27-22M-28 0q-4-9-8-11 7 1 10 8M20 0q5-10 12-11-7 4-8 11M-8 0q-3-10-8-13" stroke="#3f8a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'+petal(-18,-25,'#f0607a')+petal(-8,-34,'#fff')+petal(4,-23,'#9a6bd6')+petal(16,-36,'#ff8f5a')+petal(27,-23,'#f0607a',.9)},
+ {id:'table',name:'Seed table',cost:50,max:1,w:66,h:72,at:[262,646],lure:'seed',perch:[[0,-62,'fence']],art:'<path d="M-4 0V-54H4V0Z" fill="#a9774f"/><path d="M0 0V-54H4V0Z" fill="#82573a"/><path d="M-30-62H30L26-52H-26Z" fill="#c99462"/><path d="M-30-62H30V-58H-29Z" fill="#e2b37f"/><path d="M-19-63q4-5 9 0ZM-5-63q6-7 12 0ZM11-63q4-5 9 0Z" fill="#5b4a2e"/>'},
  {id:'lamps',name:'Path light',cost:60,max:2,w:30,h:56,at:[188,664],glow:[0,-40,46],art:'<path d="M-2.500 0V-34H2.500V0Z" fill="#31524c"/><rect x="-9" y="-50" width="18" height="18" rx="4" fill="#f5e6a8"/><path d="M-13-50L0-60L13-50Z" fill="#223b37"/><path d="M-10-32H10V-29H-10Z" fill="#223b37"/>',lit:'<rect x="-9" y="-50" width="18" height="18" rx="4" fill="#ffe08a"/>'},
- {id:'nectar',name:'Nectar feeder',cost:60,max:1,hang:true,w:36,h:60,at:[190,0],perch:[[0,62,'flax']],art:'<path d="M0 0V16" stroke="#3b3029" stroke-width="2"/><path d="M-9 18Q-9 14 0 14T9 18V42H-9Z" fill="#f7a6b4"/><path d="M-9 18Q-9 14 0 14V42H-9Z" fill="#fbc4cd"/><path d="M-14 42H14L10 52H-10Z" fill="#d8394f"/><path d="M-18 60H18" stroke="#8a644a" stroke-width="4" stroke-linecap="round"/><path d="M-9 52V60M9 52V60" stroke="#8a644a" stroke-width="2.500"/>'},
+ {id:'nectar',name:'Nectar feeder',cost:60,max:1,hang:true,w:36,h:60,at:[190,0],lure:'nectar',perch:[[0,62,'flax']],art:'<path d="M0 0V16" stroke="#3b3029" stroke-width="2"/><path d="M-9 18Q-9 14 0 14T9 18V42H-9Z" fill="#f7a6b4"/><path d="M-9 18Q-9 14 0 14V42H-9Z" fill="#fbc4cd"/><path d="M-14 42H14L10 52H-10Z" fill="#d8394f"/><path d="M-18 60H18" stroke="#8a644a" stroke-width="4" stroke-linecap="round"/><path d="M-9 52V60M9 52V60" stroke="#8a644a" stroke-width="2.500"/>'},
  {id:'gnome',name:'Garden gnome',cost:70,max:1,w:40,h:66,at:[306,690],perch:[[-1,-62,'gnome']],art:'<path d="M-15-5q0-7 8-7t6 9q-6 5-14 3ZM15-5q0-7-8-7t-6 9q6 5 14 3Z" fill="#4a352a"/><path d="M-15-8Q-18-34 0-35T15-8Q0-2-15-8Z" fill="#2f72b8"/><path d="M4-35Q17-30 15-8Q10-6 5-5.500Q10-20 4-35Z" fill="#23588f"/><path d="M-15-14Q0-9 15-14V-18Q0-13-15-18Z" fill="#4a352a"/><circle cy="-36" r="10" fill="#f3bd98"/><path d="M-11-35Q-11-14 0-13T11-35Q6-30 0-31T-11-35Z" fill="#fff"/><circle cy="-33.500" r="3.400" fill="#e89a78"/><circle cx="-4.500" cy="-38" r="1.400"/><circle cx="4.500" cy="-38" r="1.400"/><path d="M-13-41Q-8-58-1-65Q8-56 13-41Q0-46-13-41Z" fill="#d8394f"/>'},
  {id:'lights',name:'Fairy lights',cost:80,max:1,fixed:true,w:100,h:30,at:[0,0],strung:true,art:'<path d="M-46-22Q-23 6 0-18T46-22" stroke="#31524c" stroke-width="2" fill="none"/><circle cx="-34" cy="-9" r="5" fill="#ff8f5a"/><circle cx="-14" cy="-8" r="5" fill="#ffe27a"/><circle cx="10" cy="-18" r="5" fill="#7fd0e8"/><circle cx="32" cy="-18" r="5" fill="#f58aa5"/>'},
  {id:'bench',name:'Garden bench',cost:90,max:1,w:96,h:56,at:[226,612],perch:[[-24,-50,'fence'],[34,-50,'gnome']],art:'<path d="M-38 0V-48M38 0V-48" stroke="#2c5c66" stroke-width="6" stroke-linecap="round"/><path d="M-44-46H44M-44-35H44" stroke="#4a94a3" stroke-width="8" stroke-linecap="round"/><path d="M-46-20H46" stroke="#5fb0bf" stroke-width="9" stroke-linecap="round"/><path d="M-46-15H46" stroke="#2c5c66" stroke-width="3" stroke-linecap="round"/><path d="M-30 4V-14M30 4V-14" stroke="#2c5c66" stroke-width="5" stroke-linecap="round"/>'},
@@ -1056,8 +1061,15 @@ const SHOP=[
  {id:'stream',name:'Stream and bridge',cost:300,max:1,fixed:true,w:150,h:90,at:[0,0],show:560,note:'A stream runs through the garden now',perch:[[452,622,'ground'],[590,706,'ground'],[478,632,'fence'],[560,632,'fence']],art:'<path d="M-30-84Q10-64-24-44T10 4H62Q40-24 20-40T4-84Z" fill="#4fb0cf"/><path d="M-12-78Q10-60-4-44T30-4" stroke="#c8f0f8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-58-30Q0-66 58-30" stroke="#b9794a" stroke-width="12" fill="none"/><path d="M-58-48Q0-84 58-48M-50-50V-34M-18-62V-46M18-62V-46M50-50V-34" stroke="#8d5a35" stroke-width="5" fill="none" stroke-linecap="round"/>'},
  {id:'treehouse',name:'Treehouse',cost:400,max:1,w:170,h:236,at:[270,606],perch:[[0,-196,'tree'],[-62,-122,'tree'],[66,-122,'tree']],glow:[2,-146,60],art:'<path d="M-66-150Q-104-176-74-204Q-76-240-30-232Q0-256 34-232Q80-238 76-202Q104-172 66-150Z" fill="#3f8a4e"/><path d="M-66-176Q-70-222-28-222Q0-244 30-224Q-16-216-30-196Q-48-190-66-176Z" fill="#63ad5c"/><path d="M-18 0Q-10-50-14-112H16Q12-50 22 0Z" fill="#8a644a"/><path d="M4-112H16Q12-50 22 0H8Q4-50 4-112Z" fill="#68472f"/><path d="M-12-70L-58-112M14-74L58-112" stroke="#68472f" stroke-width="9" stroke-linecap="round"/><path d="M-38-120V-166H42V-120Z" fill="#d9a566"/><path d="M-38-154H42M-38-142H42M-38-131H42" stroke="#b9854a" stroke-width="2"/><path d="M-50-162L2-196L54-162Z" fill="#c8453b"/><path d="M2-196L54-162H20Z" fill="#a23329"/><path d="M-8-156H12V-136H-8Z" fill="#8fcbe0" stroke="#fff" stroke-width="3"/><path d="M-76-120H80V-110H-76Z" fill="#a9774f"/><path d="M-72-120V-138M-50-120V-138M52-120V-138M76-120V-138M-76-138H-46M48-138H80" stroke="#a9774f" stroke-width="4" stroke-linecap="round"/><path d="M34-110L46 0M50-110L62 0M36-90H53M38-70H55M40-50H57M43-30H60M45-12H61" stroke="#c99462" stroke-width="4" stroke-linecap="round"/>',lit:'<path d="M-8-156H12V-136H-8Z" fill="#ffe08a" stroke="#f2e3c6" stroke-width="3"/>'},
  {id:'beach',name:'The beach',cost:500,max:1,fixed:true,land:true,w:150,h:90,at:[0,0],show:1480,note:'The beach is open! Water birds love it here',perch:[[1462,553,'fence',1],[1556,553,'fence',1],[1650,553,'fence',1],[1882,571,'fence',1],[1946,597,'fence',1],[1376,665,'fence',1],[1300,700,'ground',1],[1470,676,'ground',1],[1580,690,'ground',1],[1690,652,'ground',1],[1790,694,'ground',1]],art:'<rect x="-75" y="-84" width="150" height="92" fill="#bfe9f2"/><path d="M-75-50H75V8H-75Z" fill="#3fa7c9"/><path d="M-75-16Q-30-32 10-22T75-26V8H-75Z" fill="#f3dfae"/><path d="M-75-16Q-30-32 10-22T75-26" stroke="#fff" stroke-width="5" fill="none"/><path d="M30-10V-46" stroke="#a9774f" stroke-width="4"/><path d="M4-44Q30-74 56-44Z" fill="#e2574c"/><path d="M20-44Q30-74 40-44Z" fill="#fff"/><circle cx="-48" cy="-68" r="8" fill="#ffe27a"/>'},
- {id:'statue',name:'Golden kererū',cost:600,max:1,w:74,h:116,at:[250,650],perch:[[11,-113,'fence']],art:'<path d="M-32 0H32L28-14H-28ZM-24-14H24V-46H-24Z" fill="#d7dedb"/><path d="M6-14H24V-46H6ZM10 0H32L28-14H10Z" fill="#b1bfba"/><path d="M-28-46H28V-54H-28Z" fill="#eef2ef"/><path d="M-14-30H14" stroke="#e0a51e" stroke-width="7" stroke-linecap="round"/><path d="M-36-76L-20-82C-18-104 2-110 8-100C10-114 26-114 27-101L34-97L27-95C32-74 18-60 2-60V-54H-4V-60C-16-62-20-68-22-74Z" fill="#f6bd2b"/><path d="M27-95C32-74 18-60 2-60Q-10-61-17-67Q14-66 20-95Z" fill="#d8941a"/><path d="M-14-84Q-4-96 6-92Q0-74-18-76Z" fill="#ffd968"/><circle cx="19" cy="-102" r="2.200" fill="#6b4708"/><path d="M-30-98l2-6 2 6 6 2-6 2-2 6-2-6-6-2ZM38-76l1.500-5 1.500 5 5 1.500-5 1.500-1.500 5-1.500-5-5-1.500Z" fill="#fff3b8"/>'}];
+ {id:'statue',name:'Golden kererū',cost:600,max:1,w:74,h:116,at:[250,650],perch:[[11,-113,'fence']],art:'<path d="M-32 0H32L28-14H-28ZM-24-14H24V-46H-24Z" fill="#d7dedb"/><path d="M6-14H24V-46H6ZM10 0H32L28-14H10Z" fill="#b1bfba"/><path d="M-28-46H28V-54H-28Z" fill="#eef2ef"/><path d="M-14-30H14" stroke="#e0a51e" stroke-width="7" stroke-linecap="round"/><path d="M-36-76L-20-82C-18-104 2-110 8-100C10-114 26-114 27-101L34-97L27-95C32-74 18-60 2-60V-54H-4V-60C-16-62-20-68-22-74Z" fill="#f6bd2b"/><path d="M27-95C32-74 18-60 2-60Q-10-61-17-67Q14-66 20-95Z" fill="#d8941a"/><path d="M-14-84Q-4-96 6-92Q0-74-18-76Z" fill="#ffd968"/><circle cx="19" cy="-102" r="2.200" fill="#6b4708"/><path d="M-30-98l2-6 2 6 6 2-6 2-2 6-2-6-6-2ZM38-76l1.500-5 1.500 5 5 1.500-5 1.500-1.500 5-1.500-5-5-1.500Z" fill="#fff3b8"/>'},
+ // Book milestones: `reward` is the species count that unlocks it (0 = every species in the region). Never sold.
+ {id:'sapling',name:'Pōhutukawa sapling',cost:0,max:1,reward:5,w:60,h:90,at:[250,650],art:'<path d="M-2 0Q0-30-2-52H3Q2-30 4 0Z" fill="#7a5a44"/><circle cx="-12" cy="-58" r="16" fill="#3f8a4e"/><circle cx="10" cy="-62" r="17" fill="#63ad5c"/><circle cx="0" cy="-76" r="14" fill="#3f8a4e"/><g fill="#d8394f"><circle cx="-14" cy="-64" r="4"/><circle cx="12" cy="-70" r="4"/><circle cx="2" cy="-82" r="4"/><circle cx="6" cy="-56" r="3.500"/></g>'},
+ {id:'pou',name:'Carved pou',cost:0,max:1,reward:10,w:44,h:110,at:[250,650],art:'<path d="M-14 0V-92Q0-110 14-92V0Z" fill="#8a5a3a"/><path d="M4 0V-98Q10-98 14-92V0Z" fill="#6c4329"/><circle cx="-5" cy="-76" r="5" fill="#f3e2c4"/><circle cx="6" cy="-76" r="5" fill="#f3e2c4"/><circle cx="-5" cy="-76" r="2" fill="#2c1d12"/><circle cx="6" cy="-76" r="2" fill="#2c1d12"/><path d="M-8-62Q0-54 8-62M-8-48Q0-40 8-48M-8-34Q0-26 8-34" stroke="#2c1d12" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ {id:'gbath',name:'Golden birdbath',cost:0,max:1,reward:20,w:108,h:102,at:[250,670],perch:[[-4,-97,'bath']],art:'<path d="M-10-62h20l7 62h-34Z" fill="#d9a722"/><path d="M-4-62h14l7 62h-8Z" fill="#b8860b"/><path d="M-48-76q48 14 96 0-6 28-48 28t-48-28Z" fill="#f2c94c"/><ellipse cy="-76" rx="48" ry="8" fill="#5fbbd6"/><ellipse cy="-76" rx="48" ry="8" fill="none" stroke="#fde28a" stroke-width="3"/>'},
+ {id:'vane',name:'Bird weathervane',cost:0,max:1,reward:35,w:70,h:130,at:[250,650],perch:[[0,-126,'fence']],art:'<path d="M-2 0V-100H2V0Z" fill="#31524c"/><path d="M-30-70H30M0-70V-84" stroke="#31524c" stroke-width="3"/><path d="M-22-108Q-8-122 6-112L22-120L16-104Q8-94-8-96Z" fill="#c8453b"/><circle cx="-14" cy="-108" r="2" fill="#fff"/><path d="M-22-108L-32-110L-24-104Z" fill="#e2b37f"/>'},
+ {id:'lantern',name:'Golden lantern',cost:0,max:1,reward:0,w:44,h:100,at:[250,650],glow:[0,-66,50],art:'<path d="M-2 0V-48H2V0Z" fill="#31524c"/><rect x="-14" y="-82" width="28" height="34" rx="6" fill="#f2c94c"/><path d="M-18-82L0-98L18-82Z" fill="#b8860b"/><rect x="-8" y="-76" width="16" height="22" rx="3" fill="#fff3b8"/>',lit:'<rect x="-8" y="-76" width="16" height="22" rx="3" fill="#ffe08a"/>'}];
 const WORMS='<g fill="#9ff5ee">'+Array.from({length:46},(_,i)=>{const far=i%2,x=14+(i*53)%186,y=100+(i*37)%96,X=far?1200-x:x,h=8+i%5*5;return`<g class="worm" style="animation-delay:${-(i%7)*.6}s"><path d="M${X} ${y}v${h}" stroke="#9ff5ee" stroke-opacity=".4"/><circle cx="${X}" cy="${y+h}" r="2.400"/><circle cx="${X}" cy="${y+h}" r="6" opacity=".25"/></g>`}).join('')+'</g>';
+const LURE={nectar:{what:'nectar birds',ids:['tui','korimako','hihi','annashummingbird','rthummingbird']},seed:{what:'seed eaters',ids:['sparrow','goldfinch','tauhou','housefinch','amgoldfinch','songsparrow','junco']}};
 const good=id=>SHOP.find(g=>g.id===id), SEED='<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C17 9 19 23 10 23S3 9 10 1Z" fill="#4a3a2c"/><path d="M10 4Q7 13 8.500 21M11 4Q14 13 12.500 21" stroke="#f3e2c4" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
 // Each sighting keeps the seeds it earned: full value the first time, a quarter the first time on
 // any later day, 2 after that. The first import is a flat gift and its birds go in `past`.
@@ -1125,21 +1137,23 @@ function arrange(on,it=null){arranging=on;drawToday();$('stage').classList.toggl
 const shoo=it=>birds.forEach(v=>{if(v.spot?.it===it)v.shoo=true});
 $('done').onclick=()=>arrange(false);
 $('away').onclick=()=>{if(!sel)return;sel.on=false;shoo(sel);save();choose(null);drawDecor()};
-function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('up');void $('seeds').offsetWidth;$('seeds').classList.add('up')}}
+function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('bump');void $('seeds').offsetWidth;$('seeds').classList.add('bump')}}
 function drawShop(){
   const bal=Math.max(0,balance());
   $('shopin').innerHTML=`<div class="bar"><h2 id="shoph">Garden shop</h2><button id="shutshop">Close</button></div>
     <p>You have <b>${bal} seeds</b>. Log birds to earn more: a new species is worth the most, and seeing it again on another day earns a quarter of that.</p>
     ${items.some(it=>it.on&&!good(it.i).fixed)?'<button class="go back" id="arr">Arrange my garden</button>':''}
-    <div class="goods">${SHOP.filter(g=>!g.own||items.some(it=>it.i===g.id&&!it.on)).sort((a,b)=>a.cost-b.cost).map((g,n,all)=>{
+    <div class="goods">${SHOP.filter(g=>g.reward==null&&(!g.own||items.some(it=>it.i===g.id&&!it.on))).sort((a,b)=>a.cost-b.cost).map((g,n,all)=>{
       const part=g.cost<100?'Little things':g.cost<300?'Bigger things':'Worth saving for',was=n&&all[n-1].cost,head=!n||part!==(was<100?'Little things':was<300?'Bigger things':'Worth saving for')?`<h3>${part}</h3>`:'';
+      return head+card(g)}).join('')}${won.length?'<h3>Rewards</h3>':''}${SHOP.filter(g=>won.includes(g.id)).map(card).join('')}</div>`;
+  function card(g){
       const own=items.filter(it=>it.i===g.id),off=own.find(it=>!it.on),vh=Math.max(g.h+16,70),full=own.length>=g.max;
       const act=off?`<button class="back" data-put="${g.id}">Put back out</button>`:full?(g.land?`<button class="back" data-go="${g.id}">Go there</button>`:g.fixed?`<button class="back" data-off="${g.id}">Put away</button>`:'<p class="small"><b>In your garden</b></p>'):`<button class="price" data-buy="${g.id}" ${bal<g.cost?'disabled':''} aria-label="Buy ${g.name} for ${g.cost} seeds">${SEED}${g.cost}</button>`;
-      const vw=Math.max(120,g.w+16);return `${head}<div class="good"><svg class="pic" viewBox="${-vw/2} ${g.hang?-6:-vh+12} ${vw} ${vh}" aria-hidden="true">${g.art}</svg><p class="name">${g.name}</p>${g.max>1?`<p class="small">${own.length} of ${g.max} owned</p>`:''}${act}</div>`}).join('')}</div>`;
+      const vw=Math.max(120,g.w+16);return `<div class="good"><svg class="pic" viewBox="${-vw/2} ${g.hang?-6:-vh+12} ${vw} ${vh}" aria-hidden="true">${g.art}</svg><p class="name">${g.name}</p>${g.max>1?`<p class="small">${own.length} of ${g.max} owned</p>`:''}${g.lure?`<p class="small">Attracts ${LURE[g.lure].what}</p>`:''}${act}</div>`}
   const on=(q,f)=>$('shopin').querySelectorAll(q).forEach(x=>x.onclick=()=>f(x));
   $('shutshop').onclick=()=>$('shop').close();
   if($('arr'))$('arr').onclick=()=>{$('shop').close();arrange(true)};
-  on('[data-buy]',x=>{const g=good(x.dataset.buy);if(balance()<g.cost)return;const n=items.filter(it=>it.i===g.id).length,it=settle({i:g.id,x:g.hang?(cam.x+cam.vw/2>WIDE/2?1010:190):cam.x+cam.vw/2+g.at[0]-226+n*34,y:g.at[1]-n*22,on:true});items.push(it);placed(it)});
+  on('[data-buy]',x=>{const g=good(x.dataset.buy);if(balance()<g.cost||g.reward!=null&&!won.includes(g.id))return;const n=items.filter(it=>it.i===g.id).length,it=settle({i:g.id,x:g.hang?(cam.x+cam.vw/2>WIDE/2?1010:190):cam.x+cam.vw/2+g.at[0]-226+n*34,y:g.at[1]-n*22,on:true});items.push(it);placed(it)});
   on('[data-put]',x=>{const it=items.find(o=>o.i===x.dataset.put&&!o.on);it.on=true;placed(it)});
   on('[data-go]',x=>{$('shop').close();glide(good(x.dataset.go).show-cam.vw/2)});
   on('[data-off]',x=>{const it=items.find(o=>o.i===x.dataset.off);it.on=false;shoo(it);save();drawDecor();drawShop()});
@@ -1208,10 +1222,17 @@ let preview=null, birds=[];
 const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'dawn':h<18?'day':'dusk'};
 const tod=()=>preview||clock();
 const KEY='birdr.v1';
-let log=[],challengeDone=0;
-try{const j=JSON.parse(localStorage.getItem(KEY));if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(Number.isInteger(j?.challengeDone))challengeDone=j.challengeDone;if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,past,challengeDone,sightings:log,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+let log=[],last=0,days=1,back=null,challengeDone=0, won=[]; // won: milestone rewards unlocked so far (kept even if sightings are later removed)
+try{const j=JSON.parse(localStorage.getItem(KEY));last=j?.last>0?j.last:0;days=j?.days>0?Math.floor(j.days):0;if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Number.isInteger(j?.challengeDone))challengeDone=j.challengeDone;if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.rewards))won=j.rewards.filter(id=>good(id)?.reward!=null);{const today=dayKey(Date.now()),ds=new Set(log.map(s=>dayKey(s.at))),prev=last||Math.max(0,...ds);if((log.length||since>0)&&prev&&prev<today){days=(days||ds.size)+1;back=[...new Map(log.slice().reverse().map(s=>[s.id,s])).keys()].slice(0,3)}else days=days||ds.size||1;last=today}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,last,days,past,sightings:log,rewards:won,challengeDone,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
 const seen=id=>log.filter(s=>s.id===id);
+const speciesSeen=()=>activeBirds().filter(b=>times(b.id)).length;
+const goals=()=>{const n=activeBirds().length;return SHOP.filter(g=>g.reward!=null).map(g=>({g,at:g.reward||n})).filter(m=>m.at<=n).sort((a,b)=>a.at-b.at)};
+function claim(quiet){ // unlock any milestone reward reached; the toast waits so it doesn't hide the sighting toast
+  const c=speciesSeen(),got=goals().filter(m=>c>=m.at&&!won.includes(m.g.id));
+  if(!got.length)return;won.push(...got.map(m=>m.g.id));const kept=save();
+  if(!quiet&&kept)setTimeout(toast,2600,`Milestone: ${c} species! You unlocked the ${got.map(m=>m.g.name.toLowerCase()).join(' and the ')}. Find it in the shop's Rewards`);
+}
 
 class Visitor{
   constructor(b,close){
@@ -1242,10 +1263,11 @@ class Visitor{
     const room=p=>Math.min(9,...birds.filter(v=>v!==this&&v.spot).map(v=>near(v.spot,p)));
     const all=allSpots().filter(p=>(!p.sea||this.close||this.b.where.includes('water'))&&(this.b.spots.includes(p.k)||p.k==='gnome'&&this.b.id==='fantail')&&p!==this.spot),free=all.filter(p=>room(p)>=1);
     if(!free.length&&this.spot&&!this.shoo)return;
+    const liked=this.spot?[]:allSpots().filter(p=>p.it&&LURE[good(p.it.i).lure]?.ids.includes(this.b.id)&&room(p)>=1);
     this.shoo=false;this.flying=true;
     const mid=cam.x+cam.vw/2,by=x=>(p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x);
     const local=this.close?free.filter(p=>inView(p.x,45)):free.filter(p=>Math.abs(p.x-this.x)<(this.spot?330:640)); // new arrivals come into view, others potter about nearby
-    this.spot=local.length?pick(local):free.length?free.sort(by(this.close?mid:this.x))[0]:all.sort((p,q)=>room(q)-room(p))[0];this.close=false;
+    this.spot=liked.length?pick(liked):local.length?pick(local):free.length?free.sort(by(this.close?mid:this.x))[0]:all.sort((p,q)=>room(q)-room(p))[0];this.close=false;
     await this.go(this.spot.x,this.spot.y);this.flying=false;
     if(this.x!==this.spot.x||this.y!==this.spot.y){this.x=this.spot.x;this.y=this.spot.y;this.draw()}
   }
@@ -1316,11 +1338,11 @@ $('time').onclick=()=>{const o=[null,'dawn','day','dusk','night'];preview=o[(o.i
 let welcomed=true;
 try{welcomed=!!localStorage.getItem('birdr.welcome')}catch{}
 const quiet=()=>{const fresh=log.length===0&&!(since>0);$('welcome').hidden=!fresh||welcomed||arranging;$('quiet').hidden=!fresh||arranging||!$('welcome').hidden};
-let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
+let tt;function toast(s,ms=4200){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms)}
 
 /* ---------- 5. Logging and the bird card ---------- */
 let step=0,ans={};
-const matchCard=(b,i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
+const matchCard=(b,i,best)=>`<div class="match">${portrait(b)}<div>${best===true?'<p class="small"><strong>Best match</strong></p>':''}<p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function drawSearch(){
   const q=$('birdSearch').value,key=plain(q.trim());
@@ -1354,7 +1376,7 @@ function drawLog(){
     const m=ans.all?activeBirds().map(b=>({b})):matches(ans);
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
       (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${activeBirds().map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
-      m.map(({b},i)=>matchCard(b,i)).join(''))+
+      m.map(({b},i)=>matchCard(b,i,i===0&&m.length>1&&m[0].s-m[1].s>=.1)).join(''))+
       (m.length?'':'<p>None of the birds in Birdn fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
@@ -1382,7 +1404,7 @@ setInterval(drawToday,6e4);
 function record(id){
   const b=BIRDS.find(x=>x.id===id),first=!times(id),bonus=todaysBird()?.id===id&&challengeDone!==dayKey(Date.now()),won=worth(id,Date.now())+(bonus?30:0);
   if(bonus)challengeDone=dayKey(Date.now());
-  log.push({id,at:Date.now(),v:won});purse(true);const kept=save();$('log').close();quiet();
+  log.push({id,at:Date.now(),v:won});purse(true);const kept=save();claim();$('log').close();quiet();
   const same=birds.filter(v=>v.b===b);
   const others=birds.filter(v=>v.b!==b);if(birds.length>=most()&&same.length<2&&others.length)others[0].gone=true;
   if(same.length<2)visit(b,true);else{same[0].greet=true;reveal(same[0].x)}
@@ -1398,6 +1420,13 @@ function showCard(b){
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
+const SIZEW=['sparrow-sized','blackbird-sized','pigeon-sized','bigger than pigeon-sized'],WHEREW={garden:'in gardens',bush:'in the bush',open:'on open grass',water:'near water or the coast',air:'in the air',tree:'in trees'};
+function showHint(b){
+  const how=[`${b.size[0]<3?'About ':''}${SIZEW[b.size[0]]}`,`Look ${b.where.slice(0,2).map(w=>WHEREW[w]).join(' or ')}`,b.night&&'Comes out at night'].filter(Boolean).join(' · ');
+  $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">Not seen yet</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>${how}</p><p><b>Worth ${worth(b.id,Date.now())} seeds the first time</b></p>`;
+  $('shut').onclick=()=>$('card').close();
+  if(!$('card').open)$('card').showModal();
+}
 const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(b.regions.includes(region)?Math.min(2,times(b.id)):0).forEach(v=>v.gone=true)};
 
 /* ---------- 6. Bird book, and the region picker (welcome card and Book stay in sync) ---------- */
@@ -1411,25 +1440,48 @@ function syncRegion(){
 function setRegion(r){
   if(!REGIONS.includes(r)||r===region)return;
   region=r;if(isUS())lastUs=r;
-  save();syncRegion();drawToday();scenery();light();drawDecor();thin();if($('book').open)drawBook();
+  save();syncRegion();drawToday();scenery();light();drawDecor();thin();if($('book').open)drawBook();claim();
   if($('welcome').hidden)toast(isUS()?`Now showing ${RNAME[r]} birds`:'Now showing New Zealand birds');
 }
 $('countrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
 $('usRegionSelect').onchange=e=>setRegion(e.target.value);
 syncRegion();
+let jOn=false,jMon=0,jDay=0; // Journal tab showing? month shown (year*12+month)? day picked (YYYYMMDD)?
+const jDays=()=>{const m={};for(const s of log)(m[dayKey(s.at)]??=[]).push({b:BIRDS.find(b=>b.id===s.id),s});for(const[id,a]of Object.entries(past))for(const k of a)(m[k]??=[]).push({b:BIRDS.find(b=>b.id===id)});return m};
+function drawJournal(){
+  const days=jDays(),keys=Object.keys(days),loc=isUS()?'en-US':'en-NZ',now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  if(!jMon)jMon=cur;
+  const spp=k=>new Set(days[k].map(e=>e.b.id)).size,best=keys.reduce((a,k)=>!a||spp(k)>spp(a)?k:a,0);
+  const first=new Date(Math.floor(jMon/12),jMon%12,1),pad=(first.getDay()+6)%7,len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const cell=d=>{const k=first.getFullYear()*1e4+(first.getMonth()+1)*100+d,e=days[k];
+    return e?`<button class="jday" data-day="${k}" aria-pressed="${k===jDay}">${d}${portrait(e[0].b)}${e.length>1?`<b>+${e.length-1}</b>`:''}</button>`:`<div class="jday" data-day="${k}">${d}</div>`};
+  const list=days[jDay]||[];
+  return `<p>${keys.length?`${keys.length} birding day${keys.length>1?'s':''} · best day: ${spp(best)} species (${keyDate(best).toLocaleDateString(loc,{day:'numeric',month:'short'})})`:'No birding days yet — log a bird outside and your outings will appear here.'}</p>
+  <div class="jnav"><button id="jprev" aria-label="Previous month">‹</button><b>${first.toLocaleDateString(loc,{month:'long',year:'numeric'})}</b><button id="jnext" aria-label="Next month"${jMon>=cur?' disabled':''}>›</button></div>
+  <div class="jgrid">${['M','T','W','T','F','S','S'].map(d=>`<span aria-hidden="true">${d}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div>
+  ${list.length?`<ul class="jlist">${list.map(({b,s})=>`<li>${portrait(b)}<div><button data-c="${b.id}">${b.maori}</button><br><small>${s?`${new Date(s.at).toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'})} · +${s.v} seeds`:'Imported from eBird'}</small></div></li>`).join('')}</ul>`:''}`;
+}
 function drawBook(){
-  const here=activeBirds(),got=here.filter(b=>times(b.id));
-  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}</p>
-    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
-    <button class="go back" id="imp">Import from eBird or Merlin</button>`;
-  $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
-  $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
-  $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
-  $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  const here=activeBirds(),got=here.filter(b=>times(b.id)),next=goals().find(m=>m.at>got.length);
+  $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="jtabs" role="tablist"><button role="tab" id="tbirds" aria-selected="${!jOn}">Birds</button><button role="tab" id="tjournal" aria-selected="${jOn}">Journal</button></div>${jOn?drawJournal():`<div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}${next?` ${next.at-got.length} more species to unlock the ${next.g.name.toLowerCase()}.`:''}</p>
+    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<button class="tile unseen" data-u="${b.id}">${portrait(b)}<small>Not seen yet</small></button>`}).join('')}</div>
+    <button class="go back" id="imp">Import from eBird or Merlin</button>`}`;
+  $('shutbook').onclick=()=>$('book').close();
+  $('tbirds').onclick=()=>{jOn=false;drawBook()};$('tjournal').onclick=()=>{jOn=true;drawBook()};
+  if(jOn){
+    $('jprev').onclick=()=>{jMon--;jDay=0;drawBook()};$('jnext').onclick=()=>{jMon++;jDay=0;drawBook()};
+    $('bookin').querySelectorAll('button[data-day]').forEach(x=>x.onclick=()=>{jDay=+x.dataset.day;drawBook()});
+  }else{
+    $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
+    $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
+    $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
+    $('bookin').querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>showHint(BIRDS.find(b=>b.id===x.dataset.u)));
+    $('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  }
   $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
 }
 drawToday();
-$('bookb').onclick=()=>{drawBook();$('book').showModal();$('book').scrollTop=0};
+$('bookb').onclick=()=>{jOn=false;jMon=jDay=0;drawBook();$('book').showModal();$('book').scrollTop=0};
 
 /* ---------- 7. Import from an eBird export. The file is read here and never leaves the phone. ---------- */
 function rows(t){ // CSV with quoted fields, which may hold commas and line breaks
@@ -1522,7 +1574,7 @@ function review(r){
   if($('doit'))$('doit').onclick=()=>{
     for(const[id,a]of Object.entries(p.toPast))(past[id]??=[]).push(...a);
     log.push(...p.toLog);if(p.first)since=p.now;
-    const kept=save();purse(true);quiet();$('bring').close();nextAt=0;
+    const kept=save();claim();purse(true);quiet();$('bring').close();nextAt=0;
     toast(!kept?"Your birds are here, but this browser won't save them":`${p.fresh.length?`${p.fresh.length} new ${p.fresh.length>1?'birds are':'bird is'} on the way`:`${p.count} sighting${p.count>1?'s':''} added`}. +${p.seeds} seeds`);
   };
 }
@@ -1556,10 +1608,11 @@ $('howx').onclick=()=>$('how').close();
 $('btnFeedback').onclick=()=>{drawFeedback();$('fb').showModal()};
 
 for(const g of SHOP)if(g.own&&!items.some(it=>it.i===g.id))items.unshift(settle({i:g.id,x:g.at[0],y:g.at[1],on:true}));
-scenery();light();quiet();drawDecor();purse();
+claim(true);scenery();light();quiet();drawDecor();purse();
 centre();if(cam.vh<800){cam.y=800-cam.vh;look()}
 setInterval(()=>{tend();light();edges()},1000);tend();
 try{if(!localStorage.getItem('birdr.tip')){localStorage.setItem('birdr.tip','1');toast('Drag to look around, pinch to zoom')}}catch{}
+if(back){save();toast(`Welcome back! Your birds missed you. See one again today for bonus seeds.\n${back.map(id=>{const b=BIRDS.find(x=>x.id===id);return `${b.maori} is worth +${value(b,1,false)} today`}).join('\n')}\nDay ${days} in the garden`,9000)}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({open:$('log').open,step,ans,preview}));
 const resume=d=>{if(!d)return;preview=d.preview??null;light();if(d.open){step=d.step;ans=d.ans;drawLog();$('log').showModal()}};
