@@ -1633,7 +1633,7 @@ function drawFeedback(){
   $('fbform').onsubmit=async e=>{
     e.preventDefault();const form=e.target;
     try{
-      const res=await fetch(location.origin==='https://birdn.netlify.app'?'/':'https://birdn.netlify.app/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+      const res=await fetch(location.origin==='https://birdn.netlify.app'?'/':location.origin==='http://localhost'?'https://birdn.netlify.app/index.html':'https://birdn.netlify.app/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
       if(!res.ok)throw 0;
       $('fbin').innerHTML='<h2 id="fbh">Thank you!</h2><p>Your feedback was sent.</p><button class="go" id="fbdone">Close</button>';
       $('fbdone').onclick=()=>$('fb').close();
