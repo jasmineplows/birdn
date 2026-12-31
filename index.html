@@ -31,6 +31,7 @@ button:active{transform:scale(.97)}
 #top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;pointer-events:none}
 #top>*{pointer-events:auto}
 #top h1{font-size:32px;font-weight:600;color:#fff;text-shadow:0 2px 0 #12352f88,0 0 12px #12352f66}
+#sound{background:#12352fd9;color:#fff;font-size:18px;width:44px;min-height:44px;border-radius:22px;margin-right:8px;padding:0}
 #time{background:#12352fd9;color:#fff;font-size:14px;min-height:44px;border-radius:22px}
 #btnFeedback,#btnHow{background:var(--paper);color:var(--fern);font-size:14px;min-height:44px;border-radius:22px;padding:6px 16px}
 #more{display:flex;gap:10px;width:100%;max-width:440px}
@@ -181,7 +182,7 @@ button:active{transform:scale(.97)}
   </svg>
   <button class="edge" id="goL" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10L10 18"/></svg><span></span></button>
   <button class="edge" id="goR" hidden><span></span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></button>
-  <header id="top"><h1>Birdn</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="time" aria-label="Preview another time of day">Now</button></header>
+  <header id="top"><h1>Birdn</h1><button id="seeds" aria-label="Open the garden shop"></button><button id="sound" aria-label="Garden bird sound" aria-pressed="false">🔇</button><button id="time" aria-label="Preview another time of day">Now</button></header>
   <div id="toast" role="status"></div>
   <footer id="foot">
     <p id="quiet" hidden><b>It's quiet in here</b>Seen a bird outside? Log it and it will come to visit.</p>
@@ -220,6 +221,7 @@ h2{font-size:30px;font-weight:600}
 .go{background:var(--gold);width:100%;min-height:56px;font-size:19px}
 .go:disabled{opacity:.45}
 .match .go{grid-column:1/-1;min-height:48px}.match .alt{background:#b5dfa8}
+.listen{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;margin-top:6px}.credit{margin-top:4px}.credit a{color:inherit}
 .match{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;background:var(--leaf);border-radius:22px;padding:14px}
 .match svg{width:112px;height:100px;background:#bfe6ee;border-radius:16px}
 .name{font-size:23px;font-weight:600}
@@ -249,6 +251,7 @@ button.jday{background:var(--leaf)}button.jday[aria-pressed=true]{outline:3px so
 #fb :is(select,textarea,input){font:inherit;color:inherit;background:#fff;border:2px solid #bcd9b6;border-radius:14px;padding:10px 12px;min-height:48px}
 </style>
 
+<audio id="callAudio" preload="none"></audio>
 <dialog id="log" aria-labelledby="logh"><div class="in" id="login"></div></dialog>
 <dialog id="shop" aria-labelledby="shoph"><div class="in" id="shopin"></div></dialog>
 <dialog id="book" aria-labelledby="bookh"><div class="in" id="bookin"></div></dialog>
@@ -1221,10 +1224,41 @@ const most=()=>world>WIDE?11:8;
 let preview=null, birds=[];
 const clock=()=>{const h=new Date().getHours();return h<5||h>=21?'night':h<8?'dawn':h<18?'day':'dusk'};
 const tod=()=>preview||clock();
+const W='https://commons.wikimedia.org/wiki/File:',J='Jonathon Jongsma',DOC='Department of Conservation (New Zealand)',call=(id,by,lic,f)=>({src:`audio/${id}.mp3`,by,lic,url:W+f});
+const CALLS={
+  tui:call('tui','Tom Ackroyd','CC BY-SA 4.0','T%C5%AB%C4%AB_call_2026-12-20_8.flac'),
+  fantail:call('fantail',DOC,'CC BY 4.0','South-island-fantail.mp3'),
+  korimako:call('korimako','Tony Wills','CC BY-SA 3.0','Male_bellbird_01_-_single_call.ogg'),
+  kiwi:call('kiwi',DOC,'CC BY 4.0','Kiwi_Male_North_Island_brown_kiwi_song.ogg'),
+  sparrow:call('sparrow',J,'CC BY-SA 3.0','Passer_domesticus_-_House_Sparrow_-_XC86749.ogg'),
+  blackbird:call('blackbird','Benoît Van Hecke','CC BY-SA 4.0','Turdus_merula_-_Common_Blackbird_XC550669.mp3'),
+  starling:call('starling','Alvaro Ortiz Troncoso','CC BY-SA 4.0','Sturnus_vulgaris_-_Common_Starling_XC401497.mp3'),
+  mallard:call('mallard',J,'CC BY-SA 3.0','Anas_platyrhynchos_-_Mallard_-_XC62258.ogg'),
+  amrobin:call('amrobin',J,'CC BY-SA 3.0','Turdus_migratorius_-_American_Robin_XC112597.mp3'),
+  mourningdove:call('mourningdove',J,'CC BY-SA 3.0','Zenaida_macroura_-_Mourning_Dove_XC128006.ogg'),
+  cardinal:call('cardinal',J,'CC BY-SA 3.0','Cardinalis_cardinalis_cardinalis_-_Northern_Cardinal_-_XC71726.ogg'),
+  bluejay:call('bluejay',J,'CC BY-SA 3.0','Cyanocitta_cristata_-_Blue_Jay_XC109601.mp3'),
+  chickadee:call('chickadee',J,'CC BY-SA 3.0','Poecile_atricapillus_-_Black-capped_Chickadee_-_XC77884.ogg'),
+  songsparrow:call('songsparrow',J,'CC BY-SA 3.0','Melospiza_melodia_-_Song_Sparrow_XC99569.mp3'),
+  redwingedblackbird:call('redwingedblackbird','Eric B','CC BY-SA 4.0','Agelaius_phoeniceus_-_Red-winged_Blackbird_XC569293.mp3'),
+  amgoldfinch:call('amgoldfinch',J,'CC BY-SA 3.0','Spinus_tristis_-_American_Goldfinch_XC124312.ogg'),
+};
+let sound=false;
 const KEY='birdr.v1';
+const callAudio=$('callAudio');
+const callSync=()=>document.querySelectorAll('[data-l]').forEach(x=>{const on=!callAudio.paused&&callAudio.dataset.id===x.dataset.l;x.textContent=on?'■ Stop':'▶ Listen';x.nextElementSibling.hidden=!on});
+const callStop=()=>{callAudio.pause();callSync()};
+function callPlay(id,vol){callAudio.pause();callAudio.dataset.id=id;callAudio.src=CALLS[id].src;callAudio.volume=vol;callAudio.play().catch(()=>{})}
+['play','pause','ended'].forEach(e=>callAudio.addEventListener(e,callSync));
+document.addEventListener('click',e=>{const x=e.target.closest?.('[data-l]');if(!x)return;if(!callAudio.paused&&callAudio.dataset.id===x.dataset.l)callStop();else callPlay(x.dataset.l,.85)});
+['log','card'].forEach(d=>$(d).addEventListener('close',callStop));
+const listen=b=>{const c=CALLS[b.id];return c?`<button type="button" class="listen" data-l="${b.id}">▶ Listen</button><p class="small credit" hidden>Call: <a href="${c.url}" target="_blank" rel="noopener">${c.by}</a> · ${c.lic}</p>`:''};
+const setSound=()=>{$('sound').textContent=sound?'🔊':'🔇';$('sound').setAttribute('aria-pressed',sound)};
+$('sound').onclick=()=>{sound=!sound;setSound();save()};
 let log=[],last=0,days=1,back=null,challengeDone=0, won=[]; // won: milestone rewards unlocked so far (kept even if sightings are later removed)
-try{const j=JSON.parse(localStorage.getItem(KEY));last=j?.last>0?j.last:0;days=j?.days>0?Math.floor(j.days):0;if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Number.isInteger(j?.challengeDone))challengeDone=j.challengeDone;if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.rewards))won=j.rewards.filter(id=>good(id)?.reward!=null);{const today=dayKey(Date.now()),ds=new Set(log.map(s=>dayKey(s.at))),prev=last||Math.max(0,...ds);if((log.length||since>0)&&prev&&prev<today){days=(days||ds.size)+1;back=[...new Map(log.slice().reverse().map(s=>[s.id,s])).keys()].slice(0,3)}else days=days||ds.size||1;last=today}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({region,since,last,days,past,sightings:log,rewards:won,challengeDone,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+try{const j=JSON.parse(localStorage.getItem(KEY));sound=j?.sound===true;last=j?.last>0?j.last:0;days=j?.days>0?Math.floor(j.days):0;if(REGIONS.includes(j?.region)){region=j.region;if(isUS())lastUs=region}if(j?.since>0){since=j.since;for(const b of BIRDS)if(Array.isArray(j.past?.[b.id]))past[b.id]=j.past[b.id].filter(Number.isInteger)}if(Number.isInteger(j?.challengeDone))challengeDone=j.challengeDone;if(Array.isArray(j?.sightings))log=j.sightings.filter(s=>BIRDS.some(b=>b.id===s.id)&&s.at);{const done=[],had=past;past={};for(const s of log){if(!(s.v>=0))s.v=worth(s.id,s.at,done);done.push(s)}past=had}if(Array.isArray(j?.rewards))won=j.rewards.filter(id=>good(id)?.reward!=null);{const today=dayKey(Date.now()),ds=new Set(log.map(s=>dayKey(s.at))),prev=last||Math.max(0,...ds);if((log.length||since>0)&&prev&&prev<today){days=(days||ds.size)+1;back=[...new Map(log.slice().reverse().map(s=>[s.id,s])).keys()].slice(0,3)}else days=days||ds.size||1;last=today}if(Array.isArray(j?.items))world=WORLD(j.items);if(Array.isArray(j?.items))items=j.items.filter(o=>good(o.i)&&isFinite(o.x)&&isFinite(o.y)).map(o=>settle({i:o.i,x:+o.x,y:+o.y,on:o.on!==false}))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sound,region,since,last,days,past,sightings:log,rewards:won,challengeDone,items:items.map(({i,x,y,on})=>({i,x:Math.round(x),y:Math.round(y),on}))}));return true}catch{return false}};
+setSound();
 const seen=id=>log.filter(s=>s.id===id);
 const speciesSeen=()=>activeBirds().filter(b=>times(b.id)).length;
 const goals=()=>{const n=activeBirds().length;return SHOP.filter(g=>g.reward!=null).map(g=>({g,at:g.reward||n})).filter(m=>m.at<=n).sort((a,b)=>a.at-b.at)};
@@ -1290,6 +1324,7 @@ class Visitor{
   async hold(c,ms){this.pose(c);await sleep(ms);this.pose(c,false)}
   async hello(){
     showCard(this.b);
+    if(sound&&CALLS[this.b.id])callPlay(this.b.id,.45);
     this.pose('nap',false);this.greet=true;
   }
   async live(stay){
@@ -1342,7 +1377,7 @@ let tt;function toast(s,ms=4200){$('toast').textContent=s;$('toast').classList.a
 
 /* ---------- 5. Logging and the bird card ---------- */
 let step=0,ans={};
-const matchCard=(b,i,best)=>`<div class="match">${portrait(b)}<div>${best===true?'<p class="small"><strong>Best match</strong></p>':''}<p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
+const matchCard=(b,i,best)=>`<div class="match">${portrait(b)}<div>${best===true?'<p class="small"><strong>Best match</strong></p>':''}<p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p>${listen(b)}</div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function drawSearch(){
   const q=$('birdSearch').value,key=plain(q.trim());
@@ -1415,7 +1450,7 @@ function record(id){
 function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
   const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString(isUS()?'en-US':'en-NZ',{day:'numeric',month:'long',year:'numeric'});
-  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
+  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${listen(b)}${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
   $('shut').onclick=()=>$('card').close();
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
