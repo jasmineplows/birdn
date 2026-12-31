@@ -59,6 +59,12 @@ missing = [str(p.relative_to(ROOT)) for p in audio if not (APP / 'public' / p.re
            or (APP / 'public' / p.relative_to(ROOT)).read_bytes() != p.read_bytes()]
 check('every audio file is bundled identically in the app', not missing, str(missing))
 
+fonts = sorted(p for p in (ROOT / 'fonts').rglob('*') if p.is_file()) if (ROOT / 'fonts').is_dir() else []
+missing_fonts = [str(p.relative_to(ROOT)) for p in fonts for dest in (ROOT / webdir, APP / 'public')
+                 if not (dest / p.relative_to(ROOT)).is_file()
+                 or (dest / p.relative_to(ROOT)).read_bytes() != p.read_bytes()]
+check('every font and licence file is bundled identically in the app', bool(fonts) and not missing_fonts, str(missing_fonts))
+
 info = load_plist(APP / 'Info.plist') or {}
 check('Info.plist display name Birdn', info.get('CFBundleDisplayName') == 'Birdn', str(info.get('CFBundleDisplayName')))
 pbx = (ROOT / 'ios' / 'App' / 'App.xcodeproj' / 'project.pbxproj')
@@ -102,7 +108,7 @@ for t in git('ls-files').split():
     if p.suffix.lower() in ('.png', '.jpg', '.mp3'):
         continue
     try:
-        if 'jasmine' in p.read_text(errors='ignore').lower() and t not in ('CLAUDE.md', 'tests/capacitor_ios.py'):
+        if 'jasmine' in p.read_text(errors='ignore').lower() and t not in ('CLAUDE.md', 'tests/capacitor_ios.py', 'tests/privacy_policy.py'):
             names.append(t)
     except Exception:
         pass

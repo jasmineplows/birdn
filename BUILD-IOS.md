@@ -18,7 +18,7 @@ From the repo root:
 
 ```sh
 npm ci                 # installs Capacitor (also copies the game into www/)
-npm run build:web      # copies index.html and audio/ -> www/
+npm run build:web      # copies index.html, audio/ and fonts/ -> www/
 npx cap sync ios       # copies www/ into ios/App/App/public and updates the Xcode project
 npx cap open ios       # opens ios/App/App.xcodeproj in Xcode
 ```
@@ -26,7 +26,7 @@ npx cap open ios       # opens ios/App/App.xcodeproj in Xcode
 `npm run ios:sync` runs the copy and the sync in one step. The copy also runs
 automatically before every `npx cap sync ios` / `npx cap copy ios` (through the
 `capacitor:copy:before` hook in `package.json`), so the app always gets the
-current `index.html` and `audio/`. `www/` and `ios/App/App/public/` are generated and
+current `index.html`, `audio/` and `fonts/`. `www/` and `ios/App/App/public/` are generated and
 gitignored, so don't edit them.
 
 In Xcode:

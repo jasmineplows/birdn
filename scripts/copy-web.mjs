@@ -1,4 +1,4 @@
-// Copies the game (index.html and audio/) into the Capacitor web dir (www/) so `npx cap sync ios`
+// Copies the game (index.html, audio/ and fonts/) into the Capacitor web dir (www/) so `npx cap sync ios`
 // bundles it. index.html in the repo root stays the single source of truth
 // (Netlify serves the repo root directly). Plain Node, no dependencies.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
@@ -19,4 +19,9 @@ rmSync(join(out, 'audio'), { recursive: true, force: true });
 if (existsSync(join(root, 'audio'))) {
   cpSync(join(root, 'audio'), join(out, 'audio'), { recursive: true });
   console.log(`copied audio/ -> ${webDir}/audio/`);
+}
+rmSync(join(out, 'fonts'), { recursive: true, force: true });
+if (existsSync(join(root, 'fonts'))) {
+  cpSync(join(root, 'fonts'), join(out, 'fonts'), { recursive: true });
+  console.log(`copied fonts/ -> ${webDir}/fonts/`);
 }
