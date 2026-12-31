@@ -17,11 +17,17 @@ def check(name, ok, detail=''):
 FIND = r"""()=>[...document.querySelectorAll('#birds > .stranger')].map(e=>({id:e.dataset.id,
   op:+getComputedStyle(e).opacity,q:[...e.querySelectorAll('text')].some(t=>t.textContent.trim()==='?')}))"""
 
+# Browser clock starts at 12:00 local today but keeps ticking (real timers run).
+CLOCK = '''(()=>{const R=Date,n=new R(),t=new R(n);t.setHours(12,0,0,0);const off=t-n;
+class D extends R{constructor(...a){a.length?super(...a):super(R.now()+off)}static now(){return R.now()+off}}
+Date=D})()'''
+
 async def main():
   async with async_playwright() as p:
     browser = await p.chromium.launch(channel='chrome'); errs = []
     async def page(ids, tod='daytime'):
         c = await browser.new_context(viewport={'width': 390, 'height': 780})
+        await c.add_init_script(CLOCK)
         g = await c.new_page(); g.on('pageerror', lambda e: errs.append(str(e)))
         await g.goto(U, wait_until='domcontentloaded')
         st = {'sightings': [{'id': i, 'at': now - D * 2} for i in ids]}
