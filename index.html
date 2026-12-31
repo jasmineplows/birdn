@@ -55,7 +55,7 @@ button:active{transform:scale(.97)}
 
 #seeds{display:flex;align-items:center;gap:6px;background:var(--paper);min-height:44px;border-radius:22px;padding:6px 14px 6px 10px;font-size:18px;margin-left:auto;margin-right:8px}
 #seeds svg,.price svg{width:20px;height:24px;flex:none}
-#seeds.up{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
+#seeds.bump{animation:pop .5s}@keyframes pop{40%{transform:scale(1.22)}}
 .acts{display:flex;gap:10px;width:100%;max-width:440px}.acts #saw{flex:1;padding:10px 8px}
 #shopb,#bookb,#done{background:var(--paper);min-height:60px;border-radius:30px;box-shadow:0 5px 0 #8fb58a;padding:10px 16px;font-size:18px}
 #tools{background:var(--paper);border-radius:26px;padding:14px 16px;width:100%;max-width:440px;display:grid;gap:10px}
@@ -223,7 +223,7 @@ h2{font-size:30px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--leaf);border-radius:18px;padding:8px 6px 10px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;font:600 15px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
 .tile svg{width:100%;height:76px;background:#bfe6ee;border-radius:12px}.tile small{font:500 13px/1.2 Nunito,sans-serif}
-div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a892!important;stroke:#86a892!important}div.tile svg .up,div.tile svg .lid,div.tile svg .gl,div.tile svg [fill=none]:not(.legs):not(.legs *){display:none}div.tile svg .legs,div.tile svg .legs *{fill:none!important}
+.unseen{color:#45655c}.unseen svg{background:#c3dcc0}.unseen svg *{fill:#86a892!important;stroke:#86a892!important}.unseen svg .up,.unseen svg .lid,.unseen svg .gl,.unseen svg [fill=none]:not(.legs):not(.legs *){display:none}.unseen svg .legs,.unseen svg .legs *{fill:none!important}.hint .tile{width:150px;margin:0 auto}
 .steps{margin:0;padding-left:22px;display:grid;gap:10px}a{color:#0a5c8f;font-weight:700}
 .pickfile{display:grid;place-items:center;background:var(--gold);border-radius:18px;min-height:56px;font:600 19px Fredoka,sans-serif;cursor:pointer;position:relative}
 .pickfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.pickfile:focus-within{outline:3px solid #0b6bcb;outline-offset:3px}
@@ -407,7 +407,7 @@ const BIRDS=[{
     tail:{at:[-17,-21],tilt:10,n:1,d:'M0-4Q-16-7-29-6Q-32 0-29 5Q-14 6 0 4Z',col:()=>'#7a6147'},marks:'<path d="M13-32l2 3 2-3M20-29l2 3 2-3M8-24l2 3 2-3M15-22l2 3 2-3M2-16l2 3 2-3M10-14l2 3 2-3M19-16l2 3 1-3" stroke="#6b4a2d" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',face:'<ellipse cx="12" cy="-37" rx="8" ry="4.500" fill="#f2e3c6"/>'}
 },{
   id:'starling', seeds:20, sci:'Sturnus vulgaris', maori:'Starling', size:[1,0],
-  colours:['black','green','white','yellow'], where:['open','garden','air'], doing:['ground','fly','flower'],
+  colours:['black','white','green','yellow'], where:['open','garden','air'], doing:['ground','fly'],
   tell:'Glossy black with a green and purple shine and tiny pale spots.',
   fact:'Starlings can copy telephones, sirens and even human voices.',
   scale:1.2, flutter:3, flap:.09, spots:['fence','ground','bath'], sign:'sing', call:['ring','♪'],
@@ -1127,7 +1127,7 @@ function arrange(on,it=null){arranging=on;$('stage').classList.toggle('arrange',
 const shoo=it=>birds.forEach(v=>{if(v.spot?.it===it)v.shoo=true});
 $('done').onclick=()=>arrange(false);
 $('away').onclick=()=>{if(!sel)return;sel.on=false;shoo(sel);save();choose(null);drawDecor()};
-function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('up');void $('seeds').offsetWidth;$('seeds').classList.add('up')}}
+function purse(bump){$('seeds').innerHTML=SEED+Math.max(0,balance());if(bump){$('seeds').classList.remove('bump');void $('seeds').offsetWidth;$('seeds').classList.add('bump')}}
 function drawShop(){
   const bal=Math.max(0,balance());
   $('shopin').innerHTML=`<div class="bar"><h2 id="shoph">Garden shop</h2><button id="shutshop">Close</button></div>
@@ -1331,7 +1331,7 @@ let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on')
 
 /* ---------- 5. Logging and the bird card ---------- */
 let step=0,ans={};
-const matchCard=(b,i)=>`<div class="match">${portrait(b)}<div><p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
+const matchCard=(b,i,best)=>`<div class="match">${portrait(b)}<div>${best===true?'<p class="small"><strong>Best match</strong></p>':''}<p class="name">${b.maori}</p>${b.name?`<p>${b.name}</p>`:''}<p class="small">${b.tell}</p></div><button class="go ${i?'alt':''}" data-b="${b.id}" aria-label="It was a ${b.maori}">That's it</button></div>`;
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function drawSearch(){
   const q=$('birdSearch').value,key=plain(q.trim());
@@ -1365,7 +1365,7 @@ function drawLog(){
     const m=ans.all?activeBirds().map(b=>({b})):matches(ans);
     box.innerHTML=bar+`<h2 id="logh">${ans.all?'All the birds':m.length>1?'Which one was it?':m.length?'Was it this one?':'No match yet'}</h2>`+
       (ans.all?`<p>Tap the one you saw.</p><div class="tiles">${activeBirds().map(b=>`<button class="tile" data-b="${b.id}">${portrait(b)}${b.maori}${b.name?`<small>${b.name}</small>`:''}</button>`).join('')}</div>`:
-      m.map(({b},i)=>matchCard(b,i)).join(''))+
+      m.map(({b},i)=>matchCard(b,i,i===0&&m.length>1&&m[0].s-m[1].s>=.1)).join(''))+
       (m.length?'':'<p>None of the birds in Birdn fits those clues well. Go back and change one, or look through them all.</p>')+
       (ans.all?'':`<button class="plain" id="none">${m.length?'None of these':'Show all the birds'}</button>`);
     box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>record(x.dataset.b));
@@ -1392,6 +1392,13 @@ function showCard(b){
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
+const SIZEW=['sparrow-sized','blackbird-sized','pigeon-sized','bigger than pigeon-sized'],WHEREW={garden:'in gardens',bush:'in the bush',open:'on open grass',water:'near water or the coast',air:'in the air',tree:'in trees'};
+function showHint(b){
+  const how=[`${b.size[0]<3?'About ':''}${SIZEW[b.size[0]]}`,`Look ${b.where.slice(0,2).map(w=>WHEREW[w]).join(' or ')}`,b.night&&'Comes out at night'].filter(Boolean).join(' · ');
+  $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">Not seen yet</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>${how}</p><p><b>Worth ${worth(b.id,Date.now())} seeds the first time</b></p>`;
+  $('shut').onclick=()=>$('card').close();
+  if(!$('card').open)$('card').showModal();
+}
 const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(b.regions.includes(region)?Math.min(2,times(b.id)):0).forEach(v=>v.gone=true)};
 
 /* ---------- 6. Bird book, and the region picker (welcome card and Book stay in sync) ---------- */
@@ -1414,12 +1421,13 @@ syncRegion();
 function drawBook(){
   const here=activeBirds(),got=here.filter(b=>times(b.id)),next=goals().find(m=>m.at>got.length);
   $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}${next?` ${next.at-got.length} more species to unlock the ${next.g.name.toLowerCase()}.`:''}</p>
-    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
+    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<button class="tile unseen" data-u="${b.id}">${portrait(b)}<small>Not seen yet</small></button>`}).join('')}</div>
     <button class="go back" id="imp">Import from eBird or Merlin</button>`;
   $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
   $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
   $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
   $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  $('bookin').querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>showHint(BIRDS.find(b=>b.id===x.dataset.u)));
   $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
 }
 $('bookb').onclick=()=>{drawBook();$('book').showModal();$('book').scrollTop=0};
