@@ -34,7 +34,7 @@ try {
   const save = d => fs.writeFileSync(fixture, JSON.stringify(d));
   save(initial);
 
-  fs.writeFileSync(preload, 
+  fs.writeFileSync(preload,
 String.raw`import fs from 'node:fs';
 globalThis.fetch = async (input, init = {}) => {
   const req = input instanceof Request ? input : null;
