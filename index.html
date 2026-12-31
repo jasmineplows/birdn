@@ -95,6 +95,7 @@ button:active{transform:scale(.97)}
 
 /* birds: every species shares these parts and poses */
 .bird{cursor:pointer;outline:none}
+.pop{transform-box:fill-box;transform-origin:50% 100%}
 .bird:focus-visible .halo{stroke:#0b6bcb;stroke-width:3}
 .head{transform-origin:6px -36px;transition:transform .28s}
 .body{transform-origin:0 -4px;animation:breathe 2.4s ease-in-out infinite}
@@ -861,6 +862,102 @@ bd({id:'herringgull',sci:'Larus argentatus',seeds:30,maori:'Herring Gull',size:[
   tell:'A big white gull with a pale grey back and black wing tips.',fact:'Herring gulls drop clams on hard ground to crack them open.',scale:1.6,flutter:2,flap:.2,spots:['ground','fence'],sign:'squawk',
   art:{back:'#a9b4bf',belly:'#fdfdf8',head:'#fdfdf8',wing:'#9ba8b4',beak:'M22-49L42-46L38-41L22-41Z',beakCol:'#f2c53a',ring:'#f2d86a',leg:'#e6a0a0',tail:tl(22,'#fdfdf8',{tilt:6}),wingMark:P('M-28-18Q-34-14-40-14Q-30-12-22-14Z','#26262a','class="wing"'),face:`<circle cx="26" cy="-42" r="1.600" fill="#d8322c"/>`}})
 );
+const FACT2={ // the second fact, unlocked at Best friend
+  fantail:'Fantails fan their tail wide as they twist in the air, which helps them turn sharply to catch tiny flies.',
+  tui:'A tūī has two voice boxes, so it can sing two notes at once, and mix in clicks and coughs.',
+  kereru:'Kererū can swallow big fruit whole that smaller birds cannot, so they are very good at planting new trees.',
+  pukeko:'Pūkeko flick their short white tail up and down when they are alarmed, to tell the flock to be careful.',
+  ruru:'A ruru can turn its head a long way round, and its soft feathers let it fly almost without a sound.',
+  tauhou:'Tauhou have a ring of tiny white feathers around each eye, and a tongue like a brush for sipping nectar.',
+  riroriro:'A riroriro weighs only about six grams, yet it builds a hanging nest shaped like a teardrop.',
+  korimako:'Korimako sing loudest at dawn, and their song can sound like a chiming bell.',
+  kotare:'Kōtare dive from a branch to catch crabs, lizards and big insects, then bash them on a perch before they swallow.',
+  warou:'Warou scoop up mud in their beaks to build a cup-shaped nest under a bridge or eave.',
+  tarapunga:'Tarapunga follow ploughs and lawnmowers, because the work turns up worms and insects for them.',
+  karoro:'Karoro are clever enough to drop shellfish onto hard ground to crack them open.',
+  mallard:'Mallard ducklings can walk, swim and feed themselves within a day of hatching.',
+  sparrow:'House sparrows take dust baths, flapping about in dry dirt to keep their feathers clean.',
+  blackbird:'Only grown-up male blackbirds have a bright orange-yellow beak. The females have dark brown ones.',
+  thrush:'A song thrush sings each phrase two or three times over before moving on to the next.',
+  starling:'In autumn, starlings gather in huge flocks that twist and swirl across the sky all together.',
+  myna:'Mynas are related to starlings, and some can learn to say words when people keep them as pets.',
+  magpie:'Magpies can learn to know individual people by their faces, and may remember who was kind to them.',
+  goldfinch:'Goldfinches have long, thin beaks that work like tweezers for pulling seeds out of thistle heads.',
+  kakariki:'Kākāriki are bright green, which hides them very well among the leaves.',
+  kaka:'Kākā have a brush-tipped tongue for licking up sap and nectar.',
+  kea:'Kea are curious and clever, and can work out puzzles that would stump many other birds.',
+  weka:'Weka are curious birds, and will often walk right up to see what people are doing.',
+  toutouwai:'Toutouwai will stand still and wait for you to scratch the leaf litter, then pounce on the bugs you turn up.',
+  miromiro:'A male miromiro is black and white, while a female is a soft brown, but both have a white spot on the forehead.',
+  tieke:'Tīeke were once found all over the mainland, and now live on a few predator-free islands.',
+  hihi:'Hihi nest in holes in trees, and will happily use a nest box.',
+  kokako:'Kōkako have blue or orange wattles at the corners of their beak, and they hop and glide more than they fly.',
+  titipounamu:'Tītipounamu are our smallest bird, and they spend the day creeping up tree trunks looking for insects.',
+  takahe:'Takahē have a big red beak that they use to strip the tender base off tussock grass.',
+  kiwi:'A kiwi has nostrils at the tip of its long beak, so it can sniff out worms deep in the soil.',
+  karearea:'Kārearea are fast enough to catch other birds in mid-air.',
+  kahu:'Kāhu glide low over open ground, hunting with their wings held in a shallow V.',
+  korora:'Kororā come ashore after dark to rest in burrows, and the chicks wait there for a parent to bring dinner.',
+  matuku:'A white-faced heron stirs the mud with one foot to scare up small creatures.',
+  torea:'Tōrea have a long, strong orange beak, and a pair may use the same stretch of beach for many years.',
+  putangi:'Male pūtangitangi have a dark head and the female has a white one, so they are easy to tell apart.',
+  whio:'Whio live in fast mountain rivers, and use a rubbery flap on the beak to scrape insects off the rocks.',
+  poaka:'Poaka have very long pink legs, which let them wade into deeper water than most other birds.',
+  wanamangu:'Black swans have white feathers hidden under their wings, which you can see when they fly.',
+  parera:'Pārera dabble in shallow water, tipping up their tails to reach food on the bottom.',
+  papango:'The male pāpango has bright yellow eyes, and the female has darker ones.',
+  kaipo:'Australasian coots do not have webbed feet. Each toe has its own wide lobe, which works like a paddle.',
+  weweia:'Weweia dive and swim underwater, and they swallow their own feathers, which may protect their stomach from fish bones.',
+  karuhiruhi:'Kāruhiruhi live in colonies and build their nests in trees beside the water.',
+  kawaupaka:'Kawaupaka catch fish underwater, then come back to land to swallow them.',
+  kawautui:'Kawau tūī swim low in the water with only the neck and head showing, then dive for fish.',
+  kotukungutupapa:'Royal spoonbills grow a fine crest of white plumes in the breeding season.',
+  amrobin:'American robins sing at dawn, often before it is properly light.',
+  mourningdove:'Mourning doves are named for their soft, sad-sounding coo.',
+  housefinch:'House finches build nests in hanging plants and on porches, close to people.',
+  amgoldfinch:'American goldfinches moult twice a year, and the males turn dull olive in winter.',
+  redtailhawk:'Red-tailed hawks often sit on poles beside roads, watching the grass for mice and voles.',
+  greatblueheron:'Great blue herons fly with their neck folded back in an S shape.',
+  baldeagle:'A bald eagle is not really bald. The name comes from an old meaning of the word, "white-headed".',
+  songsparrow:'Each male song sparrow sings a handful of different songs, and neighbours often share some of them.',
+  downywoodpecker:'Downy woodpeckers are the smallest woodpecker in North America.',
+  cedarwaxwing:'Cedar waxwings sometimes pass a berry from bird to bird along a branch.',
+  barnswallow:'Barn swallows have a long forked tail, and they often return to the same nest year after year.',
+  flicker:'Northern flickers often feed on the ground, because ants are their favorite food.',
+  junco:'Juncos flash white tail feathers as they fly, and they often hop around under bird feeders.',
+  annashummingbird:'Anna\'s hummingbirds can hover, and they flap their wings around 50 times every second.',
+  scrubjay:'California scrub-jays hide acorns in the ground to eat later, and they remember where they put them.',
+  stellersjay:'Steller\'s jays have a tall black crest that they raise and lower depending on their mood.',
+  acornwoodpecker:'Acorn woodpeckers peck hundreds of little holes in a tree and push an acorn into each one.',
+  californiaquail:'California quail have a little curved plume on their head, and they scurry in a family group called a covey.',
+  westernmeadowlark:'Western meadowlarks have a bright yellow chest with a black V on it, and they sing from fence posts.',
+  bushtit:'Bushtits weave a long hanging nest like a sock, and travel in chattering flocks.',
+  westernbluebird:'Western bluebirds will nest in a wooden box if people put one up.',
+  blackphoebe:'Black phoebes catch flies by darting out from a perch and flying back to it, again and again.',
+  cardinal:'Northern cardinals are one of the few songbirds where the female sings too.',
+  bluejay:'Blue jays can copy the call of a hawk.',
+  chickadee:'Black-capped chickadees say their own name in their call, "chick-a-dee-dee-dee".',
+  easternbluebird:'Eastern bluebirds eat insects in summer, and in winter they switch to berries.',
+  rbgrosbeak:'Male rose-breasted grosbeaks help sit on the eggs, and sometimes sing while they do.',
+  redheadedwoodpecker:'Red-headed woodpeckers catch insects in mid-air, and tuck extra food away in bark crevices.',
+  sandhillcrane:'Sandhill cranes dance by bowing, leaping and tossing sticks in the air.',
+  whitebreastednuthatch:'White-breasted nuthatches walk down tree trunks headfirst.',
+  redwingedblackbird:'Male red-winged blackbirds show off their red shoulder patches when they sing from a reed.',
+  paintedbunting:'Male painted buntings are so colorful that people nicknamed them "nonpareil", which means "without equal".',
+  mockingbird:'Northern mockingbirds can copy dozens of other sounds, from other birds to car alarms.',
+  carolinawren:'Carolina wrens are small, but they have a loud voice that carries a long way.',
+  tuftedtitmouse:'Tufted titmice sometimes pull hair from a sleeping dog to line their nest.',
+  rthummingbird:'Ruby-throated hummingbirds fly all the way across the Gulf of Mexico each autumn, a long trip for such a tiny bird.',
+  brownpelican:'Brown pelicans dive from the air into the sea, and scoop up fish in their stretchy throat pouch.',
+  greategret:'Great egrets grow long, lacy feathers on their back in the breeding season.',
+  pileatedwoodpecker:'Pileated woodpeckers chisel big rectangular holes in dead trees while they hunt for carpenter ants.',
+  redbelliedwoodpecker:'Red-bellied woodpeckers have a very long tongue that can reach deep into a hole after insects.',
+  baltimoreoriole:'Baltimore orioles weave a hanging nest that looks like a little woven bag.',
+  scarlettanager:'Male scarlet tanagers are bright red in summer, then turn yellow-green for the winter.',
+  easterntowhee:'Eastern towhees scratch in the leaves with both feet at once, in a little hop.',
+  herringgull:'Young herring gulls are mottled brown, and take about four years to get their white and grey adult feathers.'
+};
+for(const b of BIRDS)b.fact2=FACT2[b.id];
 for(const b of BIRDS)b.regions=[...new Set(b.regions)];
 
 /* ---------- 2. Clue matching. Scores every bird, never rules one out. ---------- */
@@ -1082,6 +1179,8 @@ const good=id=>SHOP.find(g=>g.id===id), SEED='<svg viewBox="0 0 20 24" aria-hidd
 const GIFT=100, dayKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}, keyDate=k=>new Date(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100,12);
 const value=(b,known,sameDay)=>!known?b.seeds:sameDay?2:Math.round(b.seeds/4);
 const times=id=>seen(id).length+(past[id]?.length||0);
+const LEVELS=['Acquainted','Friend','Best friend'];
+const friendDays=id=>new Set([...seen(id).map(s=>dayKey(s.at)),...(past[id]||[])]).size, level=id=>{const d=friendDays(id);return d>=7?3:d>=3?2:d>0?1:0};
 function worth(id,at,list=log){const k=dayKey(at),mine=list.filter(s=>s.id===id),old=past[id]||[];return value(BIRDS.find(b=>b.id===id),mine.length||old.length,old.includes(k)||mine.some(s=>dayKey(s.at)===k))}
 const balance=()=>log.reduce((n,s)=>n+s.v,0)+(since?GIFT:0)-items.reduce((n,it)=>n+good(it.i).cost,0);
 let past={}, since=0; // since: the day of the first import
@@ -1276,10 +1375,11 @@ class Visitor{
     this.b=b;this.close=close;this.spot=null;this.gone=false;this.walks=b.spots[0]==='ground';const side=close?pick([cam.x-60,cam.x+cam.vw+60]):pick([-60,world+60]);this.x=side;this.y=this.walks?640:rnd(230,420);this.dir=1;
     const g=this.g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.setAttribute('class','bird');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.style.setProperty('--f',b.flap+'s');g.setAttribute('aria-label',b.maori+', tap to say hello');
-    g.innerHTML=`<circle class="halo" cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/>${birdArt(b)}<g class="txt"><g class="notes" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${b.night?12:20}">${(b.call||[]).map((c,i)=>`<text x="${22+i*12}" y="${-66-i*9}">${c}</text>`).join('')}</g><g class="zz" fill="#fff" font-family="Fredoka,sans-serif" font-weight="600" font-size="14"><text x="22" y="-58">z</text><text x="30" y="-64">z</text></g></g>`;
+    g.innerHTML=`<circle class="halo" cx="-4" cy="${-32-(b.lift||0)}" r="40" fill="transparent"/><g class="pop">${birdArt(b)}</g><g class="txt"><g class="notes" fill="#fff" stroke="#12352f" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${b.night?12:20}">${(b.call||[]).map((c,i)=>`<text x="${22+i*12}" y="${-66-i*9}">${c}</text>`).join('')}</g><g class="zz" fill="#fff" font-family="Fredoka,sans-serif" font-weight="600" font-size="14"><text x="22" y="-58">z</text><text x="30" y="-64">z</text></g></g>`;
     g.onclick=()=>this.hello(); g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.hello()}};
-    $('birds').append(g);this.draw();
+    $('birds').append(g);this.ring();this.draw();
   }
+  ring(){this.g.querySelector('.gold')?.remove();if(level(this.b.id)===3)this.g.querySelector('.pop').insertAdjacentHTML('afterbegin',`<ellipse class="gold" cx="-4" cy="${-32-(this.b.lift||0)}" rx="30" ry="34" fill="none" stroke="#d4a017" stroke-width="3"/>`)}
   draw(dy=0){this.g.setAttribute('transform',`translate(${this.x.toFixed(1)} ${(this.y+dy).toFixed(1)}) scale(${this.dir*this.b.scale} ${this.b.scale}) rotate(${this.rot||0})`);
     this.g.querySelector('.txt').setAttribute('transform',`translate(${this.dir<0?52:0} ${-(this.b.lift||0)}) scale(${this.dir} 1)`)}
   pose(c,on=true){this.g.classList.toggle(c,on)}
@@ -1327,6 +1427,7 @@ class Visitor{
   async hold(c,ms){this.pose(c);await sleep(ms);this.pose(c,false)}
   async hello(){
     showCard(this.b);
+    if(level(this.b.id)===3&&!still)this.g.querySelector('.pop').animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'}); // hops toward the camera
     if(sound&&CALLS[this.b.id])callPlay(this.b.id,.45);
     this.pose('nap',false);this.greet=true;
   }
@@ -1442,18 +1543,22 @@ setInterval(drawToday,6e4);
 function record(id){
   const b=BIRDS.find(x=>x.id===id),first=!times(id),bonus=todaysBird()?.id===id&&challengeDone!==dayKey(Date.now()),won=worth(id,Date.now())+(bonus?30:0);
   if(bonus)challengeDone=dayKey(Date.now());
+  const lv=level(id);
   log.push({id,at:Date.now(),v:won});purse(true);const kept=save();claim();$('log').close();quiet();
   const same=birds.filter(v=>v.b===b);
   const others=birds.filter(v=>v.b!==b);if(birds.length>=most()&&same.length<2&&others.length)others[0].gone=true;
   if(same.length<2)visit(b,true);else{same[0].greet=true;reveal(same[0].x)}
+  same.forEach(v=>v.ring());
   nextAt=Date.now()+15000;
   drawToday();
-  toast(bonus?`You found today's bird! ${won-30} seeds +30 bonus = ${won}`:!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`${hi(b.maori)} Sleepy now, back after dark. +${won} seeds`:first?`${hi(b.maori)} It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`);
+  const up=level(id),friend=up>lv&&up>1?`\n${b.maori} is now your ${up>2?'best ':''}friend ${'♥'.repeat(up)}`:'';
+  toast((bonus?`You found today's bird! ${won-30} seeds +30 bonus = ${won}`:!kept?`${b.maori} is here, but this browser won't save your garden`:b.night&&tod()!=='night'?`${hi(b.maori)} Sleepy now, back after dark. +${won} seeds`:first?`${hi(b.maori)} It's your first. +${won} seeds`:`Another ${b.maori}! +${won} seeds`)+friend);
 }
 function showCard(b){
   const s=seen(b.id),n=times(b.id);if(!n)return;
+  const lv=level(b.id),need=(lv<2?3:7)-friendDays(b.id);
   const day=new Date(Math.min(...s.map(x=>x.at),...(past[b.id]||[]).map(k=>+keyDate(k)))).toLocaleDateString(isUS()?'en-US':'en-NZ',{day:'numeric',month:'long',year:'numeric'});
-  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${listen(b)}${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
+  $('cardin').innerHTML=`<div class="bar"><div><h2 id="cardh">${b.maori}</h2>${b.name?`<p>${b.name}</p>`:''}</div><button id="shut">Close</button></div><p>${isUS()&&b.factUS||b.fact}</p><p><b>${'♥'.repeat(lv)}${'♡'.repeat(3-lv)} ${LEVELS[lv-1]}</b></p>${lv<3?`<p>See it on ${need} more day${need>1?'s':''} to become ${lv<2?'':'best '}friends</p>`:''}${lv>1?`<p><b>How to spot it</b> ${b.tell}</p>`:''}${lv>2?`<p>${b.fact2}</p>`:''}<p><b>First seen ${day}</b>${n>1?`, ${n} sightings in all`:''}</p>${listen(b)}${s.length?'<button class="plain small" id="undo">Remove the last sighting</button>':''}`;
   $('shut').onclick=()=>$('card').close();
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
