@@ -8,6 +8,8 @@ This is a playable prototype with 40 birds found in Aotearoa New Zealand.
 
 Open `index.html` in a browser. There is nothing to install or build. It's designed for a phone held upright, and works on a computer too.
 
+There's also an iPhone app wrapper made with Capacitor. See [BUILD-IOS.md](BUILD-IOS.md).
+
 ## What's in it
 
 - **Logging:** four clues (size, colours, place, behaviour) give up to three matches. Clues score birds and never rule one out.

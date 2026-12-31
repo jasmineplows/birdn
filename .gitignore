@@ -1,3 +1,9 @@
 *.png
 __pycache__/
 .DS_Store
+node_modules/
+# generated copy of index.html for Capacitor (npm run build:web)
+www/
+# Birdn iOS artwork (the root *.png rule is for local screenshots)
+!ios-assets/*.png
+!ios/App/App/Assets.xcassets/**/*.png

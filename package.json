@@ -1,0 +1,20 @@
+{
+  "name": "birdn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Birdn, a cosy bird-spotting game. Capacitor wrapper for the iPhone app.",
+  "scripts": {
+    "build:web": "node scripts/copy-web.mjs",
+    "postinstall": "node scripts/copy-web.mjs",
+    "capacitor:copy:before": "node scripts/copy-web.mjs",
+    "ios:sync": "npm run build:web && cap sync ios",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

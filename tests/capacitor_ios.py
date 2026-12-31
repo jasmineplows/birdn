@@ -100,7 +100,7 @@ for t in git('ls-files').split():
     if p.suffix.lower() in ('.png', '.jpg', '.mp3'):
         continue
     try:
-        if 'jasmine' in p.read_text(errors='ignore').lower() and t != 'CLAUDE.md':
+        if 'jasmine' in p.read_text(errors='ignore').lower() and t not in ('CLAUDE.md', 'tests/capacitor_ios.py'):
             names.append(t)
     except Exception:
         pass
