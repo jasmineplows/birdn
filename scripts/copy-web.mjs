@@ -1,7 +1,7 @@
-// Copies the game into the Capacitor web dir (www/) so `npx cap sync ios`
+// Copies the game (index.html and audio/) into the Capacitor web dir (www/) so `npx cap sync ios`
 // bundles it. index.html in the repo root stays the single source of truth
 // (Netlify serves the repo root directly). Plain Node, no dependencies.
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,11 +10,13 @@ const { webDir } = JSON.parse(readFileSync(join(root, 'capacitor.config.json'), 
 if (!webDir || ['.', './', '..', '../'].includes(webDir)) {
   throw new Error(`webDir must be a subfolder, got ${JSON.stringify(webDir)}`);
 }
-const FILES = ['index.html']; // everything the game needs today
 
 const out = join(root, webDir);
 mkdirSync(out, { recursive: true });
-for (const f of FILES) {
-  copyFileSync(join(root, f), join(out, f));
-  console.log(`copied ${f} -> ${webDir}/${f}`);
+copyFileSync(join(root, 'index.html'), join(out, 'index.html'));
+console.log(`copied index.html -> ${webDir}/index.html`);
+rmSync(join(out, 'audio'), { recursive: true, force: true });
+if (existsSync(join(root, 'audio'))) {
+  cpSync(join(root, 'audio'), join(out, 'audio'), { recursive: true });
+  console.log(`copied audio/ -> ${webDir}/audio/`);
 }

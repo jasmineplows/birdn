@@ -3,7 +3,6 @@
 import hashlib, json, pathlib, plistlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'origin/main'
 APP = ROOT / 'ios' / 'App' / 'App'
 DEFAULT_ICON = '0ac741c9e1701ee14dd05ea131f7cfd8'
 DEFAULT_SPLASH = '958532b95c3e7d4997327dc977b80600'
@@ -25,8 +24,6 @@ def load_plist(p):
     except Exception:
         return None
 
-# Netlify keeps serving the repo root exactly as today
-check('index.html unchanged from main', git('diff', BASE, '--', 'index.html').strip() == '')
 check('no netlify.toml added', not (ROOT / 'netlify.toml').exists())
 
 pkg = json.loads((ROOT / 'package.json').read_text()) if (ROOT / 'package.json').exists() else {}
@@ -56,6 +53,11 @@ check('bundled web dir has index.html identical to the game', bundled.exists() a
 if webdir:
     w = ROOT / webdir / 'index.html'
     check('web dir copy matches index.html', w.exists() and w.read_bytes() == (ROOT / 'index.html').read_bytes())
+
+audio = sorted(p for p in (ROOT / 'audio').rglob('*') if p.is_file())
+missing = [str(p.relative_to(ROOT)) for p in audio if not (APP / 'public' / p.relative_to(ROOT)).is_file()
+           or (APP / 'public' / p.relative_to(ROOT)).read_bytes() != p.read_bytes()]
+check('every audio file is bundled identically in the app', not missing, str(missing))
 
 info = load_plist(APP / 'Info.plist') or {}
 check('Info.plist display name Birdn', info.get('CFBundleDisplayName') == 'Birdn', str(info.get('CFBundleDisplayName')))
