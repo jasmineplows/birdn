@@ -223,7 +223,7 @@ h2{font-size:30px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--leaf);border-radius:18px;padding:8px 6px 10px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;font:600 15px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
 .tile svg{width:100%;height:76px;background:#bfe6ee;border-radius:12px}.tile small{font:500 13px/1.2 Nunito,sans-serif}
-div.tile{color:#45655c}div.tile svg{background:#c3dcc0}div.tile svg *{fill:#86a892!important;stroke:#86a892!important}div.tile svg .up,div.tile svg .lid,div.tile svg .gl,div.tile svg [fill=none]:not(.legs):not(.legs *){display:none}div.tile svg .legs,div.tile svg .legs *{fill:none!important}
+.unseen{color:#45655c}.unseen svg{background:#c3dcc0}.unseen svg *{fill:#86a892!important;stroke:#86a892!important}.unseen svg .up,.unseen svg .lid,.unseen svg .gl,.unseen svg [fill=none]:not(.legs):not(.legs *){display:none}.unseen svg .legs,.unseen svg .legs *{fill:none!important}.hint .tile{width:150px;margin:0 auto}
 .steps{margin:0;padding-left:22px;display:grid;gap:10px}a{color:#0a5c8f;font-weight:700}
 .pickfile{display:grid;place-items:center;background:var(--gold);border-radius:18px;min-height:56px;font:600 19px Fredoka,sans-serif;cursor:pointer;position:relative}
 .pickfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.pickfile:focus-within{outline:3px solid #0b6bcb;outline-offset:3px}
@@ -1377,6 +1377,13 @@ function showCard(b){
   if($('undo'))$('undo').onclick=()=>{log.splice(log.lastIndexOf(s[s.length-1]),1);save();purse();$('card').close();quiet();thin();if($('book').open)drawBook();toast('Sighting and its seeds removed')};
   if(!$('card').open)$('card').showModal();
 }
+const SIZEW=['sparrow-sized','blackbird-sized','pigeon-sized','bigger than pigeon-sized'],WHEREW={garden:'in gardens',bush:'in the bush',open:'on open grass',water:'near water or the coast',air:'in the air',tree:'in trees'};
+function showHint(b){
+  const how=[`${b.size[0]<3?'About ':''}${SIZEW[b.size[0]]}`,`Look ${b.where.slice(0,2).map(w=>WHEREW[w]).join(' or ')}`,b.night&&'Comes out at night'].filter(Boolean).join(' · ');
+  $('cardin').innerHTML=`<div class="bar"><h2 id="cardh">Not seen yet</h2><button id="shut">Close</button></div><div class="hint"><div class="tile unseen">${portrait(b)}</div></div><p>${how}</p><p><b>Worth ${worth(b.id,Date.now())} seeds the first time</b></p>`;
+  $('shut').onclick=()=>$('card').close();
+  if(!$('card').open)$('card').showModal();
+}
 const thin=()=>{for(const b of BIRDS)birds.filter(v=>v.b===b).slice(b.regions.includes(region)?Math.min(2,times(b.id)):0).forEach(v=>v.gone=true)};
 
 /* ---------- 6. Bird book, and the region picker (welcome card and Book stay in sync) ---------- */
@@ -1399,12 +1406,13 @@ syncRegion();
 function drawBook(){
   const here=activeBirds(),got=here.filter(b=>times(b.id));
   $('bookin').innerHTML=`<div class="bar"><h2 id="bookh">Bird book</h2><button id="shutbook">Close</button></div><div class="reg"><label for="bookCountrySelect">Birds from</label><select id="bookCountrySelect" aria-label="Country">${COUNTRY_OPTS}</select><select id="bookUsRegionSelect" aria-label="US Region"${isUS()?'':' hidden'}>${US_OPTS}</select></div><p>${got.length===here.length?`You have seen all ${here.length} ${RNAME[region]} birds. ${isUS()?'Well done!':'Ka pai!'}`:`You have seen ${got.length} of ${here.length} ${RNAME[region]} birds.`}</p>
-    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<div class="tile">${portrait(b)}<small>Not seen yet</small></div>`}).join('')}</div>
+    <div class="tiles">${here.map(b=>{const n=times(b.id);return n?`<button class="tile" data-c="${b.id}">${portrait(b)}${b.maori}<small>${n} sighting${n>1?'s':''}</small></button>`:`<button class="tile unseen" data-u="${b.id}">${portrait(b)}<small>Not seen yet</small></button>`}).join('')}</div>
     <button class="go back" id="imp">Import from eBird or Merlin</button>`;
   $('bookCountrySelect').value=isUS()?'us':'nz';$('bookUsRegionSelect').value=isUS()?region:lastUs;
   $('bookCountrySelect').onchange=e=>setRegion(e.target.value==='us'?lastUs:'nz');
   $('bookUsRegionSelect').onchange=e=>setRegion(e.target.value);
   $('shutbook').onclick=()=>$('book').close();$('imp').onclick=()=>{$('book').close();drawBring();$('bring').showModal();$('bring').scrollTop=0};
+  $('bookin').querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>showHint(BIRDS.find(b=>b.id===x.dataset.u)));
   $('bookin').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>showCard(BIRDS.find(b=>b.id===x.dataset.c)));
 }
 $('bookb').onclick=()=>{drawBook();$('book').showModal();$('book').scrollTop=0};
